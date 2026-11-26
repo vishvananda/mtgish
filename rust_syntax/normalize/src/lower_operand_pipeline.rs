@@ -240,10 +240,11 @@ impl Context {
                 let paid = match self.required_effect_outcomes.get(&result.0) {
                     Some(outcome) => {
                         let objects = ObjectSet::Transition {
-                            result,
+                            result: result.clone(),
                             phase: ObjectPhase::After,
                         };
                         let objects = match outcome {
+                            RequiredEffectOutcome::Chosen => ObjectSet::Selected(result.clone()),
                             RequiredEffectOutcome::Destroyed => objects,
                             RequiredEffectOutcome::ReturnedToHand => ObjectSet::Matching {
                                 objects: Box::new(objects),

@@ -22,6 +22,45 @@ fn meaning(card: &UnifiedCard) -> serde_json::Value {
     }
     abilities
 }
+
+#[test]
+fn grammar_050_adapter_amendments_agree_with_the_reference() {
+    use mtgish_ast::oracle_export::{self, Request};
+    use serde_json::json;
+
+    corpus::on_large_stack(|| {
+        let sources = include_str!("fixtures/grammar_050_lowering.ronl")
+            .lines()
+            .map(|line| ron::from_str(line).unwrap())
+            .collect::<Vec<OracleCard>>();
+        let mut requests = include_str!("fixtures/grammar_050_lowering_reference.jsonl")
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect::<Vec<Request>>();
+        let expectations = requests
+            .iter_mut()
+            .find(|request| request.name == "Break Expectations")
+            .unwrap()
+            .expected
+            .as_mut()
+            .unwrap();
+        // U0125 amended the draft receipt. Its older guard also needs
+        // the exile-zone check introduced by U0087 for Corpse Appraiser.
+        let exile_guard = expectations
+            .pointer_mut("/abilities/0/args/body/instructions/1/args/condition/args/filter")
+            .unwrap();
+        assert_eq!(*exile_guard, json!({"kind":"Any"}));
+        *exile_guard = json!({"kind":"InZone","args":{"Shared":"Exile"}});
+
+        let report = oracle_export::compare(&sources, &requests).unwrap();
+        assert_eq!(report.input_faces, 41);
+        let differences = report.findings.iter().filter(|row| {
+            !matches!(row["status"].as_str(), Some("equal" | "canonical_only" | "presentation_only"))
+        }).map(|row| (&row["name"], &row["status"], &row["difference"])).collect::<Vec<_>>();
+        assert!(differences.is_empty(), "{differences:#?}");
+    });
+}
+
 #[test]
 fn amendments_align_with_only_explicitly_reported_remaining_differences() {
     corpus::on_large_stack(|| {

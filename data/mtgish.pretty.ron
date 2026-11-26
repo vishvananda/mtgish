@@ -384303,10 +384303,13 @@ Card(
       AnyPermanent,
       AbilityOfAPermanent(ControlledByAPlayer(SinglePlayer(You))),
     ),
-    PermanentsEnteringTheBattlefieldDontCauseAbilitiesToTrigger(And([
+    PermanentsEnteringTheBattlefieldDontCauseAbilitiesOfPermanentsToTrigger(
       IsPermanent,
-      ControlledByAPlayer(Opponent),
-    ])),
+      And([
+        IsPermanent,
+        ControlledByAPlayer(Opponent),
+      ]),
+    ),
   ],
   CardPT: (
     Power: 4,
@@ -941477,12 +941480,12 @@ Planar(
     ],
   ),
   Rules: [
-    EachCardInGraveyardEffect(
+    EachCardInAGraveyardEffect(
       Or([
         IsCardtype(Instant),
         IsCardtype(Sorcery),
       ]),
-      You,
+      AnyPlayer,
       [
         AddAbility([
           Flashback(ItsManaCost),
@@ -1322287,12 +1322290,19 @@ Card(
       WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)),
       ActionList([
         MillNumberCards(Integer(3)),
-        ReturnAnyNumberOfGroupCardsMilledThisWayToBattlefield(
-          And([
-            IsCardtype(Artifact),
-            IsCardtype(Creature),
-          ]),
-          TotalManaValueIs(LessThanOrEqualTo(Integer(6))),
+        PutOnBattlefield(
+          [
+            AnyNumberOfGroupCardsInGraveyards(
+              And([
+                And([
+                  IsCardtype(Artifact),
+                  IsCardtype(Creature),
+                ]),
+                InAPlayersGraveyard(SinglePlayer(You)),
+              ]),
+              TotalManaValueIs(LessThanOrEqualTo(Integer(6))),
+            ),
+          ],
           [
             EntersNormally,
           ],

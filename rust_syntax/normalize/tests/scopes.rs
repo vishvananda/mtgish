@@ -1805,7 +1805,9 @@ fn each_point_of_damage_and_forced_exile_choices_keep_their_shape() {
         "SpellActions(ActionList([Exile([TheTopNumberCardsOfLibrary(Integer(2))], []), MustCost(ChooseAnExiledCard(TheCardsExiledThisWay)), If(CostWasPaid, [CreatePlayerEffectUntil(You, [MayPlayExiledCard(TheExiledCardChosenThisWay)], UntilTheEndOfPlayersNextTurn(You))])]))",
     );
     assert!(giant.contains("ChooseObjects"), "{giant}");
-    assert!(giant.contains("PaymentChosen"), "{giant}");
+    assert!(giant.contains("PlayPermission"), "{giant}");
+    assert!(giant.contains("result: ResultId(1), phase: After, index: 0"), "{giant}");
+    assert!(!giant.contains("PayCost"), "{giant}");
 }
 
 #[test]

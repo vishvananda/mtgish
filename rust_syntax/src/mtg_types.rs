@@ -1845,6 +1845,7 @@ pub enum Rule {
   CDA_PowerToughness(Box<GameNumber>, Box<GameNumber>),
   ReplaceWouldProduceManaBySource(Vec<(Box<Permanents>, ManaProduce)>),
 
+  PermanentsEnteringTheBattlefieldDontCauseAbilitiesOfPermanentsToTrigger(Box<Permanents>, Box<Permanents>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -7146,6 +7147,7 @@ pub enum PuttableOnBattlefield {
   CardInGraveyard(Box<CardInGraveyards>),
   CardInHand(Box<CardInHand>),
   TheTopCardOfLibrary,
+  AnyNumberOfGroupCardsInGraveyards(Box<CardsInGraveyards>, Box<GroupFilter>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -8935,6 +8937,7 @@ pub enum Action {
   PutTriggeredCardOntoBattlefield(Vec<EnterFlag>),
   ExileTriggeredCard(Vec<ExileFlag>),
   CreatePerpetualTriggeredCardEffect(Vec<PerpetualEffect>),
+  PutOnBattlefield(Vec<PuttableOnBattlefield>, Vec<EnterFlag>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]

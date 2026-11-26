@@ -1360,7 +1360,8 @@ type Action =
 | { "_Action": "ReducePlayersSpeedToNoLessThan", "args": [Player, GameNumber, GameNumber] }
 | { "_Action": "RevealTheSecretlyChosenCard" }
 | { "_Action": "RollNumberD4", "args": GameNumber }
-| { "_Action": "SecretlyChooseACardInHand", "args": CardsInHand };
+| { "_Action": "SecretlyChooseACardInHand", "args": CardsInHand }
+| { "_Action": "PutOnBattlefield", "args": [Array<PuttableOnBattlefield>, Array<EnterFlag>] };
 type ActionOption =
 | { "_ActionOption": "ActionOption", "args": [Cost, Array<Action>] }
 | { "_ActionOption": "DoNothingOption", "args": Array<Action> };
@@ -6377,7 +6378,8 @@ type PuttableOnBattlefield =
 | { "_PuttableOnBattlefield": "ACardOfTypeFromLibrary", "args": CardsInLibrary }
 | { "_PuttableOnBattlefield": "CardInGraveyard", "args": CardInGraveyards }
 | { "_PuttableOnBattlefield": "CardInHand", "args": CardInHand }
-| { "_PuttableOnBattlefield": "TheTopCardOfLibrary" };
+| { "_PuttableOnBattlefield": "TheTopCardOfLibrary" }
+| { "_PuttableOnBattlefield": "AnyNumberOfGroupCardsInGraveyards", "args": [CardsInGraveyards, GroupFilter] };
 type RegularBattlefieldObject =
 | NormalObject
 | TransformingObject;
@@ -7454,7 +7456,8 @@ type Rule =
 | { "_Rule": "ActivatedAbilityEffect", "args": [ActivatedAbilities, ActivatedAbilityEffect] }
 | { "_Rule": "CantVentureIntoThisDungeonUnlessNamed" }
 | { "_Rule": "CountsAsACardWithNameForSpellsNamed", "args": [string, string] }
-| { "_Rule": "DeckBuildingIfCommander", "args": Array<DeckBuildingAction> };
+| { "_Rule": "DeckBuildingIfCommander", "args": Array<DeckBuildingAction> }
+| { "_Rule": "PermanentsEnteringTheBattlefieldDontCauseAbilitiesOfPermanentsToTrigger", "args": [Permanents, Permanents] };
 type RuleSource =
 | { "_RuleSource": "Printed" }
 | { "_RuleSource": "Copy", EffectSource: SourcedRule, CopiedSource: SourcedRule, }

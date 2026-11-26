@@ -21,5 +21,360 @@
         "after": 2
       }
     ]
+  },
+  "coin_policies_v185.jsonl": {
+    "Yusri, Fortune's Flame": [
+      {
+        "path": "/faces/0/abilities/1/args/body/instructions/0/args/operation/args/terms/options",
+        "before": [
+          {
+            "kind": "Integer",
+            "args": 1
+          },
+          {
+            "kind": "Integer",
+            "args": 5
+          }
+        ],
+        "after": [
+          {
+            "kind": "Integer",
+            "args": 1
+          },
+          {
+            "kind": "Integer",
+            "args": 2
+          },
+          {
+            "kind": "Integer",
+            "args": 3
+          },
+          {
+            "kind": "Integer",
+            "args": 4
+          },
+          {
+            "kind": "Integer",
+            "args": 5
+          }
+        ]
+      }
+    ]
+  },
+  "mode_policies_v183.jsonl": {
+    "Heroes' Hangout": [
+      {
+        "path": "/faces/0/abilities/0/args/announcement/modes/options/0/body/instructions",
+        "before": [
+          {
+            "kind": "Effect",
+            "args": {
+              "result": 0,
+              "operation": {
+                "kind": "Move",
+                "args": {
+                  "objects": {
+                    "kind": "Take",
+                    "args": {
+                      "objects": {
+                        "kind": "Zone",
+                        "args": {
+                          "scope": {
+                            "Players": {
+                              "zone": "Library",
+                              "players": {
+                                "kind": "One",
+                                "args": {
+                                  "kind": "AbilityController"
+                                }
+                              }
+                            }
+                          },
+                          "kind": "Card",
+                          "filter": {
+                            "kind": "Any"
+                          }
+                        }
+                      },
+                      "count": {
+                        "kind": "Constant",
+                        "args": 2
+                      },
+                      "from": "Top"
+                    }
+                  },
+                  "destination": {
+                    "Exile": {
+                      "visibility": "FaceUp",
+                      "arrival": {
+                        "counters": [],
+                        "states": []
+                      }
+                    }
+                  },
+                  "qualifiers": []
+                }
+              }
+            }
+          },
+          {
+            "kind": "Group",
+            "args": {
+              "instructions": [
+                {
+                  "kind": "Effect",
+                  "args": {
+                    "result": 1,
+                    "operation": {
+                      "kind": "ChooseObjects",
+                      "args": {
+                        "player": {
+                          "kind": "AbilityController"
+                        },
+                        "objects": {
+                          "kind": "Transition",
+                          "args": {
+                            "result": 0,
+                            "phase": "After"
+                          }
+                        },
+                        "count": {
+                          "AsManyAsCan": {
+                            "kind": "Constant",
+                            "args": 1
+                          }
+                        },
+                        "constraints": []
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Effect",
+                  "args": {
+                    "result": 2,
+                    "operation": {
+                      "kind": "PayCost",
+                      "args": {
+                        "player": {
+                          "kind": "AbilityController"
+                        },
+                        "cost": {
+                          "parts": []
+                        },
+                        "optional": false
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "If",
+            "args": {
+              "condition": {
+                "kind": "PaymentChosen",
+                "args": 2
+              },
+              "then": {
+                "instructions": [
+                  {
+                    "kind": "Effect",
+                    "args": {
+                      "result": 3,
+                      "operation": {
+                        "kind": "CreateContinuousEffect",
+                        "args": {
+                          "source": {
+                            "kind": "Source"
+                          },
+                          "affected": {
+                            "Players": {
+                              "kind": "One",
+                              "args": {
+                                "kind": "AbilityController"
+                              }
+                            }
+                          },
+                          "changes": [
+                            {
+                              "kind": "PlayerRule",
+                              "args": {
+                                "PlayPermission": {
+                                  "cards": {
+                                    "kind": "One",
+                                    "args": {
+                                      "kind": "Result",
+                                      "args": {
+                                        "result": 1,
+                                        "phase": "After",
+                                        "index": 0
+                                      }
+                                    }
+                                  },
+                                  "from": "Exile",
+                                  "action": "Either",
+                                  "filter": {
+                                    "kind": "Any"
+                                  }
+                                }
+                              }
+                            }
+                          ],
+                          "duration": {
+                            "UntilEndOfNextTurn": {
+                              "kind": "AbilityController"
+                            }
+                          },
+                          "evaluation": "LiveObjects"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "otherwise": {
+                "instructions": []
+              }
+            }
+          }
+        ],
+        "after": [
+          {
+            "args": {
+              "operation": {
+                "args": {
+                  "destination": {
+                    "Exile": {
+                      "arrival": {
+                        "counters": [],
+                        "states": []
+                      },
+                      "visibility": "FaceUp"
+                    }
+                  },
+                  "objects": {
+                    "args": {
+                      "count": {
+                        "args": 2,
+                        "kind": "Constant"
+                      },
+                      "from": "Top",
+                      "objects": {
+                        "args": {
+                          "filter": {
+                            "kind": "Any"
+                          },
+                          "kind": "Card",
+                          "scope": {
+                            "Players": {
+                              "players": {
+                                "args": {
+                                  "kind": "AbilityController"
+                                },
+                                "kind": "One"
+                              },
+                              "zone": "Library"
+                            }
+                          }
+                        },
+                        "kind": "Zone"
+                      }
+                    },
+                    "kind": "Take"
+                  },
+                  "qualifiers": []
+                },
+                "kind": "Move"
+              },
+              "result": 0
+            },
+            "kind": "Effect"
+          },
+          {
+            "args": {
+              "operation": {
+                "args": {
+                  "constraints": [],
+                  "count": {
+                    "AsManyAsCan": {
+                      "args": 1,
+                      "kind": "Constant"
+                    }
+                  },
+                  "objects": {
+                    "args": {
+                      "phase": "After",
+                      "result": 0
+                    },
+                    "kind": "Transition"
+                  },
+                  "player": {
+                    "kind": "AbilityController"
+                  }
+                },
+                "kind": "ChooseObjects"
+              },
+              "result": 1
+            },
+            "kind": "Effect"
+          },
+          {
+            "args": {
+              "operation": {
+                "args": {
+                  "affected": {
+                    "Players": {
+                      "args": {
+                        "kind": "AbilityController"
+                      },
+                      "kind": "One"
+                    }
+                  },
+                  "changes": [
+                    {
+                      "args": {
+                        "PlayPermission": {
+                          "action": "Either",
+                          "cards": {
+                            "args": {
+                              "args": {
+                                "index": 0,
+                                "phase": "After",
+                                "result": 1
+                              },
+                              "kind": "Result"
+                            },
+                            "kind": "One"
+                          },
+                          "filter": {
+                            "kind": "Any"
+                          },
+                          "from": "Exile"
+                        }
+                      },
+                      "kind": "PlayerRule"
+                    }
+                  ],
+                  "duration": {
+                    "UntilEndOfNextTurn": {
+                      "kind": "AbilityController"
+                    }
+                  },
+                  "evaluation": "LiveObjects",
+                  "source": {
+                    "kind": "Source"
+                  }
+                },
+                "kind": "CreateContinuousEffect"
+              },
+              "result": 2
+            },
+            "kind": "Effect"
+          }
+        ]
+      }
+    ]
   }
 }

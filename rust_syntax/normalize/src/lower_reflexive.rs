@@ -59,8 +59,10 @@ fn base_form(name: &str, args: &serde_json::Value) -> Option<Base> {
 /// The base with these operands, or, where they are a wrapper enum such as
 /// `Sacrificable`, the verb joined to each wrapper's variant: `SacrificeAPermanent`.
 fn base_forms(name: &str, args: &serde_json::Value) -> Option<Vec<Base>> {
-    if let Some(base) = base_form(name, args) {
-        return Some(vec![base]);
+    if name != "PutOnBattlefield" {
+        if let Some(base) = base_form(name, args) {
+            return Some(vec![base]);
+        }
     }
     if let (Some((first, rest)), serde_json::Value::Array(items)) = (name.split_once('_'), args) {
         if let [one, two] = items.as_slice() {
@@ -79,6 +81,9 @@ fn base_forms(name: &str, args: &serde_json::Value) -> Option<Vec<Base>> {
         let [wrapper] = wrappers.as_array()?.as_slice() else {
             return None;
         };
+        if wrapper["variant"] == "AnyNumberOfGroupCardsInGraveyards" {
+            return base_form(name, args).map(|base| vec![base]);
+        }
         let count = match wrapper["variant"].as_str()? {
             "ACardOfTypeFromLibrary" => Some(Some(Expr::Constant(1))),
             "AnyNumberOfCardsFromLibrary" => Some(None),

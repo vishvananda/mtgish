@@ -134,6 +134,7 @@ struct ZoneMove {
     count: Option<Count>,
     random: bool,
     group: Option<Operand>,
+    one_for_each: Vec<ObjectFilter>,
     destination: Destination,
     entry: Vec<Operand>,
     face_down: Option<FaceDownAs>,
@@ -146,6 +147,7 @@ impl ZoneMove {
             count: None,
             random: false,
             group: None,
+            one_for_each: vec![],
             destination,
             entry: vec![],
             face_down: None,
@@ -168,6 +170,10 @@ impl ZoneMove {
         self.group = Some(group.clone());
         self
     }
+    fn one_for_each(mut self, filters: Vec<ObjectFilter>) -> Self {
+        self.one_for_each = filters;
+        self
+    }
     fn entry(mut self, flags: &Operand) -> Self {
         self.entry = effects_list(flags);
         self
@@ -177,15 +183,36 @@ impl ZoneMove {
         self
     }
     fn operation(self, actor: &PlayerSet) -> Operation {
-        Operation::DraftChangeZone {
+        let (cards, count, step) = if self.one_for_each.is_empty() {
+            (self.cards, self.count, None)
+        } else {
+            let binding = SelectionId(0);
+            let count = Count::UpTo(Expr::Constant(self.one_for_each.len() as i64));
+            let step = SelectionStep {
+                binding: binding.clone(),
+                chooser: SelectionChooser::Players(actor.clone()),
+                objects: self.cards,
+                count,
+                constraints: vec![SelectionConstraint::OneForEach(self.one_for_each)],
+            };
+            (ObjectSet::Prepared(binding), None, Some(step))
+        };
+        let operation = Operation::DraftChangeZone {
             actor: actor.clone(),
-            cards: self.cards,
-            count: self.count,
+            cards,
+            count,
             random: self.random,
             group: self.group.map(Box::new),
             destination: self.destination,
             entry: self.entry,
             face_down: self.face_down,
+        };
+        match step {
+            Some(step) => Operation::WithSelections {
+                steps: vec![step],
+                action: Box::new(operation),
+            },
+            None => operation,
         }
     }
 }
@@ -331,12 +358,11 @@ fn reduce_change_zone(actor: &PlayerSet, form: &str, operands: &[Operand]) -> Op
                     _ => None,
                 })
                 .collect::<Option<Vec<_>>>()?;
-            let count = parts.len() as i64;
             ZoneMove::new(
-                in_graveyard(&of(owner), &ObjectFilter::AnyOf(parts)),
+                in_graveyard(&of(owner), &ObjectFilter::Any),
                 D::OwnersBattlefield,
             )
-            .choose(Count::UpTo(Expr::Constant(count)))
+            .one_for_each(parts)
             .entry(flags)
         }
         (
@@ -378,15 +404,12 @@ fn reduce_change_zone(actor: &PlayerSet, form: &str, operands: &[Operand]) -> Op
         ("ReturnThisExiledCardToBattlefield", [flags]) => {
             ZoneMove::new(ObjectSet::One(ObjectRef::Source), D::OwnersBattlefield).entry(flags)
         }
-        ("PutACardAndOrACardFromHandOnBattlefield", [a, b, flags]) => ZoneMove::new(
-            hand(&ObjectFilter::AnyOf(vec![
-                hand_filter(a)?,
-                hand_filter(b)?,
-            ])),
-            D::OwnersBattlefield,
-        )
-        .choose(Count::UpTo(Expr::Constant(2)))
-        .entry(flags),
+        ("PutACardAndOrACardFromHandOnBattlefield", [a, b, flags]) => {
+            let parts = vec![hand_filter(a)?, hand_filter(b)?];
+            ZoneMove::new(hand(&ObjectFilter::Any), D::OwnersBattlefield)
+                .one_for_each(parts)
+                .entry(flags)
+        }
         ("PutAnyNumberOfCardsFromAmongExileOntoBattlefield", [Filter(cards), Objects(among), flags]) => {
             ZoneMove::new(
                 ObjectSet::Matching {
@@ -627,15 +650,11 @@ fn reduce_change_zone(actor: &PlayerSet, form: &str, operands: &[Operand]) -> Op
                     _ => None,
                 })
                 .collect::<Option<Vec<_>>>()?;
-            let count = parts.len() as i64;
             ZoneMove::new(
-                ObjectSet::Matching {
-                    objects: Box::new(ObjectSet::Recorded(result.clone())),
-                    filter: ObjectFilter::AnyOf(parts),
-                },
+                ObjectSet::Recorded(result.clone()),
                 D::OwnersBattlefield,
             )
-            .choose(Count::UpTo(Expr::Constant(count)))
+            .one_for_each(parts)
             .entry(flags)
         }
         ("ReturnEachCardFromPlayersGraveyardToBattlefieldThatWasDestroyThisWay", [Filter(cards), Player(_), flags, Operand::Result(result)]) => {
@@ -1114,7 +1133,26 @@ fn reduce_set_action(actor: &PlayerSet, form: &str, operands: &[Operand]) -> Opt
         ("LookAtTheTopCardOfEachPlayersLibrary", [Players(players)]) => {
             look(top_of_libraries(players.clone()))?
         }
-        ("LookAtEachFaceDownPermanent", [Objects(set)]) => look(set.clone())?,
+        ("LookAtEachFaceDownPermanent", [Objects(set)]) => {
+            let face_down = ObjectFilter::State(ObjectState::FaceDown);
+            let objects = match set {
+                ObjectSet::Zone { scope, kind, filter } => {
+                    let mut filters = match filter {
+                        ObjectFilter::Any => vec![],
+                        ObjectFilter::AllOf(filters) => filters.clone(),
+                        filter => vec![filter.clone()],
+                    };
+                    filters.push(face_down);
+                    ObjectSet::Zone {
+                        scope: scope.clone(),
+                        kind: kind.clone(),
+                        filter: ObjectFilter::AllOf(filters),
+                    }
+                }
+                _ => matching(set, &face_down),
+            };
+            look(objects)?
+        }
         ("LookAtARandomCardInPlayersHand", [Player(player)]) => {
             look(random(&hand(PlayerSet::One(player.clone())), 1))?
         }
@@ -1394,7 +1432,17 @@ fn reduce_stack_action(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
             destination: Destination::OwnersGraveyard.into(),
             destination_when: None,
         },
-        ("CounterSpellIntoTopOrBottomOfLibrary", [Object(o)]) => Operation::Counter { objects: ObjectSet::One(o.clone()), destination: (Destination::OwnersLibraryTopOrBottom).into(), destination_when: None },
+        ("CounterSpellIntoTopOrBottomOfLibrary", [Object(o)]) => Operation::Counter {
+            objects: ObjectSet::One(o.clone()),
+            destination: MovementDestination::Library {
+                position: LibraryPosition::TopOrBottom {
+                    chooser: LibraryChooser::Players(actor.clone()),
+                },
+                order: MovementOrder::DestinationDefault,
+                arrival: CardArrival::default(),
+            },
+            destination_when: None,
+        },
         ("SetValueXOfSpellOrAbility", [Object(o), Number(n)]) => Operation::SetX {
             object: o.clone(),
             value: n.clone(),

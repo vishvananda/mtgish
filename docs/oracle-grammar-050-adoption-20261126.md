@@ -247,6 +247,9 @@ concern other clauses on those cards. [MTGish #94](https://github.com/i5jb/mtgis
 
 ## Remaining adapter work with a correct Source operand
 
+This table records the starting audit. The [lowering follow-up](oracle-grammar-050-lowering-20261126.md)
+resolves these cases and records the Source corrections.
+
 | Ledger | Card | Lowering to revisit |
 | --- | --- | --- |
 | U0078 | Bamboozle | The reveal names the target player's library and the next two steps name the chooser. Retain that library owner for the graveyard and library destinations. |

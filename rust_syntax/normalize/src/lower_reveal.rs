@@ -188,6 +188,20 @@ impl Context {
                 let who = self.player(who)?;
                 return self.reveal_step(&who, library, state, step, instructions);
             }
+            S::APlayerPutsTheRemainingCardsOnTheTopOfLibraryInAnyOrder(choosers) => {
+                let chooser = match self.players(choosers)? {
+                    PlayerSet::One(player) => player,
+                    players => PlayerRef::OneOf(Box::new(players)),
+                };
+                instructions.push(self.effect(Operation::ReorderLibrary {
+                    chooser,
+                    library_owner: library.clone(),
+                    objects: state.remaining(),
+                    end: SequenceEnd::Top,
+                    order: CardOrder::Chosen,
+                }));
+                return Ok(());
+            }
             S::ChooseAnyNumberOfCards(cards) => {
                 let filter = self.card_filter(cards)?;
                 state.found = Some(self.inspection_choice(

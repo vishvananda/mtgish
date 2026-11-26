@@ -91,12 +91,14 @@ fn invalid(message: &str) -> Diagnostic {
 /// A compulsory effect encoded by source MustCost, rather than a real cost whose attempt counts as payment.
 #[derive(Clone, Copy)]
 enum RequiredEffectOutcome {
+    Chosen,
     Destroyed,
     ReturnedToHand,
 }
 
 #[derive(Default, Clone)]
 struct Context {
+    upkeep_trigger: bool,
     prepared: crate::pipeline::PreparedRecipes,
     /// Set only by `unified_face`. A failed action becomes `Operation::Named`.
     lenient: bool,
@@ -169,8 +171,13 @@ struct Context {
     revealed_top: Option<(PlayerRef, ResultId)>,
     /// Who exiled which cards when players take turns, by exile.
     exile_turns: Vec<(PlayerRef, ResultId)>,
+    /// Distinct exile receipts contributed by the preceding repeated sequence.
+    repeated_exiles: Vec<ResultId>,
     value_x: Option<ResultId>,
     revealed: Option<ObjectSet>,
+    last_reveal: Option<ResultId>,
+    /// Top-card reveals keyed by the owner of the library.
+    library_reveals: Vec<(PlayerRef, ResultId)>,
     /// Hand observations retain their player role even if a later instruction
     /// looks at a library (Psychotic Episode) or another player's hand.
     hand_observations: Vec<(PlayerSet, ResultId)>,
@@ -218,6 +225,8 @@ struct Context {
     binding_depth: u32,
     state_subject: Option<ObjectRef>,
     exiled: Option<ResultId>,
+    permanent_choice_pair: Option<(ResultId, ResultId)>,
+    permanent_choices_by_type: Vec<ResultId>,
     /// One pre-exile object can become multiple cards (a melded permanent).
     exiled_one_input: Option<ResultId>,
     /// The latest instruction of each kind a "this way" history can name.
@@ -286,6 +295,7 @@ enum Done {
     Untapped,
     PhasedOut,
     Cast,
+    Countered,
     PreventionShield,
 }
 impl Done {
@@ -302,6 +312,7 @@ impl Done {
                     | EventChange::PreventAllButDamage(_),
             } => Self::Prevented,
             Operation::Destroy { .. } => Self::Destroyed,
+            Operation::Counter { .. } => Self::Countered,
             Operation::PlayCards {
                 action: CardPlayAction::CastSpell,
                 ..
@@ -449,6 +460,7 @@ impl Context {
         match destination {
             Destination::OwnersHand | Destination::Hand(_) => self.to_hand = Some(result),
             Destination::Exile => {
+                self.repeated_exiles.clear();
                 self.exiled_one_input =
                     matches!(objects, ObjectSet::One(_)).then(|| result.clone());
                 self.exiled = Some(result);
@@ -608,6 +620,18 @@ impl Context {
             },
             _ => None,
         };
+        if let Some(reveal) = &self.revealed_top {
+            self.library_reveals.push(reveal.clone());
+        }
+        if matches!(
+            operation,
+            Operation::Reveal { .. } | Operation::RevealFromHand { .. } | Operation::RevealUntil { .. }
+        ) {
+            self.last_reveal = Some(ResultId(self.result));
+        }
+        if matches!(operation, Operation::Conjure { .. } | Operation::DraftFromSpellbook { .. }) {
+            self.conjured = Some(ResultId(self.result));
+        }
         if let Operation::SetTapped {
             objects,
             tapped: true,
@@ -647,6 +671,7 @@ impl Context {
             self.group_effect = Some(ResultId(self.result));
         }
         if let Operation::ChooseObjects { player, .. } = &operation {
+            self.permanent_choice_pair = None;
             self.picks
                 .push((Some(player.clone()), ResultId(self.result)));
         }
@@ -912,6 +937,11 @@ impl Context {
             S::ThePermanentChosenThisWay | S::TheChosenPermanent
                 if self.narrowed_choice.is_some() || self.permanent_choice.is_some() =>
             {
+                if matches!(value, S::TheChosenPermanent) {
+                    if let Some((first, _)) = &self.permanent_choice_pair {
+                        return self.result_object(Some(first), 0);
+                    }
+                }
                 return Ok(ObjectRef::Result {
                     result: self
                         .narrowed_choice
@@ -925,6 +955,13 @@ impl Context {
             S::TheFirstChosenPermanent | S::TheSecondChosenPermanent
                 if self.permanent_choice.is_some() =>
             {
+                if let Some((first, second)) = &self.permanent_choice_pair {
+                    let choice = match value {
+                        S::TheFirstChosenPermanent => first,
+                        _ => second,
+                    };
+                    return self.result_object(Some(choice), 0);
+                }
                 let index = u32::from(matches!(value, S::TheSecondChosenPermanent));
                 return self.result_object(self.permanent_choice.as_ref(), index);
             }
@@ -980,6 +1017,12 @@ impl Context {
                     .phased
                     .clone()
                     .ok_or_else(|| invalid("nothing phased out in this scope"));
+            }
+            S::PermanentSourceOfAbilityCounteredThisWay => {
+                return Ok(ObjectRef::SourceOf(Box::new(ObjectRef::Recorded {
+                    result: self.done(Done::Countered)?,
+                    by: None,
+                })));
             }
             S::ThePermanentPutOnTheBattlefieldThisWay
             | S::TheCardConjuredOntoTheBattlefieldThisWay => {
@@ -1286,6 +1329,33 @@ impl Context {
     }
 
     fn players(&self, value: &source::Players) -> Result<PlayerSet> {
+        if matches!(value, source::Players::OwnedAPermanentChosenThisWay)
+            && !self.permanent_choices_by_type.is_empty()
+        {
+            let binding = LoopBinding(self.binding_depth);
+            let choices = self.permanent_choices_by_type.iter()
+                .cloned()
+                .map(ObjectSet::Recorded)
+                .collect::<Vec<_>>();
+            let objects = if choices.len() == 1 {
+                choices.into_iter().next().unwrap()
+            } else {
+                ObjectSet::Union(choices)
+            };
+            return Ok(PlayerSet::Matching {
+                binding: binding.clone(),
+                condition: Box::new(Condition::Compare {
+                    left: Expr::CountObjects(Box::new(ObjectSet::Matching {
+                        objects: Box::new(objects),
+                        filter: ObjectFilter::OwnedBy(PlayerSet::One(PlayerRef::Bound(binding))),
+                    })),
+                    test: NumberTest::Compare {
+                        comparison: Comparison::GreaterOrEqual,
+                        value: Expr::Constant(1),
+                    },
+                }),
+            });
+        }
         use source::Players as S;
         Ok(match value {
             S::WasDealtDamageThisWay | S::PlayerDealtDamageThisWay => {
@@ -1828,6 +1898,21 @@ impl Context {
     }
 
     fn number(&self, value: &source::GameNumber) -> Result<Expr> {
+        if let source::GameNumber::ManaValueOfTheCardRevealedByPlayerThisWay(owner) = value {
+            let owner = self.player(owner)?;
+            if let Some((_, result)) = self.library_reveals.iter().rev().find(|(player, _)| {
+                crate::semantics::same_player(player, &owner)
+            }) {
+                return Ok(Expr::Aggregate {
+                    objects: Box::new(ObjectSet::Matching {
+                        objects: Box::new(ObjectSet::Recorded(result.clone())),
+                        filter: ObjectFilter::OwnedBy(PlayerSet::One(owner)),
+                    }),
+                    property: Property::ManaValue,
+                    aggregation: Aggregation::Sum,
+                });
+            }
+        }
         // The observed card remains the referent after draws or other actions.
         // Bind these Source pronouns before the generic historical fallback.
         if let Some(objects) = &self.revealed {
@@ -2436,6 +2521,11 @@ impl Context {
             },
             S::ACardWasExiledThisWay(cards) => {
                 let result = self.exiled.clone().ok_or_else(|| unsupported(value))?;
+                let exile = ObjectFilter::InZone(ZoneScope::Shared(EventZone::Exile));
+                let filter = match self.card_filter(cards)? {
+                    ObjectFilter::Any => exile,
+                    filter => filter,
+                };
                 Condition::Compare { left: Expr::CountObjects(Box::new(ObjectSet::Matching {
                         objects: Box::new(ObjectSet::Transition {
                             result,
@@ -2443,7 +2533,7 @@ impl Context {
                             // permanent form deliberately reads Before instead.
                             phase: ObjectPhase::After,
                         }),
-                        filter: self.card_filter(cards)?,
+                        filter,
                     })), test: NumberTest::Compare { comparison: Comparison::Greater, value: Expr::Constant(0) } }
             }
             _ => return Err(unsupported(value)),
@@ -3209,6 +3299,108 @@ impl Context {
         }
         use source::Action as S;
         let operation = match value {
+            S::RevealTheCardPutInHandThisWay if self.to_hand.is_some() => Operation::Reveal {
+                objects: ObjectSet::Recorded(self.to_hand.clone().unwrap()),
+            },
+            S::RevealHandAndPlayerMayCastASpellFromAmongThemWithoutPaying(player, spells) => {
+                let hand = self.private_cards(EventZone::Hand, actor.clone(), ObjectFilter::Any);
+                let result = ResultId(self.result);
+                let reveal = self.effect(Operation::Reveal { objects: hand });
+                let play = self.effect(Operation::PlayWith {
+                    actor: PlayerSet::One(self.player(player)?),
+                    action: CardPlayAction::CastSpell,
+                    cards: ObjectSet::Matching {
+                        objects: Box::new(ObjectSet::InZone {
+                            objects: Box::new(ObjectSet::Observed(result)),
+                            zone: EventZone::Hand,
+                        }),
+                        filter: self.spell_filter(spells)?,
+                    },
+                    count: Count::UpTo(Expr::Constant(1)),
+                    terms: Box::new(PlayTerms {
+                        cost: PlayCost::Free,
+                        limit: None,
+                        during: None,
+                        spend_as: None,
+                        into_exile: false,
+                        condition: None,
+                        effects: vec![],
+                        flash: false,
+                        may_look: false,
+                        then: None,
+                        face_down: None,
+                    }),
+                    group: None,
+                });
+                return Ok(Instruction::Group(Program { instructions: vec![reveal, play] }));
+            }
+            S::ConjureDuplicateOfEachDestroyedPermanentIntoHand(cards) => {
+                let cards = self.this_way_set(
+                    Done::Destroyed,
+                    ObjectPhase::Before,
+                    Some(self.filter(cards)?),
+                )?;
+                crate::movement::conjure_to(
+                    actor.clone(),
+                    ConjuredCard::Duplicate(cards),
+                    Expr::Constant(1),
+                    EventZone::Hand,
+                    None,
+                    None,
+                    EntrySpec::default(),
+                ).map_err(|message| invalid(&message))?
+            }
+            S::SwapWordChoice(first, second) => {
+                let PlayerSet::One(player) = actor else {
+                    return Err(invalid("a word swap requires one player"));
+                };
+                let swap = |ctx: &mut Self, previous: &str, next: &str| {
+                    ctx.conditional(
+                        Condition::VotedFor {
+                            player: player.clone(),
+                            option: VoteOption::Word(previous.into()),
+                        },
+                        |ctx| Ok(Program { instructions: vec![ctx.effect(Operation::ChooseValue {
+                            choosers: actor.clone(),
+                            kind: ValueKind::Word,
+                            terms: ChoiceTerms::ordinary(1, vec![Operand::Text(next.into())]),
+                        })] }),
+                        |_| Ok(Program { instructions: vec![] }),
+                    )
+                };
+                let replacement = self.conditional(
+                    Condition::VotedFor {
+                        player: player.clone(),
+                        option: VoteOption::Word(first.clone()),
+                    },
+                    |ctx| Ok(Program { instructions: vec![ctx.effect(Operation::ChooseValue {
+                        choosers: actor.clone(),
+                        kind: ValueKind::Word,
+                        terms: ChoiceTerms::ordinary(1, vec![Operand::Text(second.clone())]),
+                    })] }),
+                    |ctx| Ok(Program { instructions: vec![swap(ctx, second, first)?] }),
+                )?;
+                return Ok(replacement);
+            }
+            S::ChooseASecondPermanentAtRandom(permanents) => {
+                let first = self.permanent_choice.clone()
+                    .ok_or_else(|| invalid("no first permanent choice in this scope"))?;
+                let (choice, second) = self.pick(
+                    actor,
+                    self.objects(permanents)?,
+                    Count::Exactly(Expr::Constant(1)),
+                    vec![SelectionConstraint::AtRandom],
+                )?;
+                self.permanent_choice_pair = Some((first, second.clone()));
+                self.permanent_choice = Some(second);
+                return Ok(choice);
+            }
+            S::ThereIsAnAdditionalUpkeepStep if self.upkeep_trigger => Operation::AddPhases {
+                actor: PlayerSet::One(PlayerRef::EventSubject),
+                phases: AddedPhases::Upkeep,
+                count: Expr::Constant(1),
+                at_start: None,
+            },
             S::CreateFutureTrigger(future, actions) if next_event(future).is_some() => {
                 let event = match next_event(future).unwrap() {
                     NextEvent::Spell(player, spells) => EventSpec::Spell {
@@ -3385,6 +3577,43 @@ impl Context {
                 excluding: None,
             },
             S::Exile(items, flags) => return self.exile(items, flags, actor),
+            S::PutOnBattlefield(items, flags) => {
+                let PlayerSet::One(player) = actor else {
+                    return Err(invalid("a battlefield placement requires one actor"));
+                };
+                let (mut destination, entry) = self.move_entry(flags, player.clone())?;
+                let [source::PuttableOnBattlefield::AnyNumberOfGroupCardsInGraveyards(cards, group)] =
+                    items.as_slice()
+                else {
+                    return Err(unsupported(value));
+                };
+                let binding = SelectionId(0);
+                let cards = Self::own_graveyard(self.grave_cards(cards)?, player);
+                if matches!(flags.as_slice(), [source::EnterFlag::EntersNormally])
+                    && matches!(&cards, ObjectSet::Zone {
+                        scope: ZoneScope::Players { zone: EventZone::Graveyard, players: PlayerSet::One(owner) },
+                        ..
+                    } if crate::semantics::same_player(owner, player))
+                {
+                    destination = Destination::OwnersBattlefield;
+                }
+                Operation::WithSelections {
+                    steps: vec![SelectionStep {
+                        binding: binding.clone(),
+                        chooser: SelectionChooser::Players(actor.clone()),
+                        objects: cards,
+                        count: Count::AnyNumber,
+                        constraints: self.group_constraints(group)?,
+                    }],
+                    action: Box::new(crate::movement::move_to(
+                        ObjectSet::Prepared(binding),
+                        destination,
+                        entry,
+                        false,
+                        crate::ir::MovementTerms::default(),
+                    ).map_err(|message| invalid(&message))?),
+                }
+            }
             S::CreateTrigger(trigger, actions)
             | S::CreateTriggerOnce(_, trigger, actions)
             | S::CreateTriggerUntil(trigger, actions, _)
@@ -3663,7 +3892,7 @@ impl Context {
                 return self.choose_and_enter(objects, flags, actor);
             }
             S::PutAnExiledCardIntoOwnersHand(cards) => {
-                let objects = self.exile_cards(cards)?;
+                let objects = self.still_exiled(self.exile_cards(cards)?);
                 return self.choose_and_move(
                     objects,
                     Destination::OwnersHand,
@@ -3805,6 +4034,7 @@ impl Context {
             S::ActionForEachCardtype(types, actions) => {
                 let unsupported_here = || unsupported(value);
                 let mut instructions = Vec::new();
+                let prior_choices = self.picks.len();
                 for card_type in types {
                     let filled = crate::inspect::value(card_type).map_err(|_| unsupported_here())?;
                     for action in actions {
@@ -3816,6 +4046,10 @@ impl Context {
                         instructions.push(self.action(&action, actor)?);
                     }
                 }
+                self.permanent_choices_by_type = self.picks[prior_choices..]
+                    .iter()
+                    .map(|(_, result)| result.clone())
+                    .collect();
                 return Ok(Instruction::Group(Program { instructions }));
             }
             S::ActionForEachTarget(_, actions) => {
@@ -4457,10 +4691,25 @@ impl Context {
                 let instructions = actions
                     .iter()
                     .map(|action| child.action(action, actor))
-                    .collect::<Result<_>>()?;
+                    .collect::<Result<Vec<_>>>()?;
                 self.result = child.result;
                 self.invalidate_child_bindings(&child);
                 self.adopt_loop(&child);
+                self.repeated_exiles.clear();
+                fn collect_exiles(steps: &[Instruction], exiles: &mut Vec<ResultId>) {
+                    for step in steps {
+                        match step {
+                            Instruction::Group(body) => collect_exiles(&body.instructions, exiles),
+                            Instruction::Effect { result, operation }
+                                if matches!(Done::of(operation.action()), Some(Done::Exiled)) =>
+                            {
+                                exiles.push(result.clone())
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+                collect_exiles(&instructions, &mut self.repeated_exiles);
                 return Ok(Instruction::Repeatable(Program { instructions }));
             }
             S::ValueActions(value, cases) => {
@@ -4892,12 +5141,18 @@ impl Context {
                     let PlayerSet::One(payer) = each else {
                         return Err(invalid("a payment has one payer"));
                     };
-                    let mut parts = vec![];
-                    for cost in costs {
-                        parts.extend(context.cost_for(cost, payer)?.parts);
-                    }
+                    let options = costs
+                        .iter()
+                        .map(|cost| context.cost_for(cost, payer))
+                        .collect::<Result<Vec<_>>>()?;
+                    let cost = match options.as_slice() {
+                        [only] => only.clone(),
+                        _ => Cost {
+                            parts: vec![CostPart::Choice(options)],
+                        },
+                    };
                     let payment = context.effect(Operation::PayCost {
-                        cost: Cost { parts },
+                        cost,
                         player: payer.clone(),
                         optional: true,
                     });
@@ -6288,6 +6543,17 @@ impl Context {
             S::EnchantPermanent(hosts) => Ok(Ability::Enchant {
                 hosts: EnchantHosts::Permanents(self.filter(hosts)?),
             }),
+            S::PermanentsEnteringTheBattlefieldDontCauseAbilitiesOfPermanentsToTrigger(cause, sources) => {
+                Ok(Ability::TriggerRule {
+                    cause: Some(EventSpec::ZoneChange {
+                        objects: self.filter(cause)?,
+                        from: None,
+                        to: EventZone::Battlefield,
+                    }),
+                    abilities: Some(ObjectFilter::AbilityOf(Box::new(self.filter(sources)?))),
+                    rule: TriggerRule::DoesntTrigger,
+                })
+            }
             S::EnchantPlayer(players) => Ok(Ability::Enchant {
                 hosts: EnchantHosts::Players(self.players(players)?),
             }),

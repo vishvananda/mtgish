@@ -58,8 +58,8 @@
   "active_mtgish_source": {
     "version": "20261001.1",
     "oracle_json_sha256": "2281f3d715e8ee6127825154b31202918ef83a9d9a3641a0d23b0163ebea3065",
-    "source_ron_sha256": "6796b10fa0eb19be34c2355d2e6a0dfcf504be7297de272af1758d77a58bd9a4",
+    "source_ron_sha256": "bb349986f8867b857eae0e6b88615cf6be3f5f4a1fccc2258bab75c52104b50e",
     "adoption_records": 33529,
-    "approved_changed_records": 2
+    "approved_changed_records": 5
   }
 }

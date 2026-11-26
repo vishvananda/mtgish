@@ -8,6 +8,17 @@ impl Context {
         event: &EventSpec,
     ) -> Result<()> {
         self.event = crate::semantics::event_bindings(event);
+        let mut phase = event;
+        while let EventSpec::FirstEachTurn(inner) | EventSpec::Filtered { event: inner, .. } = phase {
+            phase = inner;
+        }
+        self.upkeep_trigger = matches!(
+            phase,
+            EventSpec::Turn {
+                point: TurnPoint::UpkeepBegins,
+                ..
+            }
+        );
         let recipient_alias = legacy_damage_recipient_alias(trigger, actions);
         self.ambiguous_damage_permanent = legacy_damage_ambiguity(event) && !recipient_alias;
         self.damage_permanent_recipient = recipient_alias

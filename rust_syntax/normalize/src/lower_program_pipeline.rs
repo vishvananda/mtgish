@@ -206,10 +206,10 @@ impl Context {
             })?,
             R::Sequence(actions) => {
                 let outer = self.reads_later;
-                let instructions = actions
-                    .iter()
-                    .enumerate()
-                    .map(|(i, a)| {
+                let instructions = (|| {
+                    let mut instructions = Vec::new();
+                    let mut actions_with_index = actions.iter().enumerate().peekable();
+                    while let Some((i, a)) = actions_with_index.next() {
                         // Only a branch something later reads joins its results.
                         self.reads_later = outer
                             || matches!(
@@ -219,10 +219,18 @@ impl Context {
                                         source::Action::ChooseAnAction(..)
                                     ))
                             ) && format!("{:?}", &actions[i + 1..]).contains("ThisWay");
-                        self.program_instruction(a, actor)
-                            .map_err(|e| e.at(format!("actions[{i}]")))
-                    })
-                    .collect::<Result<_>>();
+                        if let Some((_, next)) = actions_with_index.peek() {
+                            if let Some(program) = self.join_token_placements(a, next)? {
+                                instructions.push(program);
+                                actions_with_index.next();
+                                continue;
+                            }
+                        }
+                        instructions.push(self.program_instruction(a, actor)
+                            .map_err(|e| e.at(format!("actions[{i}]")))?);
+                    }
+                    Ok(instructions)
+                })();
                 self.reads_later = outer;
                 return Ok(Program {
                     instructions: instructions?,
@@ -361,6 +369,16 @@ impl Context {
                 then,
                 otherwise,
             } => {
+                let from_choice = if matches!(condition, crate::pipeline::operands::CheckRecipe::Payment { negated: false })
+                    && !negated
+                {
+                    self.payment.clone().filter(|result| matches!(
+                        self.required_effect_outcomes.get(&result.0),
+                        Some(RequiredEffectOutcome::Chosen)
+                    ))
+                } else {
+                    None
+                };
                 let mut condition = self.bind_check_recipe(condition)?;
                 if *negated {
                     condition = match condition {
@@ -368,11 +386,23 @@ impl Context {
                         other => Condition::Not(Box::new(other)),
                     };
                 }
-                self.conditional(
+                let guarded = self.conditional(
                     condition,
                     |c| c.bind_program_recipe(then, actor),
                     |c| c.bind_program_recipe(otherwise, actor),
-                )?
+                )?;
+                // A permission on the chosen card offers nothing when the
+                // mandatory choice had no legal result.
+                if let (Some(choice), Instruction::If { then, otherwise, .. }) =
+                    (from_choice, &guarded)
+                {
+                    if otherwise.instructions.is_empty()
+                        && Self::permission_only_on_choice(then, &choice)
+                    {
+                        return Ok(then.clone());
+                    }
+                }
+                guarded
             }
             R::Payment {
                 player,
@@ -455,16 +485,11 @@ impl Context {
                             let choice = self.effect(choice.clone());
                             if let Instruction::Effect { result, .. } = &choice {
                                 self.exile_choice = Some(result.clone());
+                                self.payment = Some(result.clone());
+                                self.required_effect_outcomes.insert(result.0, RequiredEffectOutcome::Chosen);
                             }
-                            let payment = self.effect(Operation::PayCost {
-                                cost: Cost { parts: vec![] },
-                                player: payer,
-                                optional: false,
-                            });
                             return Ok(Program {
-                                instructions: vec![Instruction::Group(Program {
-                                    instructions: vec![choice, payment],
-                                })],
+                                instructions: vec![choice],
                             });
                         }
                     }
@@ -665,6 +690,61 @@ impl Context {
         Ok(Program {
             instructions: vec![instruction],
         })
+    }
+
+    fn join_token_placements(
+        &mut self,
+        first: &crate::pipeline::programs::InstructionRecipe,
+        second: &crate::pipeline::programs::InstructionRecipe,
+    ) -> Result<Option<Instruction>> {
+        use crate::pipeline::programs::{ActorInput, InstructionRecipe as R, ProgramSource};
+        use source::{Action as A, Players, PutCountersAction as Put};
+        let R::Source(ProgramSource::Action(A::EachPlayerCreatesTokens(players, tokens, flags))) = first
+        else { return Ok(None); };
+        let R::Actor { actor: ActorInput::Batch(counter_players), body } = second
+        else { return Ok(None); };
+        let R::Source(ProgramSource::Action(A::PutCounters(placements))) = body.as_ref()
+        else { return Ok(None); };
+        if !matches!((&**players, counter_players), (Players::AnyPlayer, Players::AnyPlayer)) {
+            return Ok(None);
+        }
+        let [placement @ Put::NumberCountersOfTypeOnEachPermanent(_, _, objects)] = placements.as_slice()
+        else { return Ok(None); };
+        if !matches!(&**objects,
+            source::Permanents::TheTokensCreatedByAPlayerThisWay(players)
+                if matches!(&**players, Players::SinglePlayer(player) if matches!(&**player, source::Player::EachablePlayer))
+        ) {
+            return Ok(None);
+        }
+        let create = A::CreateTokens(tokens.clone(), flags.clone());
+        Ok(Some(self.for_each_player(PlayerSet::All, |context, one| {
+            let create = context.action(&create, one)?;
+            let Instruction::Effect { result, .. } = &create else {
+                return Err(invalid("token creation must record its result"));
+            };
+            let mut placement = context.counter_placement(placement, one)?;
+            placement.recipients = Recipients::Objects(ObjectSet::Created(result.clone()));
+            let put = context.effect(Operation::PutCounters { placements: vec![placement] });
+            Ok(Instruction::Group(Program { instructions: vec![create, put] }))
+        })?))
+    }
+
+    fn permission_only_on_choice(body: &Program, choice: &ResultId) -> bool {
+        let [instruction] = body.instructions.as_slice() else { return false; };
+        match instruction {
+            Instruction::Group(body) => Self::permission_only_on_choice(body, choice),
+            Instruction::Effect {
+                operation: Operation::CreateContinuousEffect { changes, .. },
+                ..
+            } => {
+                let [Change::PlayerRule(rule)] = changes.as_slice() else { return false; };
+                matches!(rule, PlayerRule::PlayPermission {
+                    cards: ObjectSet::One(ObjectRef::Result { result, .. }),
+                    ..
+                } if result.0 == choice.0)
+            }
+            _ => false,
+        }
     }
 }
 fn batch_actor_instruction(instruction: &Instruction) -> bool {

@@ -77,5 +77,108 @@
         }
       }
     ]
+  },
+  {
+    "names": [
+      "Shapeshifter"
+    ],
+    "report": "Oracle Grammar 0.5.0 adapter follow-up",
+    "reason": "Both printed choices allow every number from zero to seven, inclusive.",
+    "changes": [
+      {
+        "path": "/0/0/args/body/instructions/0/args/operation/args/terms/options",
+        "reference": [
+          {
+            "kind": "Integer",
+            "args": 0
+          },
+          {
+            "kind": "Integer",
+            "args": 7
+          }
+        ],
+        "source": [
+          {
+            "kind": "Integer",
+            "args": 0
+          },
+          {
+            "kind": "Integer",
+            "args": 1
+          },
+          {
+            "kind": "Integer",
+            "args": 2
+          },
+          {
+            "kind": "Integer",
+            "args": 3
+          },
+          {
+            "kind": "Integer",
+            "args": 4
+          },
+          {
+            "kind": "Integer",
+            "args": 5
+          },
+          {
+            "kind": "Integer",
+            "args": 6
+          },
+          {
+            "kind": "Integer",
+            "args": 7
+          }
+        ]
+      },
+      {
+        "path": "/0/1/args/body/instructions/0/args/body/instructions/0/args/operation/args/terms/options",
+        "reference": [
+          {
+            "kind": "Integer",
+            "args": 0
+          },
+          {
+            "kind": "Integer",
+            "args": 7
+          }
+        ],
+        "source": [
+          {
+            "kind": "Integer",
+            "args": 0
+          },
+          {
+            "kind": "Integer",
+            "args": 1
+          },
+          {
+            "kind": "Integer",
+            "args": 2
+          },
+          {
+            "kind": "Integer",
+            "args": 3
+          },
+          {
+            "kind": "Integer",
+            "args": 4
+          },
+          {
+            "kind": "Integer",
+            "args": 5
+          },
+          {
+            "kind": "Integer",
+            "args": 6
+          },
+          {
+            "kind": "Integer",
+            "args": 7
+          }
+        ]
+      }
+    ]
   }
 ]

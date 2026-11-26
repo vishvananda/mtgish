@@ -447,6 +447,18 @@ pub fn reduce_entry(name: &str, operands: &[Operand]) -> Option<EntryState> {
     }
 }
 
+fn single_permanent_or_player_target() -> ObjectFilter {
+    ObjectFilter::AllOf(vec![
+        ObjectFilter::OnStack(StackTrait::SingleTarget),
+        ObjectFilter::AnyOf(vec![
+            ObjectFilter::TargetsAny(Box::new(Recipients::Objects(ObjectSet::battlefield(
+                ObjectFilter::Any,
+            )))),
+            ObjectFilter::TargetsAny(Box::new(Recipients::Players(PlayerSet::All))),
+        ]),
+    ])
+}
+
 /// A row's action in generic form, or the row itself when it has none.
 pub fn reduce_action(actor: PlayerSet, name: String, operands: Vec<Operand>) -> Operation {
     if let Some(operation) = reduce_search_action(&actor, &name, &operands) {
@@ -528,10 +540,25 @@ pub fn reduce_action(actor: PlayerSet, name: String, operands: Vec<Operand>) -> 
         .or_else(|| name.strip_prefix("ReplacementActionWouldEnter::"))
         .and_then(|form| VALUE_CHOICES.iter().find(|(row, ..)| *row == form));
     if let Some((_, kind, count)) = choice {
+        let mut terms = ChoiceTerms::ordinary(*count, operands);
+        match (name.as_str(), terms.options.as_slice()) {
+            ("Action::SecretlyChooseLibraryFilter", _) => terms.secret = true,
+            ("Action::ChooseANumberBetween", [Operand::Integer(first), Operand::Integer(last)]) => {
+                terms.options = if last.checked_sub(*first).is_some_and(|width| width <= 32) {
+                    (*first..=*last).map(Operand::Integer).collect()
+                } else {
+                    vec![
+                        Operand::Comparison(Comparison::GreaterOrEqual, Expr::Constant(*first)),
+                        Operand::Comparison(Comparison::LessOrEqual, Expr::Constant(*last)),
+                    ]
+                };
+            }
+            _ => {}
+        }
         return Operation::ChooseValue {
             choosers: actor,
             kind: *kind,
-            terms: ChoiceTerms::ordinary(*count, operands),
+            terms,
         };
     }
     let action = KEYWORD_ACTIONS
@@ -3697,7 +3724,8 @@ fn stack_filter(operand: &Operand) -> Option<ObjectFilter> {
                 scope: CastScope::Turn,
             }
         }
-        ("HasASingleTarget" | "TargetsOnlyASinglePermanentOrPlayer", []) => is(T::SingleTarget),
+        ("HasASingleTarget", []) => is(T::SingleTarget),
+        ("TargetsOnlyASinglePermanentOrPlayer", []) => single_permanent_or_player_target(),
         ("IsCardtype", [_]) => ObjectFilter::AbilityOf(Box::new(card_term(operand)?)),
         ("TriggeredAbility", []) => is(T::Triggered),
         ("ActivatedAbility", []) => is(T::Activated),
