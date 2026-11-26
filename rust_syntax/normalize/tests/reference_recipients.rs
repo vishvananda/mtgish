@@ -143,10 +143,10 @@ fn the_masters_opponent_chooses_but_the_ability_controller_creates() {
 }
 
 #[test]
-fn toralfs_hammer_is_returned_but_the_equipped_creature_deals_the_damage() {
+fn granted_equipment_abilities_deal_damage_from_the_equipment() {
     for name in ["Toralf's Hammer", "Razor Boomerang"] {
         let c = serde_json::to_value(card(name)).unwrap();
-        assert_eq!(operation(&c, "DealDamage")["source"], json!({"kind":"Source"}), "{name}");
+        assert_eq!(operation(&c, "DealDamage")["source"], json!({"kind":"GrantingObject"}), "{name}");
         assert_eq!(operation(&c, "Move")["objects"], json!({"kind":"One","args":{"kind":"GrantingObject"}}), "{name}");
     }
 }

@@ -1043759,7 +1043759,7 @@ Card(
               ],
               ActionList([
                 PermanentDealsDamage(
-                  ThisPermanent,
+                  ThisGuest,
                   Integer(1),
                   Ref_AnyTarget,
                 ),
@@ -1394134,7 +1394134,7 @@ ModalDFC(
                 ],
                 ActionList([
                   PermanentDealsDamage(
-                    ThisPermanent,
+                    ThisGuest,
                     Integer(3),
                     Ref_AnyTarget,
                   ),
