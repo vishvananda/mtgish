@@ -51,7 +51,8 @@ producer can build and parse all 33,673 upstream records with no parse failures.
 output 33,243 records match upstream exactly. Of the 430 that differ, 419
 match the previous fork exactly. The Rust library and tests
 type-check, including conversion of upstream's grouped card-type and
-creature-type additions. The full Go suite still flags 39 tests, including old
+creature-type additions. All 21 focused Rust tests passed. The full Go suite
+still flags 39 tests, including old
 exact-Source assertions and the reviewed audit evidence tied to the earlier
 grammar. The refreshed grammar needs semantic comparison against the pinned
 published faces before its exports can replace the verified producer's
@@ -62,7 +63,10 @@ remaining three use new Source
 vocabulary for Hela, Mistress of Darkness (`Avenger` / `Vengeance`), Rise from
 the Nether (`MindlessOne`), and Temple of Khonshu (`Dimension`). These need
 representation or an explicit capability result at the shared IR boundary.
-Other new Source spellings and layouts have their own lowering diagnostics.
+Of the 33,670 readable records, 206 emit lowering diagnostics. These include
+193 records with the same named identity as a record in the previous fork.
+Common new forms include modal choices, remembered objects in turn triggers,
+and perpetual effects on individual cards in hand.
 The checked-in RON, JSON, and pretty RON remain the coherent upstream export
 on this staging branch while the new producer output is validated separately.
 
