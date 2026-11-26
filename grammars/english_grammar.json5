@@ -55669,7 +55669,6 @@
       "TriggerA(WhenAPermanentDies({{Creature[0]}}), {{TriggerActions[EnchantedPermanent][0]}})",
     "Whenever {{a}} {{Permanent}} enters, {{TriggerActions[EnchantedPermanent]}}":
       "TriggerA(WhenAPermanentEntersTheBattlefield({{Permanent[0]}}), {{TriggerActions[EnchantedPermanent][0]}})",
-    "Whenever {{a}} {{Creature[EnchantedCreature]}} dies, put {{a}} {{CounterType}} counter on that creature": "TriggerA(WithOtherPermanent(WhenAPermanentDies({{Creature[EnchantedCreature][0]}}), HostPermanent), ActionList([PutCounters([ACounterOfTypeOnPermanent({{CounterType[0]}}, Trigger_ThatOtherPermanent)])]))",
   },
   "{{TriggerEffect[EnchantedPlayer,TheChosenName](~Permanent)}}": {
     "Whenever {{EnchantedPlayer}} casts a spell with the chosen name, {{TriggerActions(~Permanent)}}":
