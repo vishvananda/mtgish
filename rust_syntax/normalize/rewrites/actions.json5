@@ -1,0 +1,2911 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "id": "action.GainControlOfPermanent",
+      "source": "GainControlOfPermanent",
+      "arity": 1,
+      "family": "Control",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null
+    },
+    {
+      "id": "action.ReturnSpellToOwnersHand",
+      "source": "ReturnSpellToOwnersHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Spell",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.ShuffleSpellIntoLibrary",
+      "source": "ShuffleSpellIntoLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Spell",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null
+    },
+    {
+      "id": "action.ShufflePermanentIntoLibrary",
+      "source": "ShufflePermanentIntoLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null
+    },
+    {
+      "id": "action.ShuffleGraveyardCardIntoLibrary",
+      "source": "ShuffleGraveyardCardIntoLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null
+    },
+    {
+      "id": "action.ShuffleEachGraveyardCardIntoLibrary",
+      "source": "ShuffleEachGraveyardCardIntoLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null
+    },
+    {
+      "id": "action.GainControlOfPermanentUntil",
+      "source": "GainControlOfPermanentUntil",
+      "arity": 2,
+      "family": "Control",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "duration": 1,
+      "destination": null,
+      "entry": null
+    },
+    {
+      "id": "action.GainControlOfEachPermanent",
+      "source": "GainControlOfEachPermanent",
+      "arity": 1,
+      "family": "Control",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null
+    },
+    {
+      "id": "action.GainControlOfEachPermanentUntil",
+      "source": "GainControlOfEachPermanentUntil",
+      "arity": 2,
+      "family": "Control",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "duration": 1,
+      "destination": null,
+      "entry": null
+    },
+    {
+      "id": "action.GainControlOfAPermanentUntil",
+      "source": "GainControlOfAPermanentUntil",
+      "arity": 2,
+      "family": "Control",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "duration": 1,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.PutPermanentIntoItsOwnersHand",
+      "source": "PutPermanentIntoItsOwnersHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.PutAPermanentIntoItsOwnersHand",
+      "source": "PutAPermanentIntoItsOwnersHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.PutEachPermanentIntoItsOwnersHand",
+      "source": "PutEachPermanentIntoItsOwnersHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.PutGraveyardCardIntoHand",
+      "source": "PutGraveyardCardIntoHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.ReturnGraveyardCardToHand",
+      "source": "ReturnGraveyardCardToHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.PutEachGraveyardCardIntoHand",
+      "source": "PutEachGraveyardCardIntoHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.PutExiledCardIntoOwnersHand",
+      "source": "PutExiledCardIntoOwnersHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.ReturnEachExiledCardToOwnersHand",
+      "source": "ReturnEachExiledCardToOwnersHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.PutExiledCardsIntoOwnersHand",
+      "source": "PutExiledCardsIntoOwnersHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.PutPermanentIntoOwnersGraveyard",
+      "source": "PutPermanentIntoOwnersGraveyard",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersGraveyard",
+      "entry": null
+    },
+    {
+      "id": "action.PutExiledCardIntoOwnersGraveyard",
+      "source": "PutExiledCardIntoOwnersGraveyard",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersGraveyard",
+      "entry": null
+    },
+    {
+      "id": "action.PutExiledCardsIntoOwnersGraveyards",
+      "source": "PutExiledCardsIntoOwnersGraveyards",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersGraveyard",
+      "entry": null
+    },
+    {
+      "id": "action.ReturnEachExiledCardToGraveyard",
+      "source": "ReturnEachExiledCardToGraveyard",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersGraveyard",
+      "entry": null
+    },
+    {
+      "id": "action.PutPermanentOnTopOfOwnersLibrary",
+      "source": "PutPermanentOnTopOfOwnersLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTop",
+      "entry": null
+    },
+    {
+      "id": "action.PutGraveyardCardOnTopOfLibrary",
+      "source": "PutGraveyardCardOnTopOfLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTop",
+      "entry": null
+    },
+    {
+      "id": "action.PutPermanentOnBottomOfOwnersLibrary",
+      "source": "PutPermanentOnBottomOfOwnersLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottom",
+      "entry": null
+    },
+    {
+      "id": "action.PutGraveyardCardOnBottomOfLibrary",
+      "source": "PutGraveyardCardOnBottomOfLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottom",
+      "entry": null
+    },
+    {
+      "id": "action.PutExiledCardOnTheBottomOfItsOwnersLibrary",
+      "source": "PutExiledCardOnTheBottomOfItsOwnersLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottom",
+      "entry": null
+    },
+    {
+      "id": "action.PutGraveyardCardOntoBattlefield",
+      "source": "PutGraveyardCardOntoBattlefield",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "BattlefieldYou",
+      "entry": 1
+    },
+    {
+      "id": "action.PutEachGraveyardCardOntoBattlefield",
+      "source": "PutEachGraveyardCardOntoBattlefield",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "BattlefieldYou",
+      "entry": 1
+    },
+    {
+      "id": "action.ReturnEachGraveyardCardToBattlefield",
+      "source": "ReturnEachGraveyardCardToBattlefield",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "BattlefieldYou",
+      "entry": 1
+    },
+    {
+      "id": "action.PutExiledCardOntoBattlefield",
+      "source": "PutExiledCardOntoBattlefield",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "BattlefieldYou",
+      "entry": 1
+    },
+    {
+      "id": "action.PutEachExiledCardOntoTheBattlefield",
+      "source": "PutEachExiledCardOntoTheBattlefield",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "BattlefieldYou",
+      "entry": 1
+    },
+    {
+      "id": "action.DrawACard",
+      "source": "DrawACard",
+      "arity": 0,
+      "family": "PlayerAmount",
+      "player_operation": "Draw",
+      "amount": {
+        "kind": "Constant",
+        "value": 1
+      }
+    },
+    {
+      "id": "action.DrawNumberCards",
+      "source": "DrawNumberCards",
+      "arity": 1,
+      "family": "PlayerAmount",
+      "player_operation": "Draw",
+      "amount": {
+        "kind": "Source",
+        "argument": 0
+      }
+    },
+    {
+      "id": "action.DrawNumberCardsForEach",
+      "source": "DrawNumberCardsForEach",
+      "arity": 2,
+      "family": "PlayerAmount",
+      "player_operation": "Draw",
+      "amount": {
+        "kind": "Multiply",
+        "left": {
+          "kind": "Source",
+          "argument": 0
+        },
+        "right": {
+          "kind": "Source",
+          "argument": 1
+        }
+      }
+    },
+    {
+      "id": "action.GainLife",
+      "source": "GainLife",
+      "arity": 1,
+      "family": "PlayerAmount",
+      "player_operation": "GainLife",
+      "amount": {
+        "kind": "Source",
+        "argument": 0
+      }
+    },
+    {
+      "id": "action.GainLifeForEach",
+      "source": "GainLifeForEach",
+      "arity": 2,
+      "family": "PlayerAmount",
+      "player_operation": "GainLife",
+      "amount": {
+        "kind": "Multiply",
+        "left": {
+          "kind": "Source",
+          "argument": 0
+        },
+        "right": {
+          "kind": "Source",
+          "argument": 1
+        }
+      }
+    },
+    {
+      "id": "action.GainLifeAndLifeForEach",
+      "source": "GainLifeAndLifeForEach",
+      "arity": 3,
+      "family": "PlayerAmount",
+      "player_operation": "GainLife",
+      "amount": {
+        "kind": "Add",
+        "left": {
+          "kind": "Source",
+          "argument": 0
+        },
+        "right": {
+          "kind": "Multiply",
+          "left": {
+            "kind": "Source",
+            "argument": 1
+          },
+          "right": {
+            "kind": "Source",
+            "argument": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "action.LoseLife",
+      "source": "LoseLife",
+      "arity": 1,
+      "family": "PlayerAmount",
+      "player_operation": "LoseLife",
+      "amount": {
+        "kind": "Source",
+        "argument": 0
+      }
+    },
+    {
+      "id": "action.LoseLifeForEach",
+      "source": "LoseLifeForEach",
+      "arity": 2,
+      "family": "PlayerAmount",
+      "player_operation": "LoseLife",
+      "amount": {
+        "kind": "Multiply",
+        "left": {
+          "kind": "Source",
+          "argument": 0
+        },
+        "right": {
+          "kind": "Source",
+          "argument": 1
+        }
+      }
+    },
+    {
+      "id": "action.LoseLifeAndLifeForEach",
+      "source": "LoseLifeAndLifeForEach",
+      "arity": 3,
+      "family": "PlayerAmount",
+      "player_operation": "LoseLife",
+      "amount": {
+        "kind": "Add",
+        "left": {
+          "kind": "Source",
+          "argument": 0
+        },
+        "right": {
+          "kind": "Multiply",
+          "left": {
+            "kind": "Source",
+            "argument": 1
+          },
+          "right": {
+            "kind": "Source",
+            "argument": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "action.MillACard",
+      "source": "MillACard",
+      "arity": 0,
+      "family": "PlayerAmount",
+      "player_operation": "Mill",
+      "amount": {
+        "kind": "Constant",
+        "value": 1
+      }
+    },
+    {
+      "id": "action.MillNumberCards",
+      "source": "MillNumberCards",
+      "arity": 1,
+      "family": "PlayerAmount",
+      "player_operation": "Mill",
+      "amount": {
+        "kind": "Source",
+        "argument": 0
+      }
+    },
+    {
+      "id": "action.Scry",
+      "source": "Scry",
+      "arity": 1,
+      "family": "PlayerAmount",
+      "player_operation": "Scry",
+      "amount": {
+        "kind": "Source",
+        "argument": 0
+      }
+    },
+    {
+      "id": "action.Surveil",
+      "source": "Surveil",
+      "arity": 1,
+      "family": "PlayerAmount",
+      "player_operation": "Surveil",
+      "amount": {
+        "kind": "Source",
+        "argument": 0
+      }
+    },
+    {
+      "id": "action.DiscardACard",
+      "source": "DiscardACard",
+      "arity": 0,
+      "family": "PlayerAmount",
+      "player_operation": {
+        "Discard": {
+          "random": false
+        }
+      },
+      "amount": {
+        "kind": "Constant",
+        "value": 1
+      }
+    },
+    {
+      "id": "action.DiscardNumberCards",
+      "source": "DiscardNumberCards",
+      "arity": 1,
+      "family": "PlayerAmount",
+      "player_operation": {
+        "Discard": {
+          "random": false
+        }
+      },
+      "amount": {
+        "kind": "Source",
+        "argument": 0
+      }
+    },
+    {
+      "id": "action.DiscardACardAtRandom",
+      "source": "DiscardACardAtRandom",
+      "arity": 0,
+      "family": "PlayerAmount",
+      "player_operation": {
+        "Discard": {
+          "random": true
+        }
+      },
+      "amount": {
+        "kind": "Constant",
+        "value": 1
+      }
+    },
+    {
+      "id": "action.DiscardNumberCardsAtRandom",
+      "source": "DiscardNumberCardsAtRandom",
+      "arity": 1,
+      "family": "PlayerAmount",
+      "player_operation": {
+        "Discard": {
+          "random": true
+        }
+      },
+      "amount": {
+        "kind": "Source",
+        "argument": 0
+      }
+    },
+    {
+      "id": "action.TapPermanent",
+      "source": "TapPermanent",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "object_operation": {
+        "Tap": {
+          "tapped": true
+        }
+      }
+    },
+    {
+      "id": "action.TapEachPermanent",
+      "source": "TapEachPermanent",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "object_operation": {
+        "Tap": {
+          "tapped": true
+        }
+      }
+    },
+    {
+      "id": "action.TapAnyNumberOfPermanents",
+      "source": "TapAnyNumberOfPermanents",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "object_operation": {
+        "Tap": {
+          "tapped": true
+        }
+      },
+      "selection": {
+        "kind": "AnyNumber"
+      }
+    },
+    {
+      "id": "action.TapNumberPermanents",
+      "source": "TapNumberPermanents",
+      "arity": 2,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 1
+      },
+      "object_operation": {
+        "Tap": {
+          "tapped": true
+        }
+      },
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.UntapPermanent",
+      "source": "UntapPermanent",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "object_operation": {
+        "Tap": {
+          "tapped": false
+        }
+      }
+    },
+    {
+      "id": "action.UntapEachPermanent",
+      "source": "UntapEachPermanent",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "object_operation": {
+        "Tap": {
+          "tapped": false
+        }
+      }
+    },
+    {
+      "id": "action.UntapAPermanent",
+      "source": "UntapAPermanent",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "object_operation": {
+        "Tap": {
+          "tapped": false
+        }
+      },
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.UntapUptoNumberPermanents",
+      "source": "UntapUptoNumberPermanents",
+      "arity": 2,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 1
+      },
+      "object_operation": {
+        "Tap": {
+          "tapped": false
+        }
+      },
+      "selection": {
+        "kind": "UpTo",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.DestroyPermanent",
+      "source": "DestroyPermanent",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "object_operation": {
+        "Destroy": {
+          "regeneration": true
+        }
+      }
+    },
+    {
+      "id": "action.DestroyEachPermanent",
+      "source": "DestroyEachPermanent",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "object_operation": {
+        "Destroy": {
+          "regeneration": true
+        }
+      }
+    },
+    {
+      "id": "action.DestroyNumberPermanents",
+      "source": "DestroyNumberPermanents",
+      "arity": 2,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 1
+      },
+      "object_operation": {
+        "Destroy": {
+          "regeneration": true
+        }
+      },
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.DestroyUptoNumberPermanents",
+      "source": "DestroyUptoNumberPermanents",
+      "arity": 2,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 1
+      },
+      "object_operation": {
+        "Destroy": {
+          "regeneration": true
+        }
+      },
+      "selection": {
+        "kind": "UpTo",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.DestroyPermanentNoRegen",
+      "source": "DestroyPermanentNoRegen",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "object_operation": {
+        "Destroy": {
+          "regeneration": false
+        }
+      }
+    },
+    {
+      "id": "action.DestroyEachPermanentNoRegen",
+      "source": "DestroyEachPermanentNoRegen",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "object_operation": {
+        "Destroy": {
+          "regeneration": false
+        }
+      }
+    },
+    {
+      "id": "action.DestroyAPermanentNoRegen",
+      "source": "DestroyAPermanentNoRegen",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "object_operation": {
+        "Destroy": {
+          "regeneration": false
+        }
+      },
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.SacrificePermanent",
+      "source": "SacrificePermanent",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "object_operation": "Sacrifice"
+    },
+    {
+      "id": "action.SacrificeEachPermanent",
+      "source": "SacrificeEachPermanent",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "object_operation": "Sacrifice"
+    },
+    {
+      "id": "action.SacrificeAPermanent",
+      "source": "SacrificeAPermanent",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "object_operation": "Sacrifice",
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.SacrificeNumberPermanents",
+      "source": "SacrificeNumberPermanents",
+      "arity": 2,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 1
+      },
+      "object_operation": "Sacrifice",
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.SacrificeAnyNumberOfPermanents",
+      "source": "SacrificeAnyNumberOfPermanents",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "object_operation": "Sacrifice",
+      "selection": {
+        "kind": "AnyNumber"
+      }
+    },
+    {
+      "id": "action.RegeneratePermanent",
+      "source": "RegeneratePermanent",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "object_operation": "Regenerate"
+    },
+    {
+      "id": "action.RegenerateEachPermanent",
+      "source": "RegenerateEachPermanent",
+      "arity": 1,
+      "family": "ObjectEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "object_operation": "Regenerate"
+    },
+    {
+      "id": "action.CreatePermanentLayerEffect",
+      "source": "CreatePermanentLayerEffect",
+      "arity": 2,
+      "family": "LayerEffect",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "changes": 1
+    },
+    {
+      "id": "action.CreatePermanentLayerEffectUntil",
+      "source": "CreatePermanentLayerEffectUntil",
+      "arity": 3,
+      "family": "LayerEffect",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "changes": 1,
+      "duration": 2
+    },
+    {
+      "id": "action.CreateEachPermanentLayerEffect",
+      "source": "CreateEachPermanentLayerEffect",
+      "arity": 2,
+      "family": "LayerEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "changes": 1
+    },
+    {
+      "id": "action.CreateEachPermanentLayerEffectUntil",
+      "source": "CreateEachPermanentLayerEffectUntil",
+      "arity": 3,
+      "family": "LayerEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "changes": 1,
+      "duration": 2
+    },
+    {
+      "id": "action.CreatePermanentRuleEffect",
+      "source": "CreatePermanentRuleEffect",
+      "arity": 2,
+      "family": "RuleEffect",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "changes": 1
+    },
+    {
+      "id": "action.CreatePermanentRuleEffectUntil",
+      "source": "CreatePermanentRuleEffectUntil",
+      "arity": 3,
+      "family": "RuleEffect",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "changes": 1,
+      "duration": 2
+    },
+    {
+      "id": "action.CreateEachPermanentRuleEffect",
+      "source": "CreateEachPermanentRuleEffect",
+      "arity": 2,
+      "family": "RuleEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "changes": 1
+    },
+    {
+      "id": "action.CreateEachPermanentRuleEffectUntil",
+      "source": "CreateEachPermanentRuleEffectUntil",
+      "arity": 3,
+      "family": "RuleEffect",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "changes": 1,
+      "duration": 2
+    },
+    {
+      "id": "action.ReturnAnyNumberOfPermanentsToTheirOwnersHands",
+      "source": "ReturnAnyNumberOfPermanentsToTheirOwnersHands",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null,
+      "selection": {
+        "kind": "AnyNumber"
+      }
+    },
+    {
+      "id": "action.PutNumberPermanentsIntoOwnersHand",
+      "source": "PutNumberPermanentsIntoOwnersHand",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 1
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.ReturnUptoNumberPermanentsToOwnersHand",
+      "source": "ReturnUptoNumberPermanentsToOwnersHand",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 1
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null,
+      "selection": {
+        "kind": "UpTo",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.ReturnAPermanentToTopOfLibrary",
+      "source": "ReturnAPermanentToTopOfLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTop",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.ShuffleAPermanentIntoLibrary",
+      "source": "ShuffleAPermanentIntoLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.PutEachPermanentOnBottomOfOwnersLibraryInOrderOfOwnersChoice",
+      "source": "PutEachPermanentOnBottomOfOwnersLibraryInOrderOfOwnersChoice",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottom",
+      "entry": null
+    },
+    {
+      "id": "action.PutEachPermanentOnTheTopOfOwnersLibraryInOrderOfOwnersChoice",
+      "source": "PutEachPermanentOnTheTopOfOwnersLibraryInOrderOfOwnersChoice",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTop",
+      "entry": null
+    },
+    {
+      "id": "action.PutEachPermanentOnTopOfOwnersLibrariesThenShuffleThoseLibraries",
+      "source": "PutEachPermanentOnTopOfOwnersLibrariesThenShuffleThoseLibraries",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null
+    },
+    {
+      "id": "action.ReturnPermanentToBottomOfLibrary",
+      "source": "ReturnPermanentToBottomOfLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottom",
+      "entry": null
+    },
+    {
+      "id": "action.PutEachPermanentInOwnersLibraryNthFromTheTop",
+      "source": "PutEachPermanentInOwnersLibraryNthFromTheTop",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryNth",
+      "entry": null,
+      "depth": 1
+    },
+    {
+      "id": "action.ReturnSpellToBottomOfLibrary",
+      "source": "ReturnSpellToBottomOfLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Spell",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottom",
+      "entry": null
+    },
+    {
+      "id": "action.PutSpellOnBottomOfOwnersLibrary",
+      "source": "PutSpellOnBottomOfOwnersLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Spell",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottom",
+      "entry": null
+    },
+    {
+      "id": "action.PutSpellInOwnersLibraryNthFromTheTop",
+      "source": "PutSpellInOwnersLibraryNthFromTheTop",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "Spell",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryNth",
+      "entry": null,
+      "depth": 1
+    },
+    {
+      "id": "action.PutEachExiledCardOnTheBottomOfTheirOwnersLibraryInARandomOrder",
+      "source": "PutEachExiledCardOnTheBottomOfTheirOwnersLibraryInARandomOrder",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottomRandom",
+      "entry": null
+    },
+    {
+      "id": "action.ReturnEachExiledCardToBottomOfOwnersLibraryRandomOrder",
+      "source": "ReturnEachExiledCardToBottomOfOwnersLibraryRandomOrder",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottomRandom",
+      "entry": null
+    },
+    {
+      "id": "action.PutEachExiledCardOnTheBottomOfTheirOwnersLibraryInAnyOrder",
+      "source": "PutEachExiledCardOnTheBottomOfTheirOwnersLibraryInAnyOrder",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottom",
+      "entry": null
+    },
+    {
+      "id": "action.PutExiledCardsOnTopOfLibraryInAnyOrder",
+      "source": "PutExiledCardsOnTopOfLibraryInAnyOrder",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTop",
+      "entry": null
+    },
+    {
+      "id": "action.PutAnExiledCardIntoOwnersGraveyard",
+      "source": "PutAnExiledCardIntoOwnersGraveyard",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersGraveyard",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.ReturnAnExiledCardToOwnersHand",
+      "source": "ReturnAnExiledCardToOwnersHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.ReturnUptoNumberCardsFromExileToOwnersHand",
+      "source": "ReturnUptoNumberCardsFromExileToOwnersHand",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 1
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null,
+      "selection": {
+        "kind": "UpTo",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.PutExiledCardInOwnersLibraryNthFromTheTop",
+      "source": "PutExiledCardInOwnersLibraryNthFromTheTop",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryNth",
+      "entry": null,
+      "depth": 1
+    },
+    {
+      "id": "action.ShuffleEachExiledCardIntoLibrary",
+      "source": "ShuffleEachExiledCardIntoLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null
+    },
+    {
+      "id": "action.ShuffleExiledCardIntoLibrary",
+      "source": "ShuffleExiledCardIntoLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null
+    },
+    {
+      "id": "action.PutAnExiledCardOntoBattlefield",
+      "source": "PutAnExiledCardOntoBattlefield",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 1,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.PutNumberCardsFromExileOntoBattlefield",
+      "source": "PutNumberCardsFromExileOntoBattlefield",
+      "arity": 3,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 1
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 2,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.PutAnyNumberOfCardsFromExileOntoBattlefield",
+      "source": "PutAnyNumberOfCardsFromExileOntoBattlefield",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 1,
+      "selection": {
+        "kind": "AnyNumber"
+      }
+    },
+    {
+      "id": "action.PutACardFromGraveyardIntoHandAtRandom",
+      "source": "PutACardFromGraveyardIntoHandAtRandom",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCardsOf",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      },
+      "random": true
+    },
+    {
+      "id": "action.ReturnGraveyardCardsToHand",
+      "source": "ReturnGraveyardCardsToHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.PutAGraveyardCardIntoHand",
+      "source": "PutAGraveyardCardIntoHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.PutAllCardsFromGraveyardIntoHand",
+      "source": "PutAllCardsFromGraveyardIntoHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.PutAnyNumberOfCardsFromGraveyardIntoHand",
+      "source": "PutAnyNumberOfCardsFromGraveyardIntoHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null,
+      "selection": {
+        "kind": "AnyNumber"
+      }
+    },
+    {
+      "id": "action.PutUptoNumberCardsFromGraveyardIntoHand",
+      "source": "PutUptoNumberCardsFromGraveyardIntoHand",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 1
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null,
+      "selection": {
+        "kind": "UpTo",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.PutUptoNumberGraveyardCardsOntoTheBattlefield",
+      "source": "PutUptoNumberGraveyardCardsOntoTheBattlefield",
+      "arity": 3,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 1
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 2,
+      "selection": {
+        "kind": "UpTo",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.ReturnEachGraveyardCardToBottomOfLibraryInAnyOrder",
+      "source": "ReturnEachGraveyardCardToBottomOfLibraryInAnyOrder",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottom",
+      "entry": null
+    },
+    {
+      "id": "action.PutNumberGraveyardCardsOnTopOfLibraryInAnyOrder",
+      "source": "PutNumberGraveyardCardsOnTopOfLibraryInAnyOrder",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 1
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTop",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.ReturnNumberGraveyardCardsToBattlefieldAtRandom",
+      "source": "ReturnNumberGraveyardCardsToBattlefieldAtRandom",
+      "arity": 3,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 1
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 2,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      },
+      "random": true
+    },
+    {
+      "id": "action.ReturnACardFromAnyPlayersGraveyardToBattlefield",
+      "source": "ReturnACardFromAnyPlayersGraveyardToBattlefield",
+      "arity": 3,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCardsOf",
+        "argument": 0,
+        "owners": 1
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 2,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.ReturnUptoNumberCardsFromAmongPlayersGraveyardsToBattlefield",
+      "source": "ReturnUptoNumberCardsFromAmongPlayersGraveyardsToBattlefield",
+      "arity": 4,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCardsOf",
+        "argument": 1,
+        "owners": 2
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 3,
+      "selection": {
+        "kind": "UpTo",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.PutNumberCardsFromAmongPlayersGraveyardsOntoTheBattlefield",
+      "source": "PutNumberCardsFromAmongPlayersGraveyardsOntoTheBattlefield",
+      "arity": 4,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCardsOf",
+        "argument": 1,
+        "owners": 2
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 3,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.ReturnAnyNumberOfCardsFromGraveyardToBattlefield",
+      "source": "ReturnAnyNumberOfCardsFromGraveyardToBattlefield",
+      "arity": 3,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCardsOf",
+        "argument": 0,
+        "owner": 1
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 2,
+      "selection": {
+        "kind": "AnyNumber"
+      }
+    },
+    {
+      "id": "action.ReturnACardFromGraveyardToTopOfLibrary",
+      "source": "ReturnACardFromGraveyardToTopOfLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Graveyard"
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTop",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.ReturnNumberCardsFromGraveyardToBattlefield",
+      "source": "ReturnNumberCardsFromGraveyardToBattlefield",
+      "arity": 3,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 1,
+        "zone": "Graveyard"
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 2,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.ReturnACardFromGraveyardToBattlefieldAtRandom",
+      "source": "ReturnACardFromGraveyardToBattlefieldAtRandom",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Graveyard"
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 1,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      },
+      "random": true
+    },
+    {
+      "id": "action.ReturnNumberCardsFromGraveyardToBattlefieldAtRandom",
+      "source": "ReturnNumberCardsFromGraveyardToBattlefieldAtRandom",
+      "arity": 3,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 1,
+        "zone": "Graveyard"
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 2,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      },
+      "random": true
+    },
+    {
+      "id": "action.PutEachCardInGraveyardOntoBottomOfLibraryInRandomOrder",
+      "source": "PutEachCardInGraveyardOntoBottomOfLibraryInRandomOrder",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Graveyard"
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottomRandom",
+      "entry": null
+    },
+    {
+      "id": "action.ShuffleEachCardInGraveyardIntoLibrary",
+      "source": "ShuffleEachCardInGraveyardIntoLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Graveyard"
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null
+    },
+    {
+      "id": "action.ReturnACardFromPlayersGraveyardToBattlefield",
+      "source": "ReturnACardFromPlayersGraveyardToBattlefield",
+      "arity": 3,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Graveyard",
+        "owner": 1
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 2,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.ReturnEachCardFromPlayersGraveyardToHand",
+      "source": "ReturnEachCardFromPlayersGraveyardToHand",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Graveyard",
+        "owner": 1
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.ReturnNumberCardsFromPlayersGraveyardToHand",
+      "source": "ReturnNumberCardsFromPlayersGraveyardToHand",
+      "arity": 3,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 1,
+        "zone": "Graveyard",
+        "owner": 2
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.ReturnNumberCardsFromPlayersGraveyardToHandAtRandom",
+      "source": "ReturnNumberCardsFromPlayersGraveyardToHandAtRandom",
+      "arity": 3,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 1,
+        "zone": "Graveyard",
+        "owner": 2
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      },
+      "random": true
+    },
+    {
+      "id": "action.PutACardFromPlayersGraveyardOnTopOfLibrary",
+      "source": "PutACardFromPlayersGraveyardOnTopOfLibrary",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Graveyard",
+        "owner": 1
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTop",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.ShuffleEachCardInPlayersGraveyardIntoLibrary",
+      "source": "ShuffleEachCardInPlayersGraveyardIntoLibrary",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Graveyard",
+        "owner": 1
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null
+    },
+    {
+      "id": "action.ShuffleUptoNumberCardsFromPlayersGraveyardIntoLibrary",
+      "source": "ShuffleUptoNumberCardsFromPlayersGraveyardIntoLibrary",
+      "arity": 3,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 1,
+        "zone": "Graveyard",
+        "owner": 2
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null,
+      "selection": {
+        "kind": "UpTo",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.ReturnEachCardFromEachPlayersGraveyardToOwnersHand",
+      "source": "ReturnEachCardFromEachPlayersGraveyardToOwnersHand",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Graveyard",
+        "owners": 1
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.PutUptoNumberCardsFromHandOntoBattlefield",
+      "source": "PutUptoNumberCardsFromHandOntoBattlefield",
+      "arity": 3,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 1,
+        "zone": "Hand"
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 2,
+      "selection": {
+        "kind": "UpTo",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.PutACardFromHandIntoGraveyard",
+      "source": "PutACardFromHandIntoGraveyard",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Hand"
+      },
+      "duration": null,
+      "destination": "OwnersGraveyard",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.PutAllCardsFromHandOnBottomOfLibraryAnyOrder",
+      "source": "PutAllCardsFromHandOnBottomOfLibraryAnyOrder",
+      "arity": 0,
+      "family": "Move",
+      "subjects": {
+        "kind": "WholeZone",
+        "zone": "Hand"
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottom",
+      "entry": null
+    },
+    {
+      "id": "action.PutAllCardsFromHandOnTopOfLibrary",
+      "source": "PutAllCardsFromHandOnTopOfLibrary",
+      "arity": 0,
+      "family": "Move",
+      "subjects": {
+        "kind": "WholeZone",
+        "zone": "Hand"
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTop",
+      "entry": null
+    },
+    {
+      "id": "action.ShuffleHandIntoLibrary",
+      "source": "ShuffleHandIntoLibrary",
+      "arity": 0,
+      "family": "Move",
+      "subjects": {
+        "kind": "WholeZone",
+        "zone": "Hand"
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null
+    },
+    {
+      "id": "action.PutNumCardsFromHandOnBottomOfLibraryAnyOrder",
+      "source": "PutNumCardsFromHandOnBottomOfLibraryAnyOrder",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "WholeZone",
+        "zone": "Hand"
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottom",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.PutAnyNumberOfCardsFromHandOnBottomOfLibraryInAnyOrder",
+      "source": "PutAnyNumberOfCardsFromHandOnBottomOfLibraryInAnyOrder",
+      "arity": 0,
+      "family": "Move",
+      "subjects": {
+        "kind": "WholeZone",
+        "zone": "Hand"
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottom",
+      "entry": null,
+      "selection": {
+        "kind": "AnyNumber"
+      }
+    },
+    {
+      "id": "action.ShuffleAnyNumberOfCardsFromHandIntoLibrary",
+      "source": "ShuffleAnyNumberOfCardsFromHandIntoLibrary",
+      "arity": 0,
+      "family": "Move",
+      "subjects": {
+        "kind": "WholeZone",
+        "zone": "Hand"
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null,
+      "selection": {
+        "kind": "AnyNumber"
+      }
+    },
+    {
+      "id": "action.ShuffleCardsFromHandIntoLibrary",
+      "source": "ShuffleCardsFromHandIntoLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "HandCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null
+    },
+    {
+      "id": "action.PutCardsInHandIntoGraveyard",
+      "source": "PutCardsInHandIntoGraveyard",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "HandCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersGraveyard",
+      "entry": null
+    },
+    {
+      "id": "action.PutCardFromHandOnBottomOfLibrary",
+      "source": "PutCardFromHandOnBottomOfLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "HandCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottom",
+      "entry": null
+    },
+    {
+      "id": "action.PutCardFromHandOnTopOfLibrary",
+      "source": "PutCardFromHandOnTopOfLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "HandCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTop",
+      "entry": null
+    },
+    {
+      "id": "action.PutCardFromHandIntoGraveyard",
+      "source": "PutCardFromHandIntoGraveyard",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "HandCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersGraveyard",
+      "entry": null
+    },
+    {
+      "id": "action.ShuffleCardFromHandIntoLibrary",
+      "source": "ShuffleCardFromHandIntoLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "HandCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryShuffled",
+      "entry": null
+    },
+    {
+      "id": "action.PutCardInHandIntoLibraryNthFromTop",
+      "source": "PutCardInHandIntoLibraryNthFromTop",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "HandCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryNth",
+      "entry": null,
+      "depth": 1
+    },
+    {
+      "id": "action.PutCardsInLibraryOntoTheBattlefield",
+      "source": "PutCardsInLibraryOntoTheBattlefield",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "LibraryCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 1
+    },
+    {
+      "id": "action.PutCardsInLibraryIntoGraveyard",
+      "source": "PutCardsInLibraryIntoGraveyard",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "LibraryCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersGraveyard",
+      "entry": null
+    },
+    {
+      "id": "action.PutLibraryCardsIntoHand",
+      "source": "PutLibraryCardsIntoHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "LibraryCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.PutCardsInLibraryOnTheBottomOfLibraryInAnyOrder",
+      "source": "PutCardsInLibraryOnTheBottomOfLibraryInAnyOrder",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "LibraryCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottom",
+      "entry": null
+    },
+    {
+      "id": "action.PutCardsInLibraryOnTheBottomOfLibraryInARandomOrder",
+      "source": "PutCardsInLibraryOnTheBottomOfLibraryInARandomOrder",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "LibraryCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryBottomRandom",
+      "entry": null
+    },
+    {
+      "id": "action.PutARandomCardFromLibraryOntoBattlefield",
+      "source": "PutARandomCardFromLibraryOntoBattlefield",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "LibraryCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 1,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      },
+      "random": true
+    },
+    {
+      "id": "action.PutARandomCardFromLibraryIntoGraveyard",
+      "source": "PutARandomCardFromLibraryIntoGraveyard",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Library"
+      },
+      "duration": null,
+      "destination": "OwnersGraveyard",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      },
+      "random": true
+    },
+    {
+      "id": "action.PutARandomCardFromPlayersLibraryOntoBattlefield",
+      "source": "PutARandomCardFromPlayersLibraryOntoBattlefield",
+      "arity": 3,
+      "family": "Move",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Library",
+        "owner": 1
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 2,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      },
+      "random": true
+    },
+    {
+      "id": "action.PutEachCardOfTypeMilledThisWayIntoHand",
+      "source": "PutEachCardOfTypeMilledThisWayIntoHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "MilledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null
+    },
+    {
+      "id": "action.PutUptoNumberCardsOfTypeMilledThisWayIntoHand",
+      "source": "PutUptoNumberCardsOfTypeMilledThisWayIntoHand",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "MilledCards",
+        "argument": 1
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null,
+      "selection": {
+        "kind": "UpTo",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.PutAnyNumberOfCardsOfTypeMilledThisWayIntoHand",
+      "source": "PutAnyNumberOfCardsOfTypeMilledThisWayIntoHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "MilledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null,
+      "selection": {
+        "kind": "AnyNumber"
+      }
+    },
+    {
+      "id": "action.PutAnyNumberOfCardsOfTypeMilledThisWayOntoTheBattlefield",
+      "source": "PutAnyNumberOfCardsOfTypeMilledThisWayOntoTheBattlefield",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "MilledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 1,
+      "selection": {
+        "kind": "AnyNumber"
+      }
+    },
+    {
+      "id": "action.PutACardOfTypeMilledThisWayOnTopOfLibrary",
+      "source": "PutACardOfTypeMilledThisWayOnTopOfLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "MilledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTop",
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.ReturnAnyNumberCardsMilledThisWayToHand",
+      "source": "ReturnAnyNumberCardsMilledThisWayToHand",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "MilledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersHand",
+      "entry": null,
+      "selection": {
+        "kind": "AnyNumber"
+      }
+    },
+    {
+      "id": "action.ReturnACardMilledThisWayToBattlefield",
+      "source": "ReturnACardMilledThisWayToBattlefield",
+      "arity": 2,
+      "family": "Move",
+      "subjects": {
+        "kind": "MilledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "BattlefieldActor",
+      "entry": 1,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.ChooseAPermanentAtRandom",
+      "source": "ChooseAPermanentAtRandom",
+      "arity": 1,
+      "family": "Choose",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      },
+      "random": true
+    },
+    {
+      "id": "action.ChooseNumberPermanents",
+      "source": "ChooseNumberPermanents",
+      "arity": 2,
+      "family": "Choose",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 1
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.ChooseAnyNumberOfPermanents",
+      "source": "ChooseAnyNumberOfPermanents",
+      "arity": 1,
+      "family": "Choose",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "AnyNumber"
+      }
+    },
+    {
+      "id": "action.ChooseACardInHand",
+      "source": "ChooseACardInHand",
+      "arity": 1,
+      "family": "Choose",
+      "subjects": {
+        "kind": "HandCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.ChooseACardInHandAtRandom",
+      "source": "ChooseACardInHandAtRandom",
+      "arity": 1,
+      "family": "Choose",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Hand"
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      },
+      "random": true
+    },
+    {
+      "id": "action.ChooseACardOfTypeInPlayersHandAtRandom",
+      "source": "ChooseACardOfTypeInPlayersHandAtRandom",
+      "arity": 2,
+      "family": "Choose",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Hand",
+        "owner": 1
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      },
+      "random": true
+    },
+    {
+      "id": "action.ChooseNumberCardsInHandOfType",
+      "source": "ChooseNumberCardsInHandOfType",
+      "arity": 2,
+      "family": "Choose",
+      "subjects": {
+        "kind": "HandCards",
+        "argument": 1
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.ChooseUptoNumberCardsInHand",
+      "source": "ChooseUptoNumberCardsInHand",
+      "arity": 2,
+      "family": "Choose",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 1,
+        "zone": "Hand"
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "UpTo",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.ChooseACardInPlayersGraveyard",
+      "source": "ChooseACardInPlayersGraveyard",
+      "arity": 2,
+      "family": "Choose",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Graveyard",
+        "owner": 1
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.ChooseACardInPlayersGraveyardAtRandom",
+      "source": "ChooseACardInPlayersGraveyardAtRandom",
+      "arity": 2,
+      "family": "Choose",
+      "subjects": {
+        "kind": "Cards",
+        "argument": 0,
+        "zone": "Graveyard",
+        "owner": 1
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      },
+      "random": true
+    },
+    {
+      "id": "action.ChooseAGraveyardCard",
+      "source": "ChooseAGraveyardCard",
+      "arity": 1,
+      "family": "Choose",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "action.ChooseNumberGraveyardCards",
+      "source": "ChooseNumberGraveyardCards",
+      "arity": 2,
+      "family": "Choose",
+      "subjects": {
+        "kind": "GraveCards",
+        "argument": 1
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.ChooseAnExiledCardAtRandom",
+      "source": "ChooseAnExiledCardAtRandom",
+      "arity": 1,
+      "family": "Choose",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "AsManyAsCan",
+        "amount": {
+          "kind": "Constant",
+          "value": 1
+        }
+      },
+      "random": true
+    },
+    {
+      "id": "action.ChooseUptoNumberExiledCards",
+      "source": "ChooseUptoNumberExiledCards",
+      "arity": 2,
+      "family": "Choose",
+      "subjects": {
+        "kind": "ExiledCards",
+        "argument": 1
+      },
+      "duration": null,
+      "destination": null,
+      "entry": null,
+      "selection": {
+        "kind": "UpTo",
+        "amount": {
+          "kind": "Source",
+          "argument": 0
+        }
+      }
+    },
+    {
+      "id": "action.ReturnPermanentToTopOrBottomOfLibrary",
+      "source": "ReturnPermanentToTopOrBottomOfLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanent",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTopOrBottom",
+      "entry": null
+    },
+    {
+      "id": "action.ReturnSpellToTopOrBottomOfLibrary",
+      "source": "ReturnSpellToTopOrBottomOfLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Spell",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTopOrBottom",
+      "entry": null
+    },
+    {
+      "id": "action.ReturnGraveyardCardToTopOrBottomOfLibrary",
+      "source": "ReturnGraveyardCardToTopOrBottomOfLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "GraveCard",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTopOrBottom",
+      "entry": null
+    },
+    {
+      "id": "action.PutEachPermanentToTopOrBottomOfLibrary",
+      "source": "PutEachPermanentToTopOrBottomOfLibrary",
+      "arity": 1,
+      "family": "Move",
+      "subjects": {
+        "kind": "Permanents",
+        "argument": 0
+      },
+      "duration": null,
+      "destination": "OwnersLibraryTopOrBottom",
+      "entry": null
+    }
+  ]
+}

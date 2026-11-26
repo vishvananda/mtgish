@@ -1,1252 +1,7 @@
 #![allow(non_camel_case_types)]
 
-#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
-#[ts(export)]
-pub enum SuperType {
-  Basic,
-  Legendary,
-  Ongoing,
-  Snow,
-  World,
-}
-
-#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
-#[ts(export)]
-pub enum CardType {
-  Artifact,
-  Battle,
-  Conspiracy,
-  Creature,
-  Dungeon,
-  Enchantment,
-  Instant,
-  Kindred,
-  Land,
-  Phenomenon,
-  Plane,
-  Planeswalker,
-  Scheme,
-  Sorcery,
-  Vanguard,
-}
-
-#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
-#[ts(export)]
-#[allow(dead_code)]
-pub enum DungeonType {
-  Undercity,
-}
-
-#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
-#[ts(export)]
-#[allow(dead_code)]
-pub enum BattleType {
-  Siege,
-}
-
-#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
-#[ts(export)]
-pub enum CreatureType {
-  Advisor,
-  Aetherborn,
-  Alien,
-  Ally,
-  Andorian,
-  Angel,
-  Antelope,
-  Ape,
-  Archer,
-  Archon,
-  Armadillo,
-  Army,
-  Artificer,
-  Assassin,
-  AssemblyWorker,
-  Astartes,
-  Atog,
-  Aurochs,
-  Avatar,
-  Azra,
-  Badger,
-  Balloon,
-  Barbarian,
-  Bard,
-  Basilisk,
-  Bat,
-  Bear,
-  Beast,
-  Beaver,
-  Beeble,
-  Beholder,
-  Berserker,
-  Bird,
-  Bison,
-  Blinkmoth,
-  Boar,
-  Borg,
-  Bringer,
-  Brushwagg,
-  Caitian,
-  Camarid,
-  Camel,
-  Capybara,
-  Caribou,
-  Carrier,
-  Cat,
-  Centaur,
-  Chimera,
-  Citizen,
-  Cleric,
-  Clown,
-  Cockatrice,
-  Construct,
-  Coward,
-  Coyote,
-  Crab,
-  Crocodile,
-  Ctan,
-  Custodes,
-  Cyberman,
-  Cyclops,
-  Dalek,
-  Dauthi,
-  Demigod,
-  Demon,
-  Deserter,
-  Detective,
-  Devil,
-  Dinosaur,
-  Djinn,
-  Doctor,
-  Dog,
-  Dragon,
-  Drake,
-  Dreadnought,
-  Drix,
-  Drone,
-  Druid,
-  Dryad,
-  Dwarf,
-  Echidna,
-  Efreet,
-  Egg,
-  Elder,
-  Eldrazi,
-  Elemental,
-  Elephant,
-  Elf,
-  Elk,
-  Employee,
-  Eternal,
-  Eye,
-  Faerie,
-  Ferret,
-  Fish,
-  Flagbearer,
-  Fox,
-  Fractal,
-  Frog,
-  Fungus,
-  Gamer,
-  Gamma,
-  Gargoyle,
-  Germ,
-  Giant,
-  Giraffe,
-  Gith,
-  Glimmer,
-  Gnoll,
-  Gnome,
-  Goat,
-  Goblin,
-  God,
-  Golem,
-  Gorgon,
-  Gorn,
-  Graveborn,
-  Gremlin,
-  Griffin,
-  Guest,
-  Hag,
-  Halfling,
-  Hamster,
-  Harpy,
-  Hedgehog,
-  Hellion,
-  Hero,
-  Hippo,
-  Hippogriff,
-  Homarid,
-  Homunculus,
-  Horror,
-  Horse,
-  Human,
-  Hydra,
-  Hyena,
-  Illusion,
-  Imp,
-  Incarnation,
-  Inhuman,
-  Inkling,
-  Inquisitor,
-  Insect,
-  Jackal,
-  Jellyfish,
-  Juggernaut,
-  Kangaroo,
-  Kavu,
-  Kelpien,
-  Kirin,
-  Kithkin,
-  Klingon,
-  Knight,
-  Kobold,
-  Kor,
-  Kraken,
-  Kree,
-  Lamia,
-  Lammasu,
-  Lanthanite,
-  Leech,
-  Lemur,
-  Leviathan,
-  Lhurgoyf,
-  Licid,
-  Lizard,
-  Llama,
-  Lobster,
-  Manticore,
-  Masticore,
-  Mercenary,
-  Merfolk,
-  Metathran,
-  MindlessOne,
-  Minion,
-  Minotaur,
-  Mite,
-  Mole,
-  Monger,
-  Mongoose,
-  Monk,
-  Monkey,
-  Moogle,
-  Moonfolk,
-  Mount,
-  Mouse,
-  Mutant,
-  Myr,
-  Mystic,
-  Nautilus,
-  Necron,
-  Nephilim,
-  Nightmare,
-  Nightstalker,
-  Ninja,
-  Noble,
-  Noggle,
-  Nomad,
-  Nymph,
-  Octopus,
-  Officer,
-  Ogre,
-  Ooze,
-  Orb,
-  Orc,
-  Orgg,
-  Orion,
-  Otter,
-  Ouphe,
-  Ox,
-  Oyster,
-  Pangolin,
-  Peasant,
-  Pegasus,
-  Pentavite,
-  Performer,
-  Pest,
-  Phelddagrif,
-  Phoenix,
-  Phyrexian,
-  Pilot,
-  Pincher,
-  Pirate,
-  Plant,
-  Platypus,
-  Porcupine,
-  Possum,
-  Praetor,
-  Primarch,
-  Prism,
-  Processor,
-  Q,
-  Qu,
-  Rabbit,
-  Raccoon,
-  Ranger,
-  Rat,
-  Rebel,
-  Reflection,
-  Rhino,
-  Rigger,
-  Robot,
-  Rogue,
-  Romulan,
-  Sable,
-  Salamander,
-  Samurai,
-  Sand,
-  Saproling,
-  Satyr,
-  Scarecrow,
-  Scientist,
-  Scion,
-  Scorpion,
-  Scout,
-  Sculpture,
-  Seal,
-  Serf,
-  Serpent,
-  Servo,
-  Shade,
-  Shaman,
-  Shapeshifter,
-  Shark,
-  Sheep,
-  Shiar,
-  Siren,
-  Skeleton,
-  Skrull,
-  Skunk,
-  Slith,
-  Sliver,
-  Sloth,
-  Slug,
-  Snail,
-  Snake,
-  Soldier,
-  Soltari,
-  Sorcerer,
-  Spawn,
-  Specter,
-  Spellshaper,
-  Sphinx,
-  Spider,
-  Spike,
-  Spirit,
-  Splinter,
-  Sponge,
-  Spy,
-  Squid,
-  Squirrel,
-  Starfish,
-  Surrakar,
-  Survivor,
-  Symbiote,
-  Synth,
-  Talosian,
-  Tellarite,
-  Tentacle,
-  Tetravite,
-  Thalakos,
-  Tholian,
-  Thopter,
-  Thrull,
-  Tiefling,
-  TimeLord,
-  Tosk,
-  Toy,
-  Treefolk,
-  Trilobite,
-  Triskelavite,
-  Troll,
-  Turtle,
-  Tyranid,
-  Unicorn,
-  Utrom,
-  Vampire,
-  Varmint,
-  Vedalken,
-  Villain,
-  Volver,
-  Vorta,
-  Vulcan,
-  Wall,
-  Walrus,
-  Warlock,
-  Warrior,
-  Weasel,
-  Weird,
-  Werewolf,
-  Whale,
-  Wizard,
-  Wolf,
-  Wolverine,
-  Wombat,
-  Worm,
-  Wraith,
-  Wurm,
-  Xindi,
-  Yeti,
-  Zombie,
-  Zubera,
-}
-
-#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
-#[ts(export)]
-pub enum LandType {
-  Cave,
-  Desert,
-  Dimension,
-  Forest,
-  Gate,
-  Island,
-  Lair,
-  Locus,
-  Mine,
-  Mountain,
-  Plains,
-  Planet,
-  PowerPlant,
-  Sphere,
-  Swamp,
-  Tower,
-  Town,
-  Urzas,
-}
-
-#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
-#[ts(export)]
-pub enum SpellType {
-  Adventure,
-  Arcane,
-  Lesson,
-  Chorus,
-  Trap,
-  Omen,
-  Vengeance,
-}
-
-#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
-#[ts(export)]
-pub enum EnchantmentType {
-  Aura,
-  Background,
-  Cartouche,
-  Case,
-  Class,
-  Curse,
-  Plan,
-  Role,
-  Room,
-  Rune,
-  Saga,
-  Shard,
-  Shrine,
-}
-
-#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
-#[ts(export)]
-pub enum ArtifactType {
-  Attraction,
-  Blood,
-  Bobblehead,
-  Book,
-  Clue,
-  Equipment,
-  Food,
-  Fortification,
-  Gold,
-  Heartwood,
-  Incubator,
-  Infinity,
-  Junk,
-  Lander,
-  Map,
-  Mutagen,
-  Powerstone,
-  Spacecraft,
-  Stone,
-  Treasure,
-  Vehicle,
-  Vibranium,
-}
-
-#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
-#[ts(export)]
-pub enum PlaneswalkerType {
-  Ajani,
-  Aminatou,
-  Angrath,
-  Arlinn,
-  Arzakon,
-  Ashiok,
-  Bahamut,
-  Basri,
-  Bolas,
-  Calix,
-  Chandra,
-  Comet,
-  Dack,
-  Dakkon,
-  Daretti,
-  Davriel,
-  Deb,
-  Dellian,
-  Dihada,
-  Domri,
-  Dovin,
-  Dyfed,
-  Ellywick,
-  Elminster,
-  Elspeth,
-  Estrid,
-  Feroz,
-  Freyalise,
-  Garruk,
-  Gideon,
-  Greensleeves,
-  Grist,
-  Guff,
-  Huatli,
-  Jace,
-  Jared,
-  Jaya,
-  Jeska,
-  Kaito,
-  Karn,
-  Kasmina,
-  Kaya,
-  Kiora,
-  Koth,
-  Liliana,
-  Lolth,
-  Lukka,
-  Minsc,
-  Mordenkainen,
-  Nahiri,
-  Narset,
-  Niko,
-  Nissa,
-  Nixilis,
-  Oko,
-  Quintorius,
-  Ral,
-  Rowan,
-  Saheeli,
-  Samut,
-  Sarkhan,
-  Serra,
-  Sifa,
-  Sivitri,
-  Sorin,
-  Szat,
-  Tamiyo,
-  Tasha,
-  Teferi,
-  Teyo,
-  Tezzeret,
-  Thomil,
-  Tibalt,
-  Tyvar,
-  Ugin,
-  Urza,
-  Venser,
-  Vivien,
-  Vraska,
-  Vronos,
-  Will,
-  Windgrace,
-  Worzel,
-  Wrenn,
-  Xenagos,
-  Yanggu,
-  Yanling,
-  Zariel,
-}
-
-#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
-#[ts(export)]
-#[allow(dead_code)]
-pub enum PlaneType {
-  Alara,
-  AlfavaMetraxis,
-  Amonkhet,
-  AndrozaniMinor,
-  Antausia,
-  Apalapucia,
-  Arcavios,
-  Arkhos,
-  Avishkar,
-  Azgol,
-  Belenon,
-  BolassMeditationRealm,
-  Capenna,
-  Cridhe,
-  Darillium,
-  Dominaria,
-  Earth,
-  Echoir,
-  Eldraine,
-  Equilor,
-  Ergamon,
-  Fabacin,
-  Fiora,
-  Gallifrey,
-  Gargantikar,
-  Gobakhan,
-  HorseheadNebula,
-  Ikoria,
-  Innistrad,
-  Iquatana,
-  Ir,
-  Ixalan,
-  Kaldheim,
-  Kamigawa,
-  Kandoka,
-  Karsus,
-  Kephalai,
-  Kinshala,
-  Kolbahan,
-  Kylem,
-  Kyneth,
-  Lorwyn,
-  Luvion,
-  Mars,
-  Mercadia,
-  Mirrodin,
-  Moag,
-  Mongseng,
-  Moon,
-  Muraganda,
-  Necros,
-  NewEarth,
-  NewPhyrexia,
-  OutsideMuttersSpiral,
-  Phyrexia,
-  Pyrulea,
-  Rabiah,
-  Rath,
-  Ravnica,
-  Regatha,
-  Segovia,
-  SerrasRealm,
-  Shadowmoor,
-  Shandalar,
-  Shenmeng,
-  Skaro,
-  Spaceship,
-  Tarkir,
-  TheAbyss,
-  TheDalekAsylum,
-  TheLibrary,
-  Theros,
-  Time,
-  Trenzalore,
-  UnknownPlanet,
-  Ulgrotha,
-  Valla,
-  Vryn,
-  Wildfire,
-  Xerex,
-  Zendikar,
-  Zhalfir,
-}
-
-#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
-#[ts(export)]
-pub enum SubType {
-  // DungeonType
-  Undercity,
-
-  // BattleType
-  Siege,
-
-  // CreatureType
-  Advisor,
-  Aetherborn,
-  Alien,
-  Ally,
-  Andorian,
-  Angel,
-  Antelope,
-  Ape,
-  Archer,
-  Archon,
-  Armadillo,
-  Army,
-  Artificer,
-  Assassin,
-  AssemblyWorker,
-  Astartes,
-  Atog,
-  Aurochs,
-  Avatar,
-  Azra,
-  Badger,
-  Balloon,
-  Barbarian,
-  Bard,
-  Basilisk,
-  Bat,
-  Bear,
-  Beast,
-  Beaver,
-  Beeble,
-  Beholder,
-  Berserker,
-  Bird,
-  Bison,
-  Blinkmoth,
-  Boar,
-  Borg,
-  Bringer,
-  Brushwagg,
-  Caitian,
-  Camarid,
-  Camel,
-  Capybara,
-  Caribou,
-  Carrier,
-  Cat,
-  Centaur,
-  Chimera,
-  Citizen,
-  Cleric,
-  Clown,
-  Cockatrice,
-  Construct,
-  Coward,
-  Coyote,
-  Crab,
-  Crocodile,
-  Ctan,
-  Custodes,
-  Cyberman,
-  Cyclops,
-  Dalek,
-  Dauthi,
-  Demigod,
-  Demon,
-  Deserter,
-  Detective,
-  Devil,
-  Dinosaur,
-  Djinn,
-  Doctor,
-  Dog,
-  Dragon,
-  Drake,
-  Dreadnought,
-  Drix,
-  Drone,
-  Druid,
-  Dryad,
-  Dwarf,
-  Echidna,
-  Efreet,
-  Egg,
-  Elder,
-  Eldrazi,
-  Elemental,
-  Elephant,
-  Elf,
-  Elk,
-  Employee,
-  Eternal,
-  Eye,
-  Faerie,
-  Ferret,
-  Fish,
-  Flagbearer,
-  Fox,
-  Fractal,
-  Frog,
-  Fungus,
-  Gamer,
-  Gamma,
-  Gargoyle,
-  Germ,
-  Giant,
-  Giraffe,
-  Gith,
-  Glimmer,
-  Gnoll,
-  Gnome,
-  Goat,
-  Goblin,
-  God,
-  Golem,
-  Gorgon,
-  Gorn,
-  Graveborn,
-  Gremlin,
-  Griffin,
-  Guest,
-  Hag,
-  Halfling,
-  Hamster,
-  Harpy,
-  Hedgehog,
-  Hellion,
-  Hero,
-  Hippo,
-  Hippogriff,
-  Homarid,
-  Homunculus,
-  Horror,
-  Horse,
-  Human,
-  Hydra,
-  Hyena,
-  Illusion,
-  Imp,
-  Incarnation,
-  Inhuman,
-  Inkling,
-  Inquisitor,
-  Insect,
-  Jackal,
-  Jellyfish,
-  Juggernaut,
-  Kangaroo,
-  Kavu,
-  Kelpien,
-  Kirin,
-  Kithkin,
-  Klingon,
-  Knight,
-  Kobold,
-  Kor,
-  Kraken,
-  Kree,
-  Lamia,
-  Lammasu,
-  Lanthanite,
-  Leech,
-  Lemur,
-  Leviathan,
-  Lhurgoyf,
-  Licid,
-  Lizard,
-  Llama,
-  Lobster,
-  Manticore,
-  Masticore,
-  Mercenary,
-  Merfolk,
-  Metathran,
-  MindlessOne,
-  Minion,
-  Minotaur,
-  Mite,
-  Mole,
-  Monger,
-  Mongoose,
-  Monk,
-  Monkey,
-  Moogle,
-  Moonfolk,
-  Mount,
-  Mouse,
-  Mutant,
-  Myr,
-  Mystic,
-  Nautilus,
-  Necron,
-  Nephilim,
-  Nightmare,
-  Nightstalker,
-  Ninja,
-  Noble,
-  Noggle,
-  Nomad,
-  Nymph,
-  Octopus,
-  Officer,
-  Ogre,
-  Ooze,
-  Orb,
-  Orc,
-  Orgg,
-  Orion,
-  Otter,
-  Ouphe,
-  Ox,
-  Oyster,
-  Pangolin,
-  Peasant,
-  Pegasus,
-  Pentavite,
-  Performer,
-  Pest,
-  Phelddagrif,
-  Phoenix,
-  Phyrexian,
-  Pilot,
-  Pincher,
-  Pirate,
-  Plant,
-  Platypus,
-  Porcupine,
-  Possum,
-  Praetor,
-  Primarch,
-  Prism,
-  Processor,
-  Q,
-  Qu,
-  Rabbit,
-  Raccoon,
-  Ranger,
-  Rat,
-  Rebel,
-  Reflection,
-  Rhino,
-  Rigger,
-  Robot,
-  Rogue,
-  Romulan,
-  Sable,
-  Salamander,
-  Samurai,
-  Sand,
-  Saproling,
-  Satyr,
-  Scarecrow,
-  Scientist,
-  Scion,
-  Scorpion,
-  Scout,
-  Sculpture,
-  Seal,
-  Serf,
-  Serpent,
-  Servo,
-  Shade,
-  Shaman,
-  Shapeshifter,
-  Shark,
-  Sheep,
-  Shiar,
-  Siren,
-  Skeleton,
-  Skrull,
-  Skunk,
-  Slith,
-  Sliver,
-  Sloth,
-  Slug,
-  Snail,
-  Snake,
-  Soldier,
-  Soltari,
-  Sorcerer,
-  Spawn,
-  Specter,
-  Spellshaper,
-  Sphinx,
-  Spider,
-  Spike,
-  Spirit,
-  Splinter,
-  Sponge,
-  Spy,
-  Squid,
-  Squirrel,
-  Starfish,
-  Surrakar,
-  Survivor,
-  Symbiote,
-  Synth,
-  Talosian,
-  Tellarite,
-  Tentacle,
-  Tetravite,
-  Thalakos,
-  Tholian,
-  Thopter,
-  Thrull,
-  Tiefling,
-  TimeLord,
-  Tosk,
-  Toy,
-  Treefolk,
-  Trilobite,
-  Triskelavite,
-  Troll,
-  Turtle,
-  Tyranid,
-  Unicorn,
-  Utrom,
-  Vampire,
-  Varmint,
-  Vedalken,
-  Villain,
-  Volver,
-  Vorta,
-  Vulcan,
-  Wall,
-  Walrus,
-  Warlock,
-  Warrior,
-  Weasel,
-  Weird,
-  Werewolf,
-  Whale,
-  Wizard,
-  Wolf,
-  Wolverine,
-  Wombat,
-  Worm,
-  Wraith,
-  Wurm,
-  Xindi,
-  Yeti,
-  Zombie,
-  Zubera,
-
-  // LandType
-  Cave,
-  Desert,
-  Dimension,
-  Forest,
-  Gate,
-  Island,
-  Lair,
-  Locus,
-  Mine,
-  Mountain,
-  Plains,
-  Planet,
-  PowerPlant,
-  Sphere,
-  Swamp,
-  Tower,
-  Town,
-  Urzas,
-
-  // SpellType
-  Adventure,
-  Arcane,
-  Lesson,
-  Chorus,
-  Trap,
-  Omen,
-  Vengeance,
-
-  // EnchantmentType
-  Aura,
-  Background,
-  Cartouche,
-  Case,
-  Class,
-  Curse,
-  Plan,
-  Role,
-  Room,
-  Rune,
-  Saga,
-  Shard,
-  Shrine,
-
-  // ArtifactType
-  Attraction,
-  Blood,
-  Bobblehead,
-  Book,
-  Clue,
-  Equipment,
-  Food,
-  Fortification,
-  Gold,
-  Heartwood,
-  Incubator,
-  Infinity,
-  Junk,
-  Lander,
-  Map,
-  Mutagen,
-  Powerstone,
-  Spacecraft,
-  Stone,
-  Treasure,
-  Vehicle,
-  Vibranium,
-
-  // PlaneswalkerType
-  Ajani,
-  Aminatou,
-  Angrath,
-  Arlinn,
-  Arzakon,
-  Ashiok,
-  Bahamut,
-  Basri,
-  Bolas,
-  Calix,
-  Chandra,
-  Comet,
-  Dack,
-  Dakkon,
-  Daretti,
-  Davriel,
-  Deb,
-  Dellian,
-  Dihada,
-  Domri,
-  Dovin,
-  Dyfed,
-  Ellywick,
-  Elminster,
-  Elspeth,
-  Estrid,
-  Feroz,
-  Freyalise,
-  Garruk,
-  Gideon,
-  Greensleeves,
-  Grist,
-  Guff,
-  Huatli,
-  Jace,
-  Jared,
-  Jaya,
-  Jeska,
-  Kaito,
-  Karn,
-  Kasmina,
-  Kaya,
-  Kiora,
-  Koth,
-  Liliana,
-  Lolth,
-  Lukka,
-  Minsc,
-  Mordenkainen,
-  Nahiri,
-  Narset,
-  Niko,
-  Nissa,
-  Nixilis,
-  Oko,
-  Quintorius,
-  Ral,
-  Rowan,
-  Saheeli,
-  Samut,
-  Sarkhan,
-  Serra,
-  Sifa,
-  Sivitri,
-  Sorin,
-  Szat,
-  Tamiyo,
-  Tasha,
-  Teferi,
-  Teyo,
-  Tezzeret,
-  Thomil,
-  Tibalt,
-  Tyvar,
-  Ugin,
-  Urza,
-  Venser,
-  Vivien,
-  Vraska,
-  Vronos,
-  Will,
-  Windgrace,
-  Worzel,
-  Wrenn,
-  Xenagos,
-  Yanggu,
-  Yanling,
-  Zariel,
-
-  // PlaneType
-  Alara,
-  AlfavaMetraxis,
-  Amonkhet,
-  AndrozaniMinor,
-  Antausia,
-  Apalapucia,
-  Arcavios,
-  Arkhos,
-  Avishkar,
-  Azgol,
-  Belenon,
-  BolassMeditationRealm,
-  Capenna,
-  Cridhe,
-  Darillium,
-  Dominaria,
-  Earth,
-  Echoir,
-  Eldraine,
-  Equilor,
-  Ergamon,
-  Fabacin,
-  Fiora,
-  Gallifrey,
-  Gargantikar,
-  Gobakhan,
-  HorseheadNebula,
-  Ikoria,
-  Innistrad,
-  Iquatana,
-  Ir,
-  Ixalan,
-  Kaldheim,
-  Kamigawa,
-  Kandoka,
-  Karsus,
-  Kephalai,
-  Kinshala,
-  Kolbahan,
-  Kylem,
-  Kyneth,
-  Lorwyn,
-  Luvion,
-  Mars,
-  Mercadia,
-  Mirrodin,
-  Moag,
-  Mongseng,
-  Moon,
-  Muraganda,
-  Necros,
-  NewEarth,
-  NewPhyrexia,
-  OutsideMuttersSpiral,
-  Phyrexia,
-  Pyrulea,
-  Rabiah,
-  Rath,
-  Ravnica,
-  Regatha,
-  Segovia,
-  SerrasRealm,
-  Shadowmoor,
-  Shandalar,
-  Shenmeng,
-  Skaro,
-  Spaceship,
-  Tarkir,
-  TheAbyss,
-  TheDalekAsylum,
-  TheLibrary,
-  Theros,
-  Time,
-  Trenzalore,
-  UnknownPlanet,
-  Ulgrotha,
-  Valla,
-  Vryn,
-  Wildfire,
-  Xerex,
-  Zendikar,
-  Zhalfir,
-}
+// The semantic vocabulary has one owner; Source records reuse those types.
+pub use oracle_ir::vocabulary::{SuperType, CardType, DungeonType, BattleType, CreatureType, LandType, SpellType, EnchantmentType, ArtifactType, PlaneswalkerType, PlaneType, SubType};
 
 type CreatureTypeWord = CreatureType;
 
@@ -1254,17 +9,17 @@ type CreatureTypeWord = CreatureType;
 #[ts(export)]
 #[serde(rename_all="PascalCase")]
 pub struct CardPT {
-  power: i32,
-  toughness: i32
+  pub power: i32,
+  pub toughness: i32
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
 #[serde(rename_all="PascalCase")]
 pub struct OracleTypeline {
-  supertypes: Vec<SuperType>,
-  cardtypes: Vec<CardType>,
-  subtypes: Vec<SubType>,
+  pub supertypes: Vec<SuperType>,
+  pub cardtypes: Vec<CardType>,
+  pub subtypes: Vec<SubType>,
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -1574,7 +329,6 @@ type DungeonRoomName = String;
 type NameString = String;
 type LetterString = String;
 type SpellBookName = String;
-type Offerer = String;
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
@@ -1637,7 +391,9 @@ pub enum Expiration {
   UntilTheEndOfCombatOnPlayersNextTurn(Box<Player>),
   UntilTheEndOfPlayersNextUpkeep(Box<Player>),
   UntilTheEndOfPlayersNextTurn(Box<Player>),
-  UntilTopCardOfPlayersLibraryChanges(Box<Player>)
+  UntilTopCardOfPlayersLibraryChanges(Box<Player>),
+  UntilEndOfNextUpkeep(Box<Player>),
+  UntilEndOfNextTurn(Box<Player>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -1969,6 +725,8 @@ pub enum PermanentRule {
   MustBlockAttacker(Box<Permanent>),
   MustBlockEachAttacker,
   UntapsDuringOtherPlayersUntapSteps(Box<Players>),
+  DoesntUntapDuringPlayersUntapSteps(Box<Players>),
+  AllCreaturesMustBlockIt(Box<Permanents>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -1986,6 +744,7 @@ pub enum ProtectableColor {
   NotAColorInCommanderColorIdentity,
   TheChosenColor,
   TheColorsOfSpell(Box<Spell>),
+  Colored,
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -2090,6 +849,7 @@ pub enum PlayerEffect {
   CantBeCausedToExilePermanentsByAbilities(Box<Permanents>, Abilities),
   MayCastASpellFromGraveyardWithEffect(Box<Spells>, Box<Player>, Vec<SpellEffect>),
   SpellsCastFromExileHaveAbility(Box<Spells>, Vec<SpellEffect>),
+  MayCastASpellFromAmongExiledCardsAndMaySpendManaAsThoughAnyColorToCastOnceEachPlayersTurn(Box<Spells>, CardsInExile, Box<Player>),
   MayCastASpellFromAmongExiledCardsAndMaySpendManaAsThoughAnyTypeToCastOnceEachPlayersTurn(Box<Spells>, CardsInExile, Box<Player>),
   MayCastASpellFromAmongExiledCardsWithEffect(Box<Spells>, CardsInExile, Vec<SpellEffect>),
   DrawsCardsFromBottomOfTheirLibrary,
@@ -2347,6 +1107,11 @@ pub enum PlayerEffect {
   UnspentManaBecomesColorless,
   UntapsPermanentsDuringEachPlayersUntapSteps(Box<Permanents>, Box<Players>),
   WhileChoosingTargetsMustChooseAtLeastOnePermanentIfAble(Box<Permanents>),
+  MayCastExiledCardForAlternateCost(Box<CardInExile>, Box<Cost>),
+  MayPlayALandOrCastASpellFromAmongCardsInGraveyardsOnceEachTurn(Box<CardsInGraveyards>, Box<Players>),
+  MayCastSpellsFromAmongCardsInPlayersGraveyard(Box<Spells>, Box<CardsInGraveyards>, Box<Player>),
+  MayPlayALandOrCastASpellFromTheirGraveyardOfEachPermanentTypeDuringPlayersTurn(Box<Player>),
+  SpellsAndAbilitiesTheyCantCantCauseThemToSearchTheirLibrary,
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -2402,7 +1167,7 @@ pub enum CastEffect {
   MayCastAsThoughItHadFlashWithSpecialAction(Vec<Action>),
   MayCastWithoutPayingIf(Condition),
   MayCastWithoutPayingAndAsThoughItHadFlashIf(Condition),
-  //MaySpendManaAsThoughAnyTypeToCast,
+  MaySpendManaAsThoughAnyTypeToCast,
   OptionalAdditionalCastingCost(Box<Cost>),
   PayLifeForEachPreviousCastRatherThanManaForEachPreviousCast(Box<GameNumber>),
   ReduceCastingCost(CostReduction),
@@ -2581,51 +1346,51 @@ pub enum CDA_Types {
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct CastUsingTeamwork(Box<Actions>);
+pub struct CastUsingTeamwork(pub Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct NotCastUsingTeamwork(Box<Actions>);
+pub struct NotCastUsingTeamwork(pub Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct WasAwakened(Box<Actions>);
+pub struct WasAwakened(pub Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct WasntAwakened(Box<Actions>);
+pub struct WasntAwakened(pub Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct WasKicked(Box<Actions>);
+pub struct WasKicked(pub Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct WasntKicked(Box<Actions>);
+pub struct WasntKicked(pub Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct CleavePaid(Box<Actions>);
+pub struct CleavePaid(pub Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct CleaveNotPaid(Box<Actions>);
+pub struct CleaveNotPaid(pub Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct OverloadPaid(Box<Actions>);
+pub struct OverloadPaid(pub Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct OverloadNotPaid(Box<Actions>);
+pub struct OverloadNotPaid(pub Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct MadnessXWasPaid(Box<Actions>);
+pub struct MadnessXWasPaid(pub Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct MadnessXWasntPaid(Box<Actions>);
+pub struct MadnessXWasntPaid(pub Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
@@ -2634,15 +1399,15 @@ pub struct Gift(Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct GiftWasPromised(Box<Actions>);
+pub struct GiftWasPromised(pub Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct GiftWasntPromised(Box<Actions>);
+pub struct GiftWasntPromised(pub Box<Actions>);
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-pub struct TriggerAndActions(Trigger, Box<Actions>);
+pub struct TriggerAndActions(pub Trigger, pub Box<Actions>);
 
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -2719,6 +1484,7 @@ pub enum Rule {
   DamageIsntRemovedFromCreatureDuringCleanup(Box<Permanent>),
   DamageIsntRemovedFromCreaturesDuringCleanup(Box<Permanents>),
 
+  IncreaseBuybackCosts(ManaCost),
   DecreaseBuybackCosts(Box<CostReduction>),
   IncreaseMorphCosts(ManaCost),
 
@@ -3097,6 +1863,10 @@ pub enum Rule {
   CantVentureIntoThisDungeonUnlessNamed,
   CountsAsACardWithNameForSpellsNamed(NameString, NameString),
   DeckBuildingIfCommander(Vec<DeckBuildingAction>),
+  // Append forms to preserve existing legacy bincode variant indices.
+  CDA_PowerToughness(Box<GameNumber>, Box<GameNumber>),
+  ReplaceWouldProduceManaBySource(Vec<(Box<Permanents>, ManaProduce)>),
+
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -3217,6 +1987,7 @@ pub enum ReplacementActionWouldProduceMana {
   WouldProduceMana_AddMana(ManaProduce),
   WouldProduceMana_ProduceMultiple(Box<GameNumber>),
   WouldProduceMana_ReplaceColor(Color),
+  WouldProduceMana_ReplaceColorWithTheChosenColor,
   WouldProduceMana_ReplaceType(ManaProduce),
   WouldProduceMana_ReplaceTypeChoice(Vec<TypeChoice>),
 }
@@ -3305,8 +2076,16 @@ pub enum ActionPreventDamageRemoveCounters {
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
+#[cfg_attr(feature = "write_out_json", serde(tag = "_ActionPreventDamageCost", content = "args"))]
+pub enum ActionPreventDamageCost {
+  PayMana(ManaCost),
+}
+
+#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
+#[ts(export)]
 #[cfg_attr(feature = "write_out_json", serde(tag = "_ActionPreventDamage", content = "args"))]
 pub enum ActionPreventDamage {
+  CreateValueX(Box<GameNumber>),
   If(Condition, Vec<ActionPreventDamage>),
   IfElse(Condition, Vec<ActionPreventDamage>, Vec<ActionPreventDamage>),
 
@@ -3340,6 +2119,9 @@ pub enum ActionPreventDamage {
   PutCounters(Vec<ActionPreventDamagePutCounters>),
   RemoveCounters(Vec<ActionPreventDamageRemoveCounters>),
   ShufflePermanentIntoLibrary(Box<Permanent>),
+  Unless(Condition, Vec<ActionPreventDamage>),
+  PlayerMayCost(Box<Player>, ActionPreventDamageCost),
+  CreateFutureTrigger(FutureTrigger, Box<Actions>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -3360,12 +2142,14 @@ pub enum ReplacementActionWouldDealDamagePutCounters {
 #[cfg_attr(feature = "write_out_json", serde(tag = "_ReplacementActionWouldDealDamageRemoveCounters", content = "args"))]
 pub enum ReplacementActionWouldDealDamageRemoveCounters {
   ACounterOfTypeFromPermanent(CounterType, Box<Permanent>),
+  NumberCountersOfTypeFromPermanent(Box<GameNumber>, CounterType, Box<Permanent>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
 #[cfg_attr(feature = "write_out_json", serde(tag = "_ReplacementActionWouldDealDamage", content = "args"))]
 pub enum ReplacementActionWouldDealDamage {
+  LeaveLoyaltyCounters(Box<GameNumber>),
   Unless(Condition, Vec<ReplacementActionWouldDealDamage>),
 
   PutCounters(Vec<ReplacementActionWouldDealDamagePutCounters>),
@@ -3396,6 +2180,7 @@ pub enum ReplacementActionWouldDealDamage {
   MillNumberCards(Box<GameNumber>),
   PlayerAction(Box<Player>, Box<ReplacementActionWouldDealDamage>),
   SacrificeNumberPermanents(Box<GameNumber>, Box<Permanents>),
+  DealSomeDamageToRecipientInstead(Box<GameNumber>, Box<DamageRecipients>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -3646,6 +2431,7 @@ pub enum ReplacementActionWouldEnterCost {
   RevealAnyNumberOfCardsOfTypeFromHand(Box<Cards>),
   SacrificeAPermanent(Box<Permanents>),
   SacrificeNumberPermanents(Box<GameNumber>, Box<Permanents>),
+  ExileTwoCardsFromAmongPlayersGraveyards(Box<CardsInGraveyards>, Box<Players>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -3978,7 +2764,7 @@ pub enum ReplacableEventWouldEmpowerJace {
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
-#[cfg_attr(feature = "write_out_json", serde(tag = "_ReplacementActionWouldLearn", content = "args"))]
+#[cfg_attr(feature = "write_out_json", serde(tag = "_ReplacementActionWouldEmpowerJace", content = "args"))]
 pub enum ReplacementActionWouldEmpowerJace {
   EmpowerJace(Box<GameNumber>),
   PutCounters(Vec<PutCountersAction>),
@@ -4025,6 +2811,7 @@ pub enum ReplacableEventWouldMill {
 #[cfg_attr(feature = "write_out_json", serde(tag = "_ReplacableEventWouldProduceMana", content = "args"))]
 pub enum ReplacableEventWouldProduceMana {
   TappingPermanentWouldProduceMana(Box<Permanent>),
+  TappingPermanentWouldProduceManaOfColor(Box<Permanent>, Color),
   TappingAPermanentWouldProduceMana(Box<Permanents>),
   TappingAPermanentWouldProduceTwoOrMoreMana(Box<Permanents>),
   PlayerTappingAPermanentWouldProduceMana(Box<Player>, Box<Permanents>),
@@ -4058,6 +2845,7 @@ pub enum ReplacableEventWouldDraw {
 pub enum FutureEventPreventDamage {
   NextDistributedDamageThisTurn,
 
+  NextAmountOfCombatDamageThatWouldBeDealtThisTurnToRecipient(Box<GameNumber>, Box<SingleDamageRecipient>),
   NextAmountOfDamageThatWouldBeDealtThisTurnByPermanent(Box<GameNumber>, Box<Permanent>),
   NextAmountOfDamageThatWouldBeDealtThisTurnBySourceToARecipient(Box<GameNumber>, Box<SingleDamageSource>, Box<DamageRecipientsList>),
   NextAmountOfDamageThatWouldBeDealtThisTurnBySourceToRecipient(Box<GameNumber>, Box<SingleDamageSource>, Box<SingleDamageRecipient>),
@@ -4066,7 +2854,6 @@ pub enum FutureEventPreventDamage {
   NextAmountOfDamageThatWouldBeDealtThisTurnToEachRecipient(Box<GameNumber>, Box<MultipleDamageRecipients>),
   NextAmountOfDamageThatWouldBeDealtThisTurnToRecipient(Box<GameNumber>, Box<SingleDamageRecipient>),
 
-  NextAmountOfCombatDamageThatWouldBeDealtThisTurnToRecipient(Box<GameNumber>, Box<SingleDamageRecipient>),
   NextTimeCombatDamageWouldBeDealtThisTurnByCreature(Box<Permanent>),
   NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToAnyNumberOfRecipients(Box<Permanent>, Box<DamageRecipientsList>),
   NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToRecipient(Box<Permanent>, Box<SingleDamageRecipient>),
@@ -4076,6 +2863,7 @@ pub enum FutureEventPreventDamage {
   NextTimeDamageWouldBeDealtThisTurnBySource(Box<SingleDamageSource>),
   NextTimeDamageWouldBeDealtThisTurnBySourceToARecipient(Box<SingleDamageSource>, Box<DamageRecipientsList>),
   NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(Box<SingleDamageSource>, Box<SingleDamageRecipient>),
+  NextTimeDamageWouldBeDealtThisTurnToRecipient(Box<SingleDamageRecipient>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -4136,11 +2924,13 @@ pub enum FutureReplacableEventWouldDealDamage {
   NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToRecipient(Box<Permanent>, Box<SingleDamageRecipient>),
   NextTimeDamageWouldBeDealtThisTurnByASpellToRecipient(Box<Spells>, Box<SingleDamageRecipient>),
   NextTimeCombatDamageWouldBeDealtThisTurnByPermanentToARecipient(Box<Permanent>, Box<DamageRecipientsList>),
+  NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToARecipient(Box<Permanent>, Box<DamageRecipientsList>),
   NextTimeDamageWouldBeDealtThisTurnBySource(Box<SingleDamageSource>),
   NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(Box<SingleDamageSource>, Box<SingleDamageRecipient>),
   NextTimeDamageWouldBeDealtThisTurnToARecipient(Box<DamageRecipientsList>),
   NextTimeDamageWouldBeDealtThisTurnToRecipient(Box<SingleDamageRecipient>),
 
+  NextTimeDamageWouldBeDealtToRecipient(Box<SingleDamageRecipient>),
   NextAmountOfDamageThatWouldBeDealtToRecipient(Box<GameNumber>, Box<SingleDamageRecipient>),
 }
 
@@ -4185,6 +2975,7 @@ pub enum ReplacableEventWouldDealDamage {
   NoncombatDamageWouldBeDealtBySpellToARecipient(Box<Spell>, DamageRecipientsList),
 
   Each1DamagePlayerWouldBeDealt(Box<Player>),
+  LethalLoyaltyDamageWouldBeDealtToAPlaneswalker(Box<Permanents>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -4453,6 +3244,7 @@ pub enum Condition {
   ACardOfTypeWasExiledThisTurn(Box<CardsInExile>),
   ACardOfTypeWasFoundThisWay(Box<Cards>),
   ACardWasChosenThisWay,
+  ANumberWasChosenThisWay,
   ACardWasDiscardedThisWay(Box<Cards>),
   ACardWasExiledThisWay(Box<Cards>),
   ACardWasFoundThisWay,
@@ -4669,12 +3461,14 @@ pub enum Condition {
   WhenAPlayerRollsAnyNumberOfDice_AnyDiceResultIs(Box<Comparison>),
   WordWasVotedFor(VoteOption),
   YouLostTheCoinFlip,
+  APermanentWasPutOntoTheBattlefieldThisWay(Box<Permanents>),
 }
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
 #[cfg_attr(feature = "write_out_json", serde(tag = "_CardInHand", content = "args"))]
 pub enum CardInHand {
   TheCardInHandBeheldThisWay,
+  EachableCardInHand,
   TheCardChosenThisWay,
   TheCardConjuredIntoHandThisWay,
   TheCardConjuredThisWay,
@@ -5012,6 +3806,9 @@ pub enum Cost {
   Waterbend(ManaCost),
   WaterbendCustomX(ManaCostX, Box<GameNumber>),
   WaterbendX(ManaCostX),
+  PayAnyAmountOfEnergy,
+  PutACardFromHandOrGraveyardOnBattlefield(Box<Cards>, Box<Player>, Vec<EnterFlag>),
+  RevealACardFromHandAtRandom,
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -5140,6 +3937,7 @@ pub enum Cards {
   OwnedByAPlayer(Box<Players>),
   ControlledByAPlayer(Box<Players>),
   TheChosenLibraryFilter,
+  TotalPowerAndToughnessIs(Box<Comparison>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -5516,6 +4314,10 @@ pub enum Permanents {
   WasntDealtDamageThisTurn,
   WasntKicked,
   XIs(Box<Comparison>),
+  CouldBeTargetedBySpell_ThoseTargets,
+  IsHarnessed,
+  SharesANameWithCardInPlayersGraveyard(Box<Cards>, Box<Player>),
+  WasCast,
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -5613,6 +4415,9 @@ pub enum Permanent {
   Trigger_ThatVehicle,
   Trigger_TheAttackingCreature,
   Trigger_TheBlockingCreature,
+  ThePermanentGainedControlOfThisWay,
+  ThisSacrificedPermanent,
+  Trigger_ThatSacrificedPermanent,
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -6101,11 +4906,14 @@ pub enum GameNumber {
   TheManaValueOfTheCardDiscoveredThisWay,
   TheNotedNumber,
   TheNumberChosenForPermanent(Box<Permanent>),
+  TheNumberChosenThisWay,
+  TheNumberOfDifferentNamesAmongFoundCards,
   TheNumberOfAbilitiesAmongPermanents(Vec<CheckHasable>, Box<Permanents>),
   TheNumberOfAttractionsPlayerHasVisitedThisTurn(Box<Player>),
   TheNumberOfCardTypesAmongCardsPutInGraveyardThisWay,
   TheNumberOfCardTypesAmongPermanents(Box<Permanents>),
   TheNumberOfCardTypesAmongSpellsCastThisTurn(Box<Spells>),
+  TheNumberOfCardTypesAmongThePermanentsSacrificedByPlayerThisTurn(Box<Player>),
   TheNumberOfCardTypesItSharesWithAnyExiledCard(Box<CardsInExile>),
   TheNumberOfCardTypesPermanentHas(Box<Permanent>),
   TheNumberOfCardsDiscardedByPlayerThisWay(Box<Player>),
@@ -6124,6 +4932,7 @@ pub enum GameNumber {
   TheNumberOfCardsPutIntoHandThisWay,
   TheNumberOfCardsReturnedToTheBattlefieldThisWay,
   TheNumberOfCardsScryedOnTopOfLibraryThisWay,
+  TheNumberOfCardsSurveilledOnTopOfLibraryThisWay,
   TheNumberOfCardsThatWerePutIntoAPlayersGraveyardFromTheirHandOrLibraryThisTurn(Box<Players>),
   TheNumberOfCardtypesAmongCardsDiscardedThisWay,
   TheNumberOfCardtypesAmongGraveyardCards(Box<CardsInGraveyards>),
@@ -6175,6 +4984,7 @@ pub enum GameNumber {
   TheNumberOfPermanentsGainedControlOfThisWay,
   TheNumberOfPermanentsOfTypeSacrificedThisWay(Box<Permanents>),
   TheNumberOfPermanentsOnTheBattlefield(Box<Permanents>),
+  TheNumberOfPermanents(Box<Permanents>),
   TheNumberOfPermanentsOnTheBattlefieldAsSpellWasCast(Box<Permanents>),
   TheNumberOfPermanentsOnTheBattlefieldAtBeginningOfTurn(Box<Permanents>),
   TheNumberOfPermanentsPutIntoAPlayersGraveyardThisTurn(Box<Permanents>, Box<Players>),
@@ -6193,6 +5003,8 @@ pub enum GameNumber {
   TheNumberOfPlayersThatDidntPayCost,
   TheNumberOfPlayersThatHaveLostTheGame,
   TheNumberOfPlayersWhoTookAnActionThisWay,
+  TheNumberOfCreaturesThatCrewedThisTurn(Box<Permanent>),
+  NumberOfCardsRequestedForDrawCost,
   TheNumberOfRepeatedCostsNotPaid,
   TheNumberOfRepeatedCostsNotPaidByPlayer(Box<Player>),
   TheNumberOfSpellsAndAbilitiesCounteredThisWay,
@@ -6300,6 +5112,8 @@ pub enum GameNumber {
   WouldPayLife_ThatMuch,
   WouldScry_ThatMuch,
   X_From_Casting,
+  CounterSpell_ManaValueOfCounteredSpell,
+  WhenASpellOrAbilityExilesAnyNumberOfPermanents_AmountOfPermanents,
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -6428,6 +5242,8 @@ pub enum Player {
   WouldDrawACard_ThatPlayer,
   You,
   ControllerOfLastSpellThatDealtDamageToPlayerThisTurn(Box<Spells>, Box<Player>),
+  AssociatedPlayerForPermanent(Box<Permanent>),
+  RememberedPlayer,
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -6485,6 +5301,7 @@ pub enum Players {
   AttackedWithACreatureThisTurn(Box<Permanents>),
   AttackedWithCreatureThisTurn(Box<Permanent>),
   AttackedWithCreaturesThisTurn,
+  AttackedWithAPermanentThisTurn(Box<Permanents>),
   AttackedWithCreaturesWithTotalPowerThisCombat(Box<Comparison>),
   AttackedWithNumCreaturesThisTurn(Box<Comparison>, Box<Permanents>),
   CastASpellDuringTheirLastTurn(Box<Spells>),
@@ -6672,6 +5489,7 @@ pub enum Players {
   WasTheMonarchAsTheTurnBegan,
   WasntAttackedByCreatureDuringPlayersLastCombat(Box<Permanent>, Box<Player>),
   YourTeam,
+  DidntDiscardedNumberCardsOfTypeThisWay(Box<Comparison>, Box<CardsInHand>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -6848,6 +5666,7 @@ pub enum Spells {
   WasntCastFromExile,
   WasntCastFromTheirHand,
   WouldDestroyAPermanent(Box<Permanents>),
+  SharesANameWithSpell(Box<Spell>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -6950,6 +5769,7 @@ pub enum CardsInExile {
   WasExiledWithPermanentsDelveAbility(Box<Permanent>),
   WasExiledWithPlane(Plane),
   WasTurnedFaceUpThisWay,
+  WasExiledByPlayerWithPermanent(Box<Player>, Box<Permanent>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -6980,12 +5800,14 @@ pub enum CardInExile {
   TheSpecificCardExiledThisWay,
   ThisExiledCard,
   Trigger_ThatExiledCard,
+  TheLastExiledCard,
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
 #[ts(export)]
 #[cfg_attr(feature = "write_out_json", serde(tag = "_CardsInHand", content = "args"))]
 pub enum CardsInHand {
+  WasDrawnThisTurn,
   And(Vec<CardsInHand>),
   Or(Vec<CardsInHand>),
   AnyCard,
@@ -7512,6 +6334,7 @@ pub enum LayerEffect {
   AdjustPT(i32, i32),
   AdjustPTX(ModX, ModX, Box<GameNumber>),
   AdjustPTForEach(i32, i32, Box<GameNumber>),
+  RemoveCreatureType(CreatureType),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -7599,6 +6422,8 @@ pub enum CardInGraveyards {
   Ref_TargetGraveyardCard4,
   Ref_TargetGraveyardCard5,
   ThisGraveyardCard,
+  ThisSacrificedPermanent,
+  Trigger_ThatSacrificedPermanent,
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -7850,6 +6675,8 @@ pub enum SingleDamageRecipient {
   Ref_TargetPlayerOrPermanent1,
   Ref_TargetPlayerOrPermanent2,
   Permanent(Box<Permanent>),
+  Ref_AnyTargets_1,
+  Ref_AnyTargets_2,
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -7994,6 +6821,11 @@ pub enum LookAtTopOfLibraryAction {
   CreatePerpetualPermanentEffect(Box<Permanent>, Vec<PerpetualEffect>),
   MayPutUptoNumberCardsOntoTheBattlefield(Box<GameNumber>, Box<Cards>, Vec<EnterFlag>),
   GainLife(Box<GameNumber>),
+  ExileAGenericCardFaceDownWithACounter(CounterType),
+  // Select a card to leave in place; this does not put or reorder it.
+  ExileAGenericCardWithACounter(CounterType),
+  MayRevealAnyNumberOfCardOfTypeAndPutOnTopOfLibrary(Box<Cards>),
+  MayRevealMultipleCardsOfType(Vec<CardsInLibrary>),
 }
 
 
@@ -8160,6 +6992,7 @@ pub enum CardsInLibrary {
   SharesANameWithTheCardChosenThisWay,
   SharesANameWithTheCardRevealedThisWay,
   TheCardsConjuredInLibraryThisWay,
+  TheLibraryCardsFoundThisWay,
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -8335,6 +7168,7 @@ pub enum RevealTheTopNumberCardsOfLibraryAction {
   PutTheRemainingCardsOnTheBottomOfLibraryInAnyOrder,
   PutUptoNumberCardsOfTypeIntoHand(Box<GameNumber>, Box<Cards>),
   SeperateThoseCardsIntoTwoPiles,
+  SacrificePermanent(Box<Permanent>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -8452,6 +7286,7 @@ pub enum PuttableOnBattlefield {
   CardInHand(Box<CardInHand>),
   TheTopCardOfLibrary,
   Trigger_ThatSacrificedCard,
+  CardInGraveyard(Box<CardInGraveyards>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -8510,6 +7345,7 @@ pub enum Tappable {
   NumberPermanents(Box<GameNumber>, Box<Permanents>),
   APermanent(Box<Permanents>),
   Permanent(Box<Permanent>),
+  EachPermanent(Box<Permanents>),
 }
 
 
@@ -8875,6 +7711,7 @@ pub enum PutCountersAction {
   NumberCountersOfTypeOnSpell(Box<GameNumber>, CounterType, Box<Spell>),
   UptoNumberCountersOfTypeOnPermanent(Box<GameNumber>, CounterType, Box<Permanent>),
   UptoSingleNumberCountersOfTypeOnEachPermanent(Box<GameNumber>, CounterType, Box<Permanents>),
+  ADuplicateOfEachKindOfCounterAmoungPermanentsOrACounterOfTypeOnPermanent(Box<Permanents>, CounterType, Box<Permanent>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -8940,7 +7777,7 @@ pub enum Action {
   Recruit,
   Assimilate(Box<CardInGraveyards>),
 
-  CastAnyNumberOfGroupSpellsFromAmongCopiedCardsWithoutPaying(Box<Spells>, Box<GroupFilter>),
+  CastAnyNumberOfGroupSpellsFromAmongCopiedCardsWithoutPaying(Box<Spells>, GroupFilter),
   CopySpellForEachPlayerAndMustChooseThemOrPermanentTheyControlAsNewTarget(Box<Spell>, Box<Players>),
   RollNumberD4(Box<GameNumber>),
 
@@ -9078,12 +7915,11 @@ pub enum Action {
   APlayerGainsControlOfPermanent(Box<Players>, Box<Permanent>),
   APlayerMayAction(Box<Players>, Box<Action>),
   AbandonScheme(SingleScheme),
-  AcceptARandomCondition(Offerer),
-  AcceptARandomOffer(Offerer),
   ActionForEachCardtype(Vec<CardType>, Vec<Action>),
   ActionForEachCheckableAbility(Vec<CheckHasable>, Vec<Action>),
   ActionForEachDistributedAnyTarget(Vec<Action>),
   ActionForEachExiledCard(CardsInExile, Vec<Action>),
+  ActionForEachCardInHand(Box<CardsInHand>, Vec<Action>),
   ActionForEachPermanent(Box<Permanents>, Vec<Action>),
   ActionForEachPermanentByController(Box<Permanents>, Vec<Action>),
   ActionForEachPermanentDestroyedThisWay(Vec<Action>),
@@ -9137,6 +7973,7 @@ pub enum Action {
   Bolster(Box<GameNumber>),
   BoonDealsDamage(Boon, Box<GameNumber>, Box<DamageRecipient>),
   CastACopiedCardWithoutPaying,
+  CastASpellAndMaySpendManaAsThoughAnyColorToCast(Box<Spells>),
   CastASpellAndMaySpendManaAsThoughAnyTypeToCast(Box<Spells>),
   CastASpellDrawnThisWayWithoutPaying,
   CastASpellFromAPlayersGraveyardWithoutPayingIntoExile(Box<Spells>, Box<Players>),
@@ -9295,6 +8132,7 @@ pub enum Action {
   ChooseNumberCardsInEachPlayersGraveyard(Box<GameNumber>, Box<Cards>, Box<Players>),
   ChooseNumberCardsInHand(Box<GameNumber>),
   ChooseNumberCardsOfTypeInHand(Box<GameNumber>, Box<CardsInHand>),
+  ChooseNumberCardsInHandOfType(Box<GameNumber>, Box<CardsInHand>),
   ChooseNumberGraveyardCards(Box<GameNumber>, Box<CardsInGraveyards>),
   ChooseNumberPermanents(Box<GameNumber>, Box<Permanents>),
   ChooseOneOrTwoPermanents(Box<Permanents>),
@@ -9409,6 +8247,7 @@ pub enum Action {
   CopySpellForEachAndMayChooseNewTargets(Box<Spell>, Box<GameNumber>),
   CopySpellForEachOtherPermanentOrPlayerAndMustChooseThemAsNewTarget(Box<Spell>),
   CopySpellForEachPermanentAndMustChooseItAsNewTarget(Box<Spell>, Box<Permanents>),
+  CopySpellForEachPlayerAndMustChooseThemOrAPermanentTheyControlAsNewTarget(Box<Spell>, Box<Players>),
   CopySpellForEachSpellPermanentCardAndOrPlayerItCouldTarget(Box<Spell>),
   CopySpellNumberTimes(Box<Spell>, Box<GameNumber>),
   CopySpellNumberTimesAndMayChooseNewTargets(Box<Spell>, Box<GameNumber>),
@@ -9625,7 +8464,7 @@ pub enum Action {
   ForEachPlayerSearchLibrary(Box<Players>, Vec<SearchLibraryAction>),
   ForEachValueInRangeConjureDuplicateOfARandomCardOfTypeOntoBattlefield(Box<GameNumber>, Box<GameNumber>, Box<Cards>, Vec<EnterFlag>),
   Forage,
-  GainControlOfAPermanentControlledByEachPlayerUntil(Box<Permanents>, Box<Players>, Box<Expiration>),
+  GainControlOfAPermanentControlledByEachPlayerUntil(Box<Permanents>, Box<Players>, Expiration),
   GainControlOfAPermanentUntil(Box<Permanents>, Expiration),
   GainControlOfEachPermanent(Box<Permanents>),
   GainControlOfEachPermanentUntil(Box<Permanents>, Expiration),
@@ -9839,6 +8678,7 @@ pub enum Action {
   PutAStickerOnAPermanent(Box<Permanents>),
   PutAllCardsFromHandOnBottomOfLibraryAnyOrder,
   PutAllCardsFromHandOnTopOfLibraryInAnyOrder,
+  PutAllCardsFromHandOnTopOfLibrary,
   PutAnAbilityStickerWithTicketCostOnPermanentWithoutPaying(Box<Comparison>, Box<Permanent>),
   PutAnArtStickerOnAPermanent(Box<Permanents>),
   PutAnExiledCardIntoOwnersGraveyard(Box<CardsInExile>),
@@ -9941,7 +8781,7 @@ pub enum Action {
   PutUptoNumberNameStickersOnPermanent(Box<GameNumber>, Box<Permanent>),
   PutUptoOneCardOfEachCardtypeAmongPermanentsFromHandOnTheBattlefield(Box<Permanents>, Vec<EnterFlag>),
   RedistributeLifeTotalsOfPlayers(Box<Players>),
-  ReducePlayersSpeed(Box<Player>, Box<GameNumber>),
+  ReducePlayersSpeedToNoLessThan(Box<Player>, Box<GameNumber>, Box<GameNumber>),
   ReflexiveTriggerNEW(Box<Actions>),
   RegenerateEachPermanent(Box<Permanents>),
   RegeneratePermanent(Box<Permanent>),
@@ -9961,8 +8801,8 @@ pub enum Action {
   ReselectWhichPlayerOrPermanentCreatureIsAttacking(Box<Permanent>),
   RestartTheGameLeavingEachExiledCardInExileThenPutThoseCardsOntoTheBattlefield(CardsInExile, Vec<EnterFlag>),
   ReturnACardFromAnyPlayersGraveyardToBattlefield(Box<CardsInGraveyards>, Box<Players>, Vec<EnterFlag>),
-  ReturnACardFromGraveyardToBattlefield(Box<CardsInGraveyards>, Vec<EnterFlag>),
-  ReturnACardFromGraveyardToBattlefieldAtRandom(Box<CardsInGraveyards>, Vec<EnterFlag>),
+  ReturnACardFromGraveyardToBattlefield(Box<Cards>, Vec<EnterFlag>),
+  ReturnACardFromGraveyardToBattlefieldAtRandom(Box<Cards>, Vec<EnterFlag>),
   ReturnACardFromGraveyardToHandAtRandom(Box<Cards>),
   ReturnACardFromGraveyardToTopOfLibrary(Box<Cards>),
   ReturnACardFromPlayersGraveyardToBattlefield(Box<Cards>, Box<Player>, Vec<EnterFlag>),
@@ -9975,6 +8815,8 @@ pub enum Action {
   ReturnAnyNumberOfCardsFromGraveyardToBattlefield(Box<CardsInGraveyards>, Box<Player>, Vec<EnterFlag>),
   ReturnAnyNumberOfGroupCardsFromGraveyardToHand(Box<Cards>, GroupFilter),
   ReturnAnyNumberOfGroupCardsFromPlayersGraveyardToBattlefield(Box<CardsInGraveyards>, GroupFilter, Box<Player>, Vec<EnterFlag>),
+  ReturnUptoNumberGroupCardsFromPlayersGraveyardToBattlefield(Box<GameNumber>, Box<CardsInGraveyards>, GroupFilter, Box<Player>, Vec<EnterFlag>),
+  ReturnAnyNumberOfGroupCardsMilledThisWayToBattlefield(Box<Cards>, GroupFilter, Vec<EnterFlag>),
   ReturnAnyNumberOfPermanentsToTheirOwnersHands(Box<Permanents>),
   ReturnDeadGraveyardCardToBattlefield(Vec<EnterFlag>),
   ReturnDeadGraveyardCardToBottomOfLibrary,
@@ -10002,6 +8844,7 @@ pub enum Action {
   ReturnEachPermanentToCommandZone(Box<Permanents>),
   ReturnEnchantingGraveyardCardToBattlefield(Vec<EnterFlag>),
   ReturnEnchantingGraveyardCardToHand,
+  ReturnDiscardedCardToHand,
   ReturnGraveyardCardToHand(Box<CardInGraveyards>),
   ReturnGraveyardCardToTopOrBottomOfLibrary(Box<CardInGraveyards>),
   ReturnGraveyardCardsToHand(Box<CardsInGraveyards>),
@@ -10045,7 +8888,7 @@ pub enum Action {
   RevealCardFromOutsideGameAndPutInHand(Box<Cards>),
   RevealCardFromOutsideGameAndPutInHandOrPutAnExiledCardInOwnersHand(Box<Cards>, CardsInExile),
   RevealCardsFromTheTopOfLibraryUntilACardOfTypeIsRevealed(Box<Cards>, Vec<RevealTheTopNumberCardsOfLibraryAction>),
-  RevealCardsFromTheTopOfLibraryUntilACardOfTypeIsRevealedOrUntilNumberCardsAreRevealed(Box<Cards>, Box<GameNumber>),
+  RevealCardsFromTheTopOfLibraryUntilACardOfTypeIsRevealedOrUntilNumberCardsAreRevealed(Box<Cards>, Box<GameNumber>, Vec<RevealTheTopNumberCardsOfLibraryAction>),
   RevealCardsFromTheTopOfLibraryUntilANumberOfCardsOfTypeAreRevealed(Box<GameNumber>, Box<Cards>, Vec<RevealTheTopNumberCardsOfLibraryAction>),
   RevealCardsFromTheTopOfPlanarDeckUntilRevealAPlaneCardThenChaosEnsuresOnThatPlaneThenPutAllCardsOnBottomInAnyOrder,
   RevealCardsFromTheTopOfPlanarDeckUntilRevealAPlaneCardThenPlaneswalkToItWhileNotPlaneswalkingAwayAndPutTheRestOnBottomInAnyOrder,
@@ -10063,7 +8906,6 @@ pub enum Action {
   RevealHandAndPlayerChoosesACardToExileUntil(Box<Player>, Box<Cards>, Expiration),
   RevealHandAndPlayerChoosesMultipleCardsToDiscard(Box<Player>, Vec<Cards>),
   RevealHandAndPlayerChoosesNumberCardsToDiscard(Box<Player>, Box<GameNumber>),
-  RevealHandAndPlayerChoosesNumberCardsOfTypeToDiscard(Box<Player>, Box<CardsInHand>, Box<GameNumber>),
   RevealHandAndPlayerChoosesNumberCardsToExile(Box<Player>, Box<GameNumber>, Box<Cards>),
   RevealHandAndPlayerMayCastASpellFromAmongThemWithoutPaying(Box<Player>, Box<Spells>),
   RevealHandAndPlayerMayChooseACardToDiscard(Box<Player>, Box<Cards>),
@@ -10078,6 +8920,7 @@ pub enum Action {
   RevealTheCardDrawnThisWay,
   RevealTheCardPutInHandThisWay,
   RevealTheCardsDrawnThisWay,
+  RevealTheSecretlyChosenCard,
   RevealTheSecretlyChosenNumber,
   RevealTheTopCardOfPlayersLibrary(Box<Player>),
   RevealTheTopNumberCardsOfLibraryNEW(Box<GameNumber>),
@@ -10136,6 +8979,7 @@ pub enum Action {
   SearchPlayersLibraryAndGraveyardAndHand(Box<Player>, Vec<SearchLibraryAction>),
   SearchTheTopNumberCardsOfLibrary(Box<GameNumber>, Vec<SearchLibraryAction>),
   SecretlyChooseACreatureTypeFromList(Vec<CreatureType>),
+  SecretlyChooseACardInHand(Box<CardsInHand>),
   SecretlyChooseAGraveyardCard(Box<CardsInGraveyards>),
   SecretlyChooseANumber,
   SecretlyChooseANumberBetween(i32, i32),
@@ -10277,6 +9121,24 @@ pub enum Action {
   VoteForColor(Vec<Color>),
   WinTheGame,
   WouldDealExcessDamage_DealExcessToPlayerInstead(Box<Player>),
+  RevealHandAndPlayerChoosesNumberCardsOfTypeToDiscard(Box<Player>, Box<CardsInHand>, Box<GameNumber>),
+  ChooseOneOfNumberRandomActions(Box<GameNumber>, Vec<Vec<Action>>),
+  // The matched event's first public-zone card, including replaced sacrifices.
+  PutTriggeredCardOntoBattlefield(Vec<EnterFlag>),
+  ExileTriggeredCard(Vec<ExileFlag>),
+  CreatePerpetualTriggeredCardEffect(Vec<PerpetualEffect>),
+  CreateTokensForEachPlayer(Box<Players>, Vec<CreatableToken>, Vec<TokenFlag>),
+  Reflexive_PayMana_PayLife_WhenYouDo(ManaCost, Box<GameNumber>, Box<Actions>),
+  CastExiledCardAndMaySpendManaAsThoughAnyColorToCast(Box<CardInExile>),
+  ChooseLandType(Vec<LandType>),
+  ChooseUptoOnePermanentForEachPlayer(Box<Permanents>, Box<Players>),
+  DiscardNumberCardsDrawnThisTurn(Box<GameNumber>),
+  LookAtPlayersHandAndChooseACardToPutOnBattlefield(Box<Player>, Box<Cards>, Vec<EnterFlag>),
+  OnlyAllowedAttackingPlayersUntilEndOfTurn(Box<Players>),
+  OnlyAllowedCastingPlayersUntilEndOfTurn(Box<Players>),
+  RememberPlayer(Box<Player>),
+  RevealHandAndPlayerChoosesACardToPutOnBattlefield(Box<Player>, Box<Cards>, Vec<EnterFlag>),
+  SecretlyChooseANumberBetweenThatHasntBeenChosen(i32, i32),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -10337,6 +9199,7 @@ pub enum AnteCard {
 #[ts(export)]
 #[cfg_attr(feature = "write_out_json", serde(tag = "_Target", content = "args"))]
 pub enum Target {
+  NumberTargetPlayersOrPermanents(Box<GameNumber>, Box<Players>, Box<Permanents>),
   UptoNumberTargetPermanentsAndOrCardsInGraveyards(Box<GameNumber>, Box<Permanents>, Box<CardsInGraveyards>),
   UptoOneTargetGraveyardCardOfEachCardType(Box<CardsInGraveyards>),
 
@@ -10476,6 +9339,8 @@ pub enum Actions {
   Modal_ChooseOneOrBoth(Vec<Actions>),
   Modal_ChooseOneOrMayChooseBothIf(Condition, Vec<Actions>),
   Modal_ChooseOneOrChooseBothIf(Condition, Vec<Actions>),
+  Modal_ChooseOneOrBothIf(Condition, Vec<Actions>),
+  Modal_ChooseBothIf(Condition, Vec<Actions>),
   Modal_ChooseOneOrMayChooseTwoIf(Condition, Vec<Actions>),
   Modal_ChooseOneOrMore(Vec<Actions>),
   Modal_ChooseOneOrMore_DifferentTargets(Vec<Actions>),
@@ -10555,11 +9420,11 @@ pub enum StackEffect {
 #[ts(export)]
 #[cfg_attr(feature = "write_out_json", serde(tag = "_SpellEffect", content = "args"))]
 pub enum SpellEffect {
+  Assist,
   EntersWithLayerEffectUntil(Vec<LayerEffect>, Box<Expiration>),
   WebSlinging(Box<Cost>),
   AdjustPT(i32, i32),
 
-  Assist,
   ReplaceCreatureTypeVariableWithNewCreatureTypeVariable(CreatureTypeVariable, CreatureTypeVariable),
   ResolvesIntoExileInsteadOfGraveyardWithACounter(CounterType),
   Wither,
@@ -10855,6 +9720,9 @@ pub enum StaticLayerEffect {
   AdjustPT(i32, i32),
   SetPT(PT),
   AdjustPTForEach(i32, i32, Box<GameNumber>),
+  // A rule change can share a static ability with characteristic changes.
+  // Preserve printed order without splitting one ability into several.
+  Rule(Box<PermanentRule>),
 }
 
 // ------------------------------------------------------------------------- //
@@ -11510,6 +10378,10 @@ pub enum Trigger {
   // _operators
   Or(Vec<Trigger>),
   If(Box<Condition>, Box<Trigger>),
+
+  /// Capture a secondary permanent in the matched event view, before resolution.
+  WithOtherPermanent(Box<Trigger>, Box<Permanent>),
+  WhenAPermanentEntersTheBattlefieldOrTheCreatureItHauntsDies(Box<Permanents>),
 }
 
 

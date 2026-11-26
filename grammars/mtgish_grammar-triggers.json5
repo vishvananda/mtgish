@@ -346,7 +346,8 @@
     "WhenAPermanentDiesRememberingPermanent({{PERMANENTS}}, {{PERMANENT}})": "",
     "WhenAPermanentIsPutIntoAPlayersGraveyard({{PERMANENTS}}, {{PLAYERS}})": "",
     "WhenAnyNumberOfCreaturesOrPlaneswalkersDie({{PERMANENTS}})": "",
-    "WhenAnyNumberOfPermanentsArePutIntoAPlayersGraveyards({{PERMANENTS}}, {{PLAYERS}})": ""
+    "WhenAnyNumberOfPermanentsArePutIntoAPlayersGraveyards({{PERMANENTS}}, {{PLAYERS}})": "",
+    "WithOtherPermanent({{TRIGGER}}, {{PERMANENT}})": "",
   },
   "{{_TRIGGER[EnterGraveyard-FromHand]}}": {
     "WhenACardIsPutIntoAPlayersGraveyardFromTheirHand({{CARDS}}, {{PLAYERS}})": ""

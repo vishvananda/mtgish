@@ -1,0 +1,1837 @@
+{
+  "native_foundation": "b5000fa91",
+  "scoped_missing": 286,
+  "generation_ready": [
+    "Adventurers' Guildhouse",
+    "Anti-Magic Aura",
+    "Arboria",
+    "Armageddon Clock",
+    "Ashen Ghoul",
+    "Axelrod Gunnarson",
+    "Balduvian Hydra",
+    "Balduvian Shaman",
+    "Battle Cry",
+    "Black Mana Battery",
+    "Blood of the Martyr",
+    "Blue Mana Battery",
+    "Boris Devilboon",
+    "Call to Arms",
+    "Cathedral of Serra",
+    "Caverns of Despair",
+    "Chaos Lord",
+    "Chaos Moon",
+    "Chromatic Armor",
+    "Cleansing",
+    "Clergy of the Holy Nimbus",
+    "Cloak of Confusion",
+    "Concordant Crossroads",
+    "Coral Helm",
+    "Crevasse",
+    "Cuombajj Witches",
+    "Curse Artifact",
+    "Cursed Rack",
+    "Damping Field",
+    "Deadfall",
+    "Deep Spawn",
+    "Delif's Cone",
+    "Delif's Cube",
+    "Diamond Valley",
+    "Disharmony",
+    "Draconian Cylix",
+    "Dream Coat",
+    "Dreams of the Dead",
+    "Drop of Honey",
+    "Dwarven Armorer",
+    "Earthlink",
+    "Earthlore",
+    "Elder Druid",
+    "Elder Land Wurm",
+    "Elder Spawn",
+    "Elkin Bottle",
+    "Enduring Renewal",
+    "Energy Storm",
+    "Energy Tap",
+    "Erg Raiders",
+    "Erhnam Djinn",
+    "Erosion",
+    "Errantry",
+    "Eureka",
+    "False Orders",
+    "Farrel's Mantle",
+    "Farrel's Zealot",
+    "Festival",
+    "Flooded Woodlands",
+    "Floral Spuzzem",
+    "Forgotten Lore",
+    "Frankenstein's Monster",
+    "Fumarole",
+    "Gabriel Angelfire",
+    "Gaea's Liege",
+    "Game of Chaos",
+    "Gauntlets of Chaos",
+    "Gaze of Pain",
+    "General Jarkeld",
+    "Ghazb\u00e1n Ogre",
+    "Giant Slug",
+    "Glacial Chasm",
+    "Glyph of Delusion",
+    "Glyph of Doom",
+    "Goblin Artisans",
+    "Goblin Flotilla",
+    "Gosta Dirk",
+    "Gravity Sphere",
+    "Great Wall",
+    "Green Mana Battery",
+    "Halfdane",
+    "Halls of Mist",
+    "Hammerheim",
+    "Hasran Ogress",
+    "Homarid Warrior",
+    "Hyperion Blacksmith",
+    "Icatian Skirmishers",
+    "Ifh-B\u00edff Efreet",
+    "Illusionary Terrain",
+    "Imprison",
+    "In the Eye of Chaos",
+    "Infernal Darkness",
+    "Infinite Authority",
+    "Infinite Hourglass",
+    "Initiates of the Ebon Hand",
+    "Instill Energy",
+    "Island Sanctuary",
+    "Island of Wak-Wak",
+    "Jester's Cap",
+    "Jeweled Amulet",
+    "Johtull Wurm",
+    "Juxtapose",
+    "Khab\u00e1l Ghoul",
+    "Kjeldoran Elite Guard",
+    "Kjeldoran Guard",
+    "Kobold Overlord",
+    "Krovikan Sorcerer",
+    "Krovikan Vampire",
+    "Land's Edge",
+    "Lesser Werewolf",
+    "Leviathan",
+    "Living Plane",
+    "Lord Magnus",
+    "Lost Order of Jarkeld",
+    "Magus of the Unseen",
+    "Mana Short",
+    "Mana Vortex",
+    "Manabarbs",
+    "Master of the Hunt",
+    "Mercenaries",
+    "Merieke Ri Berit",
+    "Metamorphosis",
+    "Mijae Djinn",
+    "Mind Whip",
+    "Mindstab Thrull",
+    "Minion of Leshrac",
+    "Mirror Universe",
+    "Mishra's War Machine",
+    "Monsoon",
+    "Mountain Stronghold",
+    "Mudslide",
+    "Musician",
+    "Mystic Might",
+    "M\u00e1rton Stromgald",
+    "Naked Singularity",
+    "Nameless Race",
+    "Necrite",
+    "Necropolis",
+    "Necropotence",
+    "Nether Void",
+    "Oath of Lim-D\u00fbl",
+    "Orcish Conscripts",
+    "Orcish Farmer",
+    "Orcish Squatters",
+    "Phantasmal Mount",
+    "Polar Kraken",
+    "Power Sink",
+    "Pox",
+    "Preacher",
+    "Primordial Ooze",
+    "Psychic Allergy",
+    "Quagmire",
+    "Quarum Trench Gnomes",
+    "Rabid Wombat",
+    "Rapid Fire",
+    "Ray of Command",
+    "Reality Twist",
+    "Reclamation",
+    "Revelation",
+    "Ring of Ma'r\u00fbf",
+    "Rohgahh of Kher Keep",
+    "Sandals of Abdallah",
+    "Seafarer's Quay",
+    "Sentinel",
+    "Seraph",
+    "Serendib Djinn",
+    "Shapeshifter",
+    "Shelkin Brownie",
+    "Shyft",
+    "Sibilant Spirit",
+    "Sindbad",
+    "Singing Tree",
+    "Smoke",
+    "Sorrow's Path",
+    "Soul Exchange",
+    "Spirit Shackle",
+    "Spoils of War",
+    "Staff of the Ages",
+    "Stasis",
+    "Stench of Evil",
+    "Storm World",
+    "Stormbind",
+    "Telekinesis",
+    "Tetravus",
+    "The Abyss",
+    "Thelon's Curse",
+    "Thelonite Monk",
+    "Thermokarst",
+    "Titania's Song",
+    "Tolaria",
+    "Total War",
+    "Touch of Vitae",
+    "Tourach's Gate",
+    "Tower of Coireall",
+    "Tracker",
+    "Twiddle",
+    "Two-Headed Giant of Foriys",
+    "Undertow",
+    "Unholy Citadel",
+    "Untamed Wilds",
+    "Ur-Drago",
+    "Urza's Mine",
+    "Urza's Miter",
+    "Urza's Power Plant",
+    "Urza's Tower",
+    "Venomous Breath",
+    "Vesuvan Doppelganger",
+    "Vexing Arcanix",
+    "Voodoo Doll",
+    "Wall of Putrid Flesh",
+    "Wall of Tombstones",
+    "Wand of Ith",
+    "War Barge",
+    "Whirling Dervish",
+    "Winds of Change",
+    "Winter Orb",
+    "Winter's Chill",
+    "Wood Elemental",
+    "Xenic Poltergeist",
+    "Yawgmoth Demon",
+    "Zur's Weirding"
+  ],
+  "remaining": {
+    "Adarkar Unicorn": [
+      "mana choice among different bundles",
+      "mana spending purpose"
+    ],
+    "Aladdin's Lamp": [
+      "the X of the ability that made a replacement effect"
+    ],
+    "Ali from Cairo": [
+      "player rule DamageLifeFloor"
+    ],
+    "Arcum's Weathervane": [
+      "engine: no effect changes supertypes"
+    ],
+    "Barbarian Guides": [
+      "landwalk of AllOf"
+    ],
+    "Camouflage": [
+      "operation GameEffect"
+    ],
+    "City in a Bottle": [
+      "object collection EventGroup",
+      "trigger event ObjectBecomes"
+    ],
+    "Dance of the Dead": [
+      "a triggered ability carrying separate groups of objects",
+      "enchant graveyard card"
+    ],
+    "Dark Sphere": [
+      "prevention of part of the damage made at resolution"
+    ],
+    "Derelor": [
+      "a spell costing colored mana more"
+    ],
+    "Divine Intervention": [
+      "counter removal with a named removing player"
+    ],
+    "Drain Power": [
+      "keyword action ActivateManaAbility",
+      "mana production LostThisWay"
+    ],
+    "Drought": [
+      "activation cost with another cost",
+      "engine: no cost sized by the game",
+      "numeric expression ActivationCostSymbols",
+      "spell cost increase other than mana"
+    ],
+    "Equinox": [
+      "object filter WouldDestroy"
+    ],
+    "Errant Minion": [
+      "operation DealDamageWith"
+    ],
+    "Fasting": [
+      "replacement of BeginDrawStep"
+    ],
+    "Fellwar Stone": [
+      "engine: no reading of what a permanent could produce"
+    ],
+    "Field of Dreams": [
+      "a library's top card open to view"
+    ],
+    "Firestorm Phoenix": [
+      "player rule for a while Prohibit PlayCard",
+      "player rule for a while Visibility"
+    ],
+    "Forcefield": [
+      "prevention of part of the damage made at resolution"
+    ],
+    "Freyalise's Winds": [
+      "replacement of UntapsInUntapStep"
+    ],
+    "Ghostly Flame": [
+      "static change ColorlessDamageSource",
+      "static rule Unique"
+    ],
+    "Glyph of Reincarnation": [
+      "player reference AsOf"
+    ],
+    "Guardian Angel": [
+      "player rule for a while SpecialAction"
+    ],
+    "Guardian Beast": [
+      "static rule Prohibit BeAttachedBy",
+      "static rule Prohibit ChangeControl"
+    ],
+    "Heroism": [
+      "damage prevented by what the effect asks as it would be dealt"
+    ],
+    "Hipparion": [
+      "static rule CombatCost Block"
+    ],
+    "Ice Cauldron": [
+      "mana spending predicate"
+    ],
+    "Illusionary Mask": [
+      "duration WhileMatches",
+      "object filter ManaCostPayableWith",
+      "operation PlayWith",
+      "replacement of AssignsCombatDamage",
+      "replacement of BecomesTapped"
+    ],
+    "Illusionary Presence": [
+      "landwalk of an unrestricted chosen land type"
+    ],
+    "Infernal Denizen": [
+      "operation PlayersDo"
+    ],
+    "Jade Monolith": [
+      "target reference outside a resolving ability"
+    ],
+    "Johan": [
+      "granted Static",
+      "player rule for a while AttackWithoutTapping"
+    ],
+    "Land Equilibrium": [
+      "event change then"
+    ],
+    "Lava Burst": [
+      "operation EffectOn"
+    ],
+    "Library of Leng": [
+      "replacement event Discard"
+    ],
+    "Melee": [
+      "player rule for a while Decides"
+    ],
+    "Merseine": [
+      "engine: no cost copies a mana cost"
+    ],
+    "Nafs Asp": [
+      "operation DelayedUnlessPaid"
+    ],
+    "Night Soil": [
+      "engine: no set rule on what a cost chooses",
+      "move cost Exile from Matching"
+    ],
+    "North Star": [
+      "operation PlayWith",
+      "player rule for a while SpecialAction"
+    ],
+    "Nova Pentacle": [
+      "target reference outside a resolving ability"
+    ],
+    "Personal Incarnation": [
+      "replacement of damage to a named recipient"
+    ],
+    "Power Leak": [
+      "operation DealDamageWith"
+    ],
+    "Power Surge": [
+      "engine: no record of the board as the turn began"
+    ],
+    "Psychic Purge": [
+      "engine: no discard cause in events"
+    ],
+    "Raging River": [
+      "a lasting block rule reading what its ability chose",
+      "a pile's name kept on its objects for a lasting rule",
+      "player collection Scoped"
+    ],
+    "Rasputin Dreamweaver": [
+      "object state StartedTurnUntapped",
+      "static rule CounterLimit"
+    ],
+    "Reflecting Mirror": [
+      "a spell's target changed to a player"
+    ],
+    "Rock Hydra": [
+      "engine: no static prevention with an effect besides"
+    ],
+    "Runesword": [
+      "engine: no resolving rule on an open set: Prohibit Regenerate"
+    ],
+    "Sacred Boon": [
+      "damage prevented by an effect of this ability",
+      "target reference"
+    ],
+    "Season of the Witch": [
+      "object state CouldntAttack"
+    ],
+    "Silhouette": [
+      "replacement event Caused"
+    ],
+    "Snowfall": [
+      "engine: only a mana ability triggers on tapping for mana",
+      "mana spending purpose"
+    ],
+    "Soul Burn": [
+      "engine: no rule on the mana spent on a spell",
+      "numeric expression ManaOf"
+    ],
+    "Stangg": [
+      "event trigger carrying values"
+    ],
+    "Sunglasses of Urza": [
+      "player rule SpendColorAs"
+    ],
+    "Sword of the Ages": [
+      "sacrificing any number of permanents to activate an ability"
+    ],
+    "Takklemaggot": [
+      "move arrival state",
+      "object reference Scoped"
+    ],
+    "Tawnos's Coffin": [
+      "a triggered ability carrying separate groups of objects",
+      "move arrival state",
+      "several objects arriving attached"
+    ],
+    "Wall of Shadows": [
+      "object filter CanTargetOnly"
+    ],
+    "Whippoorwill": [
+      "continuous rule Unique"
+    ],
+    "Word of Command": [
+      "operation PickFromHand"
+    ],
+    "Worms of the Earth": [
+      "cost part PlayerAction"
+    ]
+  },
+  "features": [
+    {
+      "feature": "a triggered ability carrying separate groups of objects",
+      "affected": 2,
+      "sole_blocker": 0,
+      "cards": [
+        "Dance of the Dead",
+        "Tawnos's Coffin"
+      ]
+    },
+    {
+      "feature": "mana spending purpose",
+      "affected": 2,
+      "sole_blocker": 0,
+      "cards": [
+        "Adarkar Unicorn",
+        "Snowfall"
+      ]
+    },
+    {
+      "feature": "move arrival state",
+      "affected": 2,
+      "sole_blocker": 0,
+      "cards": [
+        "Takklemaggot",
+        "Tawnos's Coffin"
+      ]
+    },
+    {
+      "feature": "operation DealDamageWith",
+      "affected": 2,
+      "sole_blocker": 2,
+      "cards": [
+        "Errant Minion",
+        "Power Leak"
+      ]
+    },
+    {
+      "feature": "operation PlayWith",
+      "affected": 2,
+      "sole_blocker": 0,
+      "cards": [
+        "Illusionary Mask",
+        "North Star"
+      ]
+    },
+    {
+      "feature": "player rule for a while SpecialAction",
+      "affected": 2,
+      "sole_blocker": 1,
+      "cards": [
+        "Guardian Angel",
+        "North Star"
+      ]
+    },
+    {
+      "feature": "prevention of part of the damage made at resolution",
+      "affected": 2,
+      "sole_blocker": 2,
+      "cards": [
+        "Dark Sphere",
+        "Forcefield"
+      ]
+    },
+    {
+      "feature": "target reference outside a resolving ability",
+      "affected": 2,
+      "sole_blocker": 2,
+      "cards": [
+        "Jade Monolith",
+        "Nova Pentacle"
+      ]
+    },
+    {
+      "feature": "a lasting block rule reading what its ability chose",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Raging River"
+      ]
+    },
+    {
+      "feature": "a library's top card open to view",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Field of Dreams"
+      ]
+    },
+    {
+      "feature": "a pile's name kept on its objects for a lasting rule",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Raging River"
+      ]
+    },
+    {
+      "feature": "a spell costing colored mana more",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Derelor"
+      ]
+    },
+    {
+      "feature": "a spell's target changed to a player",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Reflecting Mirror"
+      ]
+    },
+    {
+      "feature": "activation cost with another cost",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Drought"
+      ]
+    },
+    {
+      "feature": "continuous rule Unique",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Whippoorwill"
+      ]
+    },
+    {
+      "feature": "cost part PlayerAction",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Worms of the Earth"
+      ]
+    },
+    {
+      "feature": "counter removal with a named removing player",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Divine Intervention"
+      ]
+    },
+    {
+      "feature": "damage prevented by an effect of this ability",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Sacred Boon"
+      ]
+    },
+    {
+      "feature": "damage prevented by what the effect asks as it would be dealt",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Heroism"
+      ]
+    },
+    {
+      "feature": "duration WhileMatches",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Illusionary Mask"
+      ]
+    },
+    {
+      "feature": "enchant graveyard card",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Dance of the Dead"
+      ]
+    },
+    {
+      "feature": "engine: no cost copies a mana cost",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Merseine"
+      ]
+    },
+    {
+      "feature": "engine: no cost sized by the game",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Drought"
+      ]
+    },
+    {
+      "feature": "engine: no discard cause in events",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Psychic Purge"
+      ]
+    },
+    {
+      "feature": "engine: no effect changes supertypes",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Arcum's Weathervane"
+      ]
+    },
+    {
+      "feature": "engine: no reading of what a permanent could produce",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Fellwar Stone"
+      ]
+    },
+    {
+      "feature": "engine: no record of the board as the turn began",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Power Surge"
+      ]
+    },
+    {
+      "feature": "engine: no resolving rule on an open set: Prohibit Regenerate",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Runesword"
+      ]
+    },
+    {
+      "feature": "engine: no rule on the mana spent on a spell",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Soul Burn"
+      ]
+    },
+    {
+      "feature": "engine: no set rule on what a cost chooses",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Night Soil"
+      ]
+    },
+    {
+      "feature": "engine: no static prevention with an effect besides",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Rock Hydra"
+      ]
+    },
+    {
+      "feature": "engine: only a mana ability triggers on tapping for mana",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Snowfall"
+      ]
+    },
+    {
+      "feature": "event change then",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Land Equilibrium"
+      ]
+    },
+    {
+      "feature": "event trigger carrying values",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Stangg"
+      ]
+    },
+    {
+      "feature": "granted Static",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Johan"
+      ]
+    },
+    {
+      "feature": "keyword action ActivateManaAbility",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Drain Power"
+      ]
+    },
+    {
+      "feature": "landwalk of AllOf",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Barbarian Guides"
+      ]
+    },
+    {
+      "feature": "landwalk of an unrestricted chosen land type",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Illusionary Presence"
+      ]
+    },
+    {
+      "feature": "mana choice among different bundles",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Adarkar Unicorn"
+      ]
+    },
+    {
+      "feature": "mana production LostThisWay",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Drain Power"
+      ]
+    },
+    {
+      "feature": "mana spending predicate",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Ice Cauldron"
+      ]
+    },
+    {
+      "feature": "move cost Exile from Matching",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Night Soil"
+      ]
+    },
+    {
+      "feature": "numeric expression ActivationCostSymbols",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Drought"
+      ]
+    },
+    {
+      "feature": "numeric expression ManaOf",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Soul Burn"
+      ]
+    },
+    {
+      "feature": "object collection EventGroup",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "City in a Bottle"
+      ]
+    },
+    {
+      "feature": "object filter CanTargetOnly",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Wall of Shadows"
+      ]
+    },
+    {
+      "feature": "object filter ManaCostPayableWith",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Illusionary Mask"
+      ]
+    },
+    {
+      "feature": "object filter WouldDestroy",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Equinox"
+      ]
+    },
+    {
+      "feature": "object reference Scoped",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Takklemaggot"
+      ]
+    },
+    {
+      "feature": "object state CouldntAttack",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Season of the Witch"
+      ]
+    },
+    {
+      "feature": "object state StartedTurnUntapped",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Rasputin Dreamweaver"
+      ]
+    },
+    {
+      "feature": "operation DelayedUnlessPaid",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Nafs Asp"
+      ]
+    },
+    {
+      "feature": "operation EffectOn",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Lava Burst"
+      ]
+    },
+    {
+      "feature": "operation GameEffect",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Camouflage"
+      ]
+    },
+    {
+      "feature": "operation PickFromHand",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Word of Command"
+      ]
+    },
+    {
+      "feature": "operation PlayersDo",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Infernal Denizen"
+      ]
+    },
+    {
+      "feature": "player collection Scoped",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Raging River"
+      ]
+    },
+    {
+      "feature": "player reference AsOf",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Glyph of Reincarnation"
+      ]
+    },
+    {
+      "feature": "player rule DamageLifeFloor",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Ali from Cairo"
+      ]
+    },
+    {
+      "feature": "player rule SpendColorAs",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Sunglasses of Urza"
+      ]
+    },
+    {
+      "feature": "player rule for a while AttackWithoutTapping",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Johan"
+      ]
+    },
+    {
+      "feature": "player rule for a while Decides",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Melee"
+      ]
+    },
+    {
+      "feature": "player rule for a while Prohibit PlayCard",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Firestorm Phoenix"
+      ]
+    },
+    {
+      "feature": "player rule for a while Visibility",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Firestorm Phoenix"
+      ]
+    },
+    {
+      "feature": "replacement event Caused",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Silhouette"
+      ]
+    },
+    {
+      "feature": "replacement event Discard",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Library of Leng"
+      ]
+    },
+    {
+      "feature": "replacement of AssignsCombatDamage",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Illusionary Mask"
+      ]
+    },
+    {
+      "feature": "replacement of BecomesTapped",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Illusionary Mask"
+      ]
+    },
+    {
+      "feature": "replacement of BeginDrawStep",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Fasting"
+      ]
+    },
+    {
+      "feature": "replacement of UntapsInUntapStep",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Freyalise's Winds"
+      ]
+    },
+    {
+      "feature": "replacement of damage to a named recipient",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Personal Incarnation"
+      ]
+    },
+    {
+      "feature": "sacrificing any number of permanents to activate an ability",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Sword of the Ages"
+      ]
+    },
+    {
+      "feature": "several objects arriving attached",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Tawnos's Coffin"
+      ]
+    },
+    {
+      "feature": "spell cost increase other than mana",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Drought"
+      ]
+    },
+    {
+      "feature": "static change ColorlessDamageSource",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Ghostly Flame"
+      ]
+    },
+    {
+      "feature": "static rule CombatCost Block",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Hipparion"
+      ]
+    },
+    {
+      "feature": "static rule CounterLimit",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Rasputin Dreamweaver"
+      ]
+    },
+    {
+      "feature": "static rule Prohibit BeAttachedBy",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Guardian Beast"
+      ]
+    },
+    {
+      "feature": "static rule Prohibit ChangeControl",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Guardian Beast"
+      ]
+    },
+    {
+      "feature": "static rule Unique",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Ghostly Flame"
+      ]
+    },
+    {
+      "feature": "target reference",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "Sacred Boon"
+      ]
+    },
+    {
+      "feature": "the X of the ability that made a replacement effect",
+      "affected": 1,
+      "sole_blocker": 1,
+      "cards": [
+        "Aladdin's Lamp"
+      ]
+    },
+    {
+      "feature": "trigger event ObjectBecomes",
+      "affected": 1,
+      "sole_blocker": 0,
+      "cards": [
+        "City in a Bottle"
+      ]
+    }
+  ],
+  "goal": "Generate every unsupported Ice Age-and-earlier card except the cataloged exclusions.",
+  "scope": {
+    "description": "Unique cards from all core and expansion sets through Ice Age inclusive; exclude ante, dexterity and Shahrazad; retain flavor bans",
+    "native_base": "6814db9c8c564e8c51c6f698c1f487189baf48f7",
+    "cards": [
+      "Adarkar Unicorn",
+      "Adventurers' Guildhouse",
+      "Aladdin's Lamp",
+      "Ali from Cairo",
+      "Anti-Magic Aura",
+      "Arboria",
+      "Arcum's Weathervane",
+      "Armageddon Clock",
+      "Ashen Ghoul",
+      "Axelrod Gunnarson",
+      "Balduvian Hydra",
+      "Balduvian Shaman",
+      "Barbarian Guides",
+      "Battle Cry",
+      "Black Mana Battery",
+      "Blood of the Martyr",
+      "Blue Mana Battery",
+      "Boris Devilboon",
+      "Call to Arms",
+      "Camouflage",
+      "Cathedral of Serra",
+      "Caverns of Despair",
+      "Chaos Lord",
+      "Chaos Moon",
+      "Chromatic Armor",
+      "City in a Bottle",
+      "Cleansing",
+      "Clergy of the Holy Nimbus",
+      "Cloak of Confusion",
+      "Concordant Crossroads",
+      "Coral Helm",
+      "Crevasse",
+      "Cuombajj Witches",
+      "Curse Artifact",
+      "Cursed Rack",
+      "Damping Field",
+      "Dance of the Dead",
+      "Dark Sphere",
+      "Deadfall",
+      "Deep Spawn",
+      "Delif's Cone",
+      "Delif's Cube",
+      "Derelor",
+      "Diamond Valley",
+      "Disharmony",
+      "Divine Intervention",
+      "Draconian Cylix",
+      "Drain Power",
+      "Dream Coat",
+      "Dreams of the Dead",
+      "Drop of Honey",
+      "Drought",
+      "Dwarven Armorer",
+      "Earthlink",
+      "Earthlore",
+      "Elder Druid",
+      "Elder Land Wurm",
+      "Elder Spawn",
+      "Elkin Bottle",
+      "Enduring Renewal",
+      "Energy Storm",
+      "Energy Tap",
+      "Equinox",
+      "Erg Raiders",
+      "Erhnam Djinn",
+      "Erosion",
+      "Errant Minion",
+      "Errantry",
+      "Eureka",
+      "False Orders",
+      "Farrel's Mantle",
+      "Farrel's Zealot",
+      "Fasting",
+      "Fellwar Stone",
+      "Festival",
+      "Field of Dreams",
+      "Firestorm Phoenix",
+      "Flooded Woodlands",
+      "Floral Spuzzem",
+      "Forcefield",
+      "Forgotten Lore",
+      "Frankenstein's Monster",
+      "Freyalise's Winds",
+      "Fumarole",
+      "Gabriel Angelfire",
+      "Gaea's Liege",
+      "Game of Chaos",
+      "Gauntlets of Chaos",
+      "Gaze of Pain",
+      "General Jarkeld",
+      "Ghazb\u00e1n Ogre",
+      "Ghostly Flame",
+      "Giant Slug",
+      "Glacial Chasm",
+      "Glyph of Delusion",
+      "Glyph of Doom",
+      "Glyph of Reincarnation",
+      "Goblin Artisans",
+      "Goblin Flotilla",
+      "Gosta Dirk",
+      "Gravity Sphere",
+      "Great Wall",
+      "Green Mana Battery",
+      "Guardian Angel",
+      "Guardian Beast",
+      "Halfdane",
+      "Halls of Mist",
+      "Hammerheim",
+      "Hasran Ogress",
+      "Heroism",
+      "Hipparion",
+      "Homarid Warrior",
+      "Hyperion Blacksmith",
+      "Icatian Skirmishers",
+      "Ice Cauldron",
+      "Ifh-B\u00edff Efreet",
+      "Illusionary Mask",
+      "Illusionary Presence",
+      "Illusionary Terrain",
+      "Imprison",
+      "In the Eye of Chaos",
+      "Infernal Darkness",
+      "Infernal Denizen",
+      "Infinite Authority",
+      "Infinite Hourglass",
+      "Initiates of the Ebon Hand",
+      "Instill Energy",
+      "Island Sanctuary",
+      "Island of Wak-Wak",
+      "Jade Monolith",
+      "Jester's Cap",
+      "Jeweled Amulet",
+      "Johan",
+      "Johtull Wurm",
+      "Juxtapose",
+      "Khab\u00e1l Ghoul",
+      "Kjeldoran Elite Guard",
+      "Kjeldoran Guard",
+      "Kobold Overlord",
+      "Krovikan Sorcerer",
+      "Krovikan Vampire",
+      "Land Equilibrium",
+      "Land's Edge",
+      "Lava Burst",
+      "Lesser Werewolf",
+      "Leviathan",
+      "Library of Leng",
+      "Living Plane",
+      "Lord Magnus",
+      "Lost Order of Jarkeld",
+      "Magus of the Unseen",
+      "Mana Short",
+      "Mana Vortex",
+      "Manabarbs",
+      "Master of the Hunt",
+      "Melee",
+      "Mercenaries",
+      "Merieke Ri Berit",
+      "Merseine",
+      "Metamorphosis",
+      "Mijae Djinn",
+      "Mind Whip",
+      "Mindstab Thrull",
+      "Minion of Leshrac",
+      "Mirror Universe",
+      "Mishra's War Machine",
+      "Monsoon",
+      "Mountain Stronghold",
+      "Mudslide",
+      "Musician",
+      "Mystic Might",
+      "M\u00e1rton Stromgald",
+      "Nafs Asp",
+      "Naked Singularity",
+      "Nameless Race",
+      "Necrite",
+      "Necropolis",
+      "Necropotence",
+      "Nether Void",
+      "Night Soil",
+      "North Star",
+      "Nova Pentacle",
+      "Oath of Lim-D\u00fbl",
+      "Orcish Conscripts",
+      "Orcish Farmer",
+      "Orcish Squatters",
+      "Personal Incarnation",
+      "Phantasmal Mount",
+      "Polar Kraken",
+      "Power Leak",
+      "Power Sink",
+      "Power Surge",
+      "Pox",
+      "Preacher",
+      "Primordial Ooze",
+      "Psychic Allergy",
+      "Psychic Purge",
+      "Quagmire",
+      "Quarum Trench Gnomes",
+      "Rabid Wombat",
+      "Raging River",
+      "Rapid Fire",
+      "Rasputin Dreamweaver",
+      "Ray of Command",
+      "Reality Twist",
+      "Reclamation",
+      "Reflecting Mirror",
+      "Revelation",
+      "Ring of Ma'r\u00fbf",
+      "Rock Hydra",
+      "Rohgahh of Kher Keep",
+      "Runesword",
+      "Sacred Boon",
+      "Sandals of Abdallah",
+      "Seafarer's Quay",
+      "Season of the Witch",
+      "Sentinel",
+      "Seraph",
+      "Serendib Djinn",
+      "Shapeshifter",
+      "Shelkin Brownie",
+      "Shyft",
+      "Sibilant Spirit",
+      "Silhouette",
+      "Sindbad",
+      "Singing Tree",
+      "Smoke",
+      "Snowfall",
+      "Sorrow's Path",
+      "Soul Burn",
+      "Soul Exchange",
+      "Spirit Shackle",
+      "Spoils of War",
+      "Staff of the Ages",
+      "Stangg",
+      "Stasis",
+      "Stench of Evil",
+      "Storm World",
+      "Stormbind",
+      "Sunglasses of Urza",
+      "Sword of the Ages",
+      "Takklemaggot",
+      "Tawnos's Coffin",
+      "Telekinesis",
+      "Tetravus",
+      "The Abyss",
+      "Thelon's Curse",
+      "Thelonite Monk",
+      "Thermokarst",
+      "Titania's Song",
+      "Tolaria",
+      "Total War",
+      "Touch of Vitae",
+      "Tourach's Gate",
+      "Tower of Coireall",
+      "Tracker",
+      "Twiddle",
+      "Two-Headed Giant of Foriys",
+      "Undertow",
+      "Unholy Citadel",
+      "Untamed Wilds",
+      "Ur-Drago",
+      "Urza's Mine",
+      "Urza's Miter",
+      "Urza's Power Plant",
+      "Urza's Tower",
+      "Venomous Breath",
+      "Vesuvan Doppelganger",
+      "Vexing Arcanix",
+      "Voodoo Doll",
+      "Wall of Putrid Flesh",
+      "Wall of Shadows",
+      "Wall of Tombstones",
+      "Wand of Ith",
+      "War Barge",
+      "Whippoorwill",
+      "Whirling Dervish",
+      "Winds of Change",
+      "Winter Orb",
+      "Winter's Chill",
+      "Wood Elemental",
+      "Word of Command",
+      "Worms of the Earth",
+      "Xenic Poltergeist",
+      "Yawgmoth Demon",
+      "Zur's Weirding"
+    ],
+    "source_sha256": "d63d310c54c40c52df42ff2d3112f5c23b173a5fca3053188d8cbdbe7f8890e1",
+    "source_correction": {
+      "original_source": "source.ronl",
+      "original_sha256": "d63d310c54c40c52df42ff2d3112f5c23b173a5fca3053188d8cbdbe7f8890e1",
+      "corrected_source": "source-corrected.ronl",
+      "corrected_sha256": "1037ba5d73a9e4a9c5e8e179119252bf3bda99cc73d78ba2db95960051f1108c",
+      "unchanged_records": 284,
+      "changed_records": 2,
+      "corrections": [
+        {
+          "name": "Glyph of Delusion",
+          "change": "EndOfTurn grant duration removed; Oracle specifies no duration",
+          "upstream_issue": "https://github.com/i5jb/mtgish/issues/269",
+          "all_other_operands_exact": true
+        },
+        {
+          "name": "Reflecting Mirror",
+          "change": "Remove the unintended target mana-value-equals-X restriction; retain single target, resolution-time condition and twice-mana-value X definition.",
+          "upstream_issue": "https://github.com/i5jb/mtgish/issues/274",
+          "all_other_operands_exact": true
+        }
+      ]
+    }
+  },
+  "current_engine_tests": {
+    "focused_step_deadlines": 6,
+    "generated_runtime_scenarios": 77,
+    "six_card_modules_typecheck": 6,
+    "workspace_typecheck": true,
+    "focused_explicit_mana_loss": 2,
+    "focused_random_discard_costs": 4,
+    "full_generator": {
+      "passed": 2079,
+      "failed": 0,
+      "ignored": 24,
+      "targets": 202,
+      "exit": 0,
+      "log": "/mnt/vizier/early-set-foundation-20261112/noted-values/full-rust.log",
+      "revision": "d7c4203d1e2ab4dfa2af07c74c1c18c1f9fdcba6",
+      "scope": "entire rust_syntax workspace with cantrip"
+    },
+    "full_native_last_pass": {
+      "passed": 22724,
+      "failed": 0,
+      "ignored": 15,
+      "targets": 238,
+      "exit": 0,
+      "log": "/mnt/vizier/early-set-foundation-20261112/noted-values/full-native2.log",
+      "revision": "b5000fa915e3470c80b2063f29d42daa9c3a522a",
+      "scope": "tools/test.sh --engine; CANTRIP_VERIFY=1; complete checked workspace"
+    },
+    "focused_keyword_families": 2,
+    "all_card_keyword_family_oracle_test": 1,
+    "focused_controlled_attachment_generator": 2,
+    "focused_untap_limits": 7,
+    "generation_ready_module_typecheck": {
+      "passed": 221,
+      "partial_callback_controls": [
+        "Reflecting Mirror"
+      ],
+      "pending_named_counters": {
+        "Pin": 94,
+        "Sleight": 95
+      },
+      "log": "noted-values/typecheck-published.log",
+      "revision": "b5000fa915e3470c80b2063f29d42daa9c3a522a"
+    },
+    "focused_nonmana_mana_tap": 7,
+    "counter_vocabulary": 13,
+    "focused_attack_only_haste": 6,
+    "focused_dependent_targets": {
+      "passed": 14,
+      "new_regressions": 3,
+      "log": "dependent-target-tests.log"
+    },
+    "focused_skip_steps": 6,
+    "focused_hand_size_and_rechoice_core": {
+      "passed": 1441,
+      "ignored": 1,
+      "log": "hand-size-rechoice-core-tests.log"
+    },
+    "focused_reselected_state": 2,
+    "generator_feature_profile_tests": 6,
+    "encode_goldens": {
+      "changed_headers": 4,
+      "encoded_payloads_changed": 0,
+      "reason": "Two fewer answered priority requests after the first draw step is skipped",
+      "revision": "cfac93547"
+    },
+    "focused_bands_with_other": {
+      "passed": 9,
+      "log": "bands-tests-resumed.log"
+    },
+    "focused_combat_delays": {
+      "passed": 7,
+      "log": "combat-delayed-tests.log"
+    },
+    "all_rules_lib_current": {
+      "passed": 1538,
+      "ignored": 1,
+      "log": "noted-values/full-native2.log"
+    },
+    "generator_foundation_tests_current": {
+      "passed": 31,
+      "ignored": 0,
+      "includes_explicit_native_runtime": true,
+      "log": "noted-values/runtime-final.log"
+    },
+    "full_batch_pending": false,
+    "source_correction_audit": {
+      "records": 286,
+      "ready": 221,
+      "gapped": 65,
+      "unchanged_other_gap_lists": true,
+      "partially_cleared": {
+        "Ice Cauldron": [
+          [
+            "mana production LastNoted",
+            "mana spending predicate",
+            "operation Note"
+          ],
+          [
+            "mana spending predicate"
+          ]
+        ],
+        "Tawnos's Coffin": [
+          [
+            "a triggered ability carrying separate groups of objects",
+            "move arrival state",
+            "operation Note",
+            "several objects arriving attached"
+          ],
+          [
+            "a triggered ability carrying separate groups of objects",
+            "move arrival state",
+            "several objects arriving attached"
+          ]
+        ]
+      },
+      "log": "noted-values/audit-final.log"
+    },
+    "focused_computed_x": 10,
+    "focused_revealed_hands": {
+      "rules": 9,
+      "ai": 3,
+      "host": 2
+    },
+    "focused_combat_groups": {
+      "state": 3,
+      "rules": 3,
+      "exhaustive_completion_checks": true,
+      "large_board_search_bound": true
+    },
+    "all_state_lib_current": {
+      "passed": 87,
+      "ignored": 0,
+      "log": "noted-values/full-native2.log"
+    },
+    "focused_nonmana_attack_costs": {
+      "passed": 11,
+      "log": "nonmana-combat/all-rules-published-tests.log"
+    },
+    "focused_other_target_choosers": {
+      "rules": 10,
+      "state": 2
+    },
+    "all_api_lib_current": {
+      "passed": 12,
+      "ignored": 0,
+      "log": "noted-values/full-native2.log"
+    },
+    "focused_blocking_reassignment": {
+      "native": 26,
+      "generated_scenarios": 7,
+      "generator_profiles": 2,
+      "defender_role_tests": 2
+    },
+    "focused_noted_values": {
+      "rules": 12,
+      "state": 1,
+      "generator_profiles": 3,
+      "runtime_scenarios": 3,
+      "log": "noted-values/focused-final.log"
+    }
+  },
+  "evidence": {
+    "step-deadline-tests.log": "88eced1100032e8d56a6424694f237bb5b6e34ce0a1c809e29be12b1a849f964",
+    "generator-steps-tests.log": "0c3243823454e01b6bb8a1bba9e2c7d698fb9b2377653293c41bc00f4c0d14bc",
+    "generator-steps-compile.log": "243707dca001a70ec7808df04c623c79545aa9e5f0d6599cb8fd1af49583c942",
+    "generator-six-native-runtime.log": "32497f9f8a5aa12dded209159e0051ee9a58030a2de6b328b094ed2b76a6db3f",
+    "empty-mana-tests.log": "4a247730faa1c2a737bab23c2f3e7525e8d332cf9c4393611aa9f5e5f6944bd4",
+    "generator-mana-loss-tests.log": "5860cf5b1e502b3077a1673a9962200a66e22cc264c86094be64f3c79754d4fd",
+    "generator-seven-native-runtime.log": "6f1348a1afe622dc8e21fcdcdd8bbab7aec8cf0a94e08a1f225e39bb08a73187",
+    "random-discard-tests.log": "0d8e1255cd683a2dd9bddcdf8b619b8a05b34b983f0cca8a4d0a0a7e562ff17f",
+    "generator-random-cost-tests.log": "3c38860d979d887b92a08105ef0c80376cfb83b2aea7d76a606dcbe899dc08ae",
+    "generator-eight-native-runtime.log": "29d0248eeaf7705d3051ce03785089336e1942460982ffc6d4fef24caf82f1b2",
+    "pipeline-fingerprint-recheck.log": "829e831d16e066ba23dcdc047ab57dce8e245ca519ab28f2f72baa793353bf25",
+    "generator-eight-suite-serialized.log": "9467b05fade6452f91f19495552ac1994b252646fa6eea9fae59e35d56fab507",
+    "workspace-eight-tests.log": "b2a1269686873490f5e21f4216c104cfadab224189df55b5475891f9ed9a680b",
+    "keyword-family-tests.log": "605d138b6d5da010586aab91fa59dc04368d6ccc83ca9a13fc498b6eed4d8131",
+    "keyword-family-oracle-tests.log": "b3a5f02eed16d340f7da39021957860be32e36e7844c88e17391001dbabb9935",
+    "generator-nine-native-runtime.log": "0b1fe0c059574fff9ec1a419f40c7fdf71864da40eeb58bfa08936b64dc17beb",
+    "generator-nine-scope.log": "60f44f684eab7e11857bc93dd10706c69bf6dcb516ea5ce814220bd9eb407e59",
+    "generator-attached-cost-tests.log": "263f6c8ec67fa41111532f4a5d4cdefb4c216edbf225cda12793f7ca66458dd7",
+    "generator-ten-native-runtime.log": "4f9b43994f4af8a310442ef003450b71f482a5220b27a98351c821ae9a29bd79",
+    "generator-ten-scope.log": "33419f31bffae7c9cae5e9e742af5441de3a6024d8707be184e494f766af8bb5",
+    "generator-untap-limit-tests.log": "b26531a2ff1a88291b81651ca9970251ecc496f97d7e7df955309a2de2161b8a",
+    "untap-limit-tests.log": "28cd1c8c577b53019d1cb7fe6209529c00acf7422ff1b4d11147ee49580b9410",
+    "generator-eleven-native-runtime.log": "438a506157c886e71ce4d7eee09e738dfdb0eb313f3a8d1118e5ca35c47d4444",
+    "generator-eleven-scope.log": "a28efb623b449e62a263b5699feeffa5a3dc83bfa6e18bd2898ac1d895cbc29a",
+    "generator-ten-suite-serialized.log": "8407f6750bc03af91fc84b2d9c4e60154e8fae7fd362a81f03777f51f8afc05d",
+    "generator-eleven-ready-compile.log": "a498b7a23b4a6b18ff8d04a5b3988e2d21c023f52707ce59f89f8f487b2798ab",
+    "generator-eleven-ready183-compile.log": "ed6b407015160692a266818eb289ca0163e5391f48af439b81cbd3c37284d500",
+    "benchmark-ten-control.log": "592c2277285e87eb5259f28bb046b76d648cdf0aea73bcbced4638cfab072c24",
+    "benchmark-ten-after-control.log": "5b8e9e160a4333649b784be966f47ea60440f62c2cada0b0878cf03e284c1e28",
+    "workspace-ten-tests.log": "fa8bf259339f8ae294e9bbc4e03dc927962b42b63fc8dabbda3e5ec4721a9848",
+    "early-set-counter-names-tests.log": "572751d43c2c820879fc9f3e147aae1913e0ab3b08675dc4eb267bd651d119ab",
+    "nonmana-mana-tap-tests.log": "6b120caaa2b775252833b1f6eeace1197323789b6c80c079c58acd0ee59ed6ca",
+    "generator-mana-tap-tests.log": "2b1a3c28a88ad8e7662623ee9b9522452aad3eee119f99c73ce6063b956142ab",
+    "generator-twelve-native-runtime.log": "e1c34f74858c0595f91f867060ad01905387df87242039ad7aeef0f95caa36a1",
+    "generator-twelve-scope.log": "b71fcc01139c33ea2d20f685dd13955e52c2e0b948016429c50d72a5d33495ab",
+    "generator-twelve-ready-compile.log": "e5c89ab5551b765a9d6f3d50251c69b22506b46d9cd7461a8e69c671d3474ec2",
+    "attack-haste-tests.log": "e4a57517a217815170faff2845bb7212845e8af18ca36558c1c8a4c7f2f2ea92",
+    "generator-attack-haste-tests.log": "d3ebb3a5ba659a4938d9305e1ab433ed7639af9814d991c126bab1905e8e1095",
+    "generator-thirteen-native-runtime.log": "a1ca71de22d3cfede66fafb3ddb5af6aa8152ae24cb3a3c1208b265959b2f14a",
+    "generator-thirteen-scope.log": "99cb26dae2b4414109ed420b75f5062ef4d24c1a782e6ce7f42507a906f6564f",
+    "dependent-target-tests.log": "55bfac275485a4f3c0c47d658e498ef63a2b2c8060c4c8b7b171b8b6be035750",
+    "generator-glyph-native-runtime.log": "f3a3a4676620e243c60fb54a57ab8d8d60e5937bd0d0bbc68ba33b68e7ead508",
+    "generator-thirteen-ready-compile.log": "f49f8ffd51bc4253d1f1d04a238a36270a6cf2bba4198b23ae6cb0c587051e71",
+    "glyph-delusion-parser-tests.log": "52db557158c9bbc779c6d591126be22b6e71cefdeece7b21ae4a2c8707fd5207",
+    "glyph-delusion-representations-tests.log": "1edbcf762d0a66077d17f744c88a0c7a932aad64ca6623f16416a1aa51ab6d63",
+    "glyph-counter-tests.log": "d011138a9c6a61cc4ea4905858b3d4b6370aeb7d71e5bb6dd23e7e74aeb8b64e",
+    "generator-glyph-scope.log": "d9b538bf0de6a2a476aff7e3a384f195e8db513a0755a5d45bde4c6a931c5852",
+    "generator-thirteen-suite.log": "466a7830d2f610cbc41c85464f223280c8207ade8c2e8a0829a0e74f388d2e90",
+    "benchmark-thirteen-control.log": "d7214216d884d2cb23818ff440d874dc56f399f9e91d0a988864de5421f60b9b",
+    "benchmark-thirteen-after-control.log": "2508d71fd5c98a1e9adac056c9de0454b95d6c5c404e13236ee8f41076bfbaba",
+    "workspace-thirteen-tests.log": "82a687dc7cb0991d8f71bb5051a1733e6d141aaabdcc1bf13da468762a0dc347",
+    "skip-step-tests.log": "a61365669d64a1ab44d0f76de7de982715b5719c535e19fa401d08988957e381",
+    "generator-skip-steps-tests.log": "bbded0b81150ad404ed46397bcf5d5e99692e976ac27d44bf48260b0ec34240d",
+    "generator-skip-steps-all-foundation-tests.log": "6f488e906112c56cc596293dab55c8cbc3f83ac628fc62407de90f8c68475c1b",
+    "generator-skip-steps-native-runtime.log": "2a9fa18624c639c9bd51015be3812c7df7024b9b1c28fd521e7a58899d691413",
+    "generator-skip-steps-ready-compile.log": "89c325db3af5b964d522cf1d8b50229ce3051c86a821b4e70e18f333e35066c7",
+    "generator-skip-steps-scope.log": "84f9b92c8c60a6957a34c607b5afece35a12c69b413154d607d4916631cc4b00",
+    "hand-size-rechoice-core-tests.log": "e94f938d94b650245a3d7f818eeffaacb92e4bd9a5a88b6697248c1d6a8ccb62",
+    "reselected-state-tests.log": "1d8a018c2a2068957e93619dd72f10e3479b38cfaf9b1a28293154172e11f87c",
+    "generator-feature-profile-tests.log": "229d722aa34dfad5a2c82da521f0ce9f5fb1a6117bdb5d74dfb0907e3207585a",
+    "generator-player-values-tests.log": "df308d1ad1bac2d5ecb3e117fd4e84d9d65268208a55a63c92bede0171b95588",
+    "generator-player-values-native-runtime.log": "d5182a557256ea9b29eca9d9c1e85a4a1fbeb707569ccb084ee9460cafb98b69",
+    "generator-player-values-ready-compile.log": "d1d09466aa1c4cfb617ac5c6898c4409074dec6bbe8569791264c41d4ccce0a5",
+    "generator-player-values-scope.log": "02415ba75da0438449fce3a656b8b96dce72b8c0eda17a84ff8dbf152c7dd330",
+    "generator-fifteen-suite.log": "bd9feaa6b0e6dd96eb64d44aa7d14663dad9a7f7e4ffdeceaf3958950ca6dbf6",
+    "generator-player-values-native-runtime-final.log": "d87c526ee8aff410afeeb1e82c028775f2fbaa03d7ac624bcce9e8dae79f4cd7",
+    "benchmark-fifteen-control.log": "91d3ef8ebbdf50e20b452d7dc241bdd5f8c8fd9772ab305bf545482e5bcf2ce8",
+    "benchmark-fifteen-after-control.log": "268d6a0024c6bddeee898202a700204bc8341c5b20e468729ddfa821380364b8",
+    "workspace-fifteen-tests-rerun.log": "450c25500b431b074dfb0b80fbb56470e38b32381abdd866e6583e5f28f5071b",
+    "encode-goldens-skip-step-review.log": "138eb65281884ae20214219020829aeba6026f12a4cdfa691f743b91f8f2bac7",
+    "bands-tests-resumed.log": "9d437b6b066a0a6df55809e83ce791d12c542bb5bf827b27e6893057c4e5e498",
+    "bands-workspace-check.log": "87c58724dcae9986432aa7d255ef416a56322184854f960a8247675049705c0c",
+    "bands-vocabulary.log": "039305169f6f34fb13e464c5acda0cae964e8bdc680c94904b27dd526588ac76",
+    "generator-bands-foundation-tests.log": "4a831a8de73781d97a21f43acd1632b7d7d44e0611ee6dfa69549f9cf342c7c6",
+    "generator-bands-native-runtime.log": "88f0b98dbd5c24f25bf5ac0ff1e94f13c650d647b6001b6375ee71d0846c4a42",
+    "generator-bands-ready-compile.log": "1b7fbbfbe97b86095243b7036bf8087bd2f616811b6a3fd17e077c572bce06a9",
+    "generator-bands-scope.log": "36e3d2b68f79e2cba2442b8bada42f2af74aef55639593d6b95e5a50de8530f4",
+    "generator-sixteen-suite.log": "e1bc2e1d15af42c7d9821b9d69afd124d8e407926abb57491efb99cd6b66807d",
+    "workspace-sixteen-tests.log": "d4d23fcaafea8ba4e973e40329392cc66ff6747650ebaacff116c949a0d3616d",
+    "benchmark-bands-control.log": "63221d7c4a4f3671e99654f6e38fb852121212eeae1a14b0bfc80fcb88182613",
+    "benchmark-bands-after.log": "fadfb70a57a57a2b3e30fa3717fec19ad6f7be2a181d695ef5096d9df85add59",
+    "combat-delayed-tests.log": "66731267f21398e87cab509a17cd915c853a1b521ade5b775e5fc09361734951",
+    "combat-delayed-all-rules-tests.log": "6f6f05e11622bb86f0d8c783491c99c97615694f08ad96707f2d9577e1b5860c",
+    "combat-delayed-workspace-check.log": "48ce5ded2dbd9f704a69e3d79fd61a51b950816a67a5fddaf8b8b97e8b985dc0",
+    "combat-delays-vocabulary.log": "bb913b2b1524a506a7e69fb1449cb1ea0ef0141f1bd9d0473de8e94849a63cf7",
+    "generator-combat-delays-tests.log": "424bea8131de04d82668ee3e0d7fb68570619e655d3be98e31859e2ae9a1b40a",
+    "generator-combat-delays-native-runtime.log": "6101243c82bb0f00776bb3d183a863ab37e469fb74e519de3fa21b4f1f4916d7",
+    "generator-combat-delays-scope.log": "2b3e0f804ced97bbe60903f7c8dfbb385daf98ccc17cfc212ca572d774ddf77d",
+    "generator-combat-delays-ready-compile.log": "6d92cb7d7b8c407ebc6acb580e5c0bd1f2fb13a62dbd8a9affd3f5644042804f",
+    "benchmark-combat-delays-after.log": "6c06a59916aa528b9f5fcc2bdc3d5fe9cc0b713c34d6655cf9acc30c35294730",
+    "generator-mirror-corrected-scope.log": "b6d0784c6ffc2a578e86da31c948f9f88ae4861f2311349d1b3f2c65abe48c01",
+    "workspace-computed-x-final-tests.log": "19cfc57d242d92a45f1dcf33b7bd90ecf4f6e0b03eeafaeb05da0a98d5e59720",
+    "computed-x-final-all-rules-tests.log": "8c0733e7cd3aef24beeae6c4a4301edffa5ac436d66683b91f95d0a77a9d0b05",
+    "computed-x-final-native-runtime.log": "d0c09b8ab244decdf381557cb81b0d75807b20a11ec4bd0d87951826054a64ba",
+    "computed-x-workspace-check.log": "477b2264e7a07bb4da326fce1a216058bee29c367689364c60a06f0c717f5911",
+    "generator-computed-x-suite.log": "09bac011bf086aaad44616c0d1e287407d94450c082802de02c4950042fe63e8",
+    "computed-x-ready-compile.log": "35333a2ec736ea3f439d7e18ea1792a818f989c254073cfea2b79273c1d183d1",
+    "computed-x-scope-result.json": "921b3103d333db08827a30401eb3fdd28bb2b7891d29f0dc353cb1ad1b8b2e7d",
+    "benchmark-computed-x-fast-path-summary.json": "711c3b2eb1b0f0d7d9bae687c2139af5a5af75395de8d5e1510958c0f368c2be",
+    "/mnt/vizier/reference-codsworth-20261112/rust-workspace-tests.log": "b491a3f1d1d83610e06a07f3ee08b2f53a4e67b30c6e29a3d5d1567563eb4958",
+    "workspace-revealed-hands-tests.log": "ae6cd93ec6cee52d5718714691bdb09d6188448b78b2aecc8da235628b407702",
+    "revealed-hands-final-rules-tests.log": "e4f1b42374e7cee8999046c8445dfc3ba16ae06d901d77af69ab8ba587845d42",
+    "revealed-hands-final-native-runtime.log": "6c0f8c23f0dbc86e7318918fbc98a30ecad5af6e9497a0858a210fb1e25d0ebe",
+    "generator-revealed-hands-ready-compile.log": "82733bc75ed605ea8d1550eacd8615f199d2175dcd21c919f62e5be7fef0c597",
+    "revealed-hands-final-scope-result.json": "d682db22c454a8268782c89e6785116cf3eef56e83871fc5d9f6a5b7307347b1",
+    "revealed-hands-final-scope.log": "71ef067778f98597281a6cee4a7151aa95cd7ffa3dfaa83a7212e52dd7586f67",
+    "revealed-hands-foundation-tests.log": "4c50d1fc37a231ed3b28b081d0ecbc592d3282c39f93d2d392afefde144e3c23",
+    "benchmark-hands-control.log": "b6fc1dc4a1e9f4bdb1f3417d0858c16fb39aa06e2f097caf8dc126df4a4451f7",
+    "benchmark-hands-final-cache.log": "765ab6ebcc6d369ecbb6798ba7a6a17bd6023d4992aac19019db252d49789002",
+    "revealed-hands-vocab.rs": "e29f95f3601686e9dcbe28a6af6bdca7713b2945217b3d01efc5e77524352aeb",
+    "full-scope/revealed-hands-feature-rows.jsonl": "cfbb32a3679ff8a5a81b0a396fc2ac327405b157d3f753f13701d5fef8fb5563",
+    "counter-overlay-manifest.json": "871509163cd8756c8b84a758b2694771bcc42da3ab683dff3456b3e84eb56f9a",
+    "counter-prerequisites.patch": "c5c764d9a4039c7d22f8463ed34f51cf81b62a6d2c1f471d3a38b5e23270cd49",
+    "full-scope/source-corrected.ronl": "1037ba5d73a9e4a9c5e8e179119252bf3bda99cc73d78ba2db95960051f1108c",
+    "combat-groups-all-core-tests.log": "bcdec184eaa6afe1cd92e9ab53840d4dcbb810cb4c2cb4f42e9658405e76aef3",
+    "combat-groups-native-runtime.log": "74844f73e378394cec8c023609d7ff4da1ce44d01fdcd0dd3a22c0b4686662c9",
+    "generator-combat-groups-ready-compile.log": "3f9a3e120b93e4e454ae7a306a1622df2e35a8c9adacae6eceaeae520da99996",
+    "combat-groups-final-scope-result.json": "fadee97481fd02ff6a40b5330c97683440827f9a9924358875f03572d2db7367",
+    "combat-groups-final-scope.log": "9e621985b8a0995cf2ae1af8f316c4c58d0a42e9ad73d41b2ab54890d7e2c18c",
+    "combat-groups-foundation-tests.log": "725aeeeb16b7e5c5b09c254b2f6d26dfeabcd780928cc5dd2ea68eb33ae24df8",
+    "benchmark-combat-groups-final.log": "2b2af05b0de1b74d56a01dca09eef585ae2e83f145e2f0b3c0366ed49b8d0edf",
+    "combat-groups-vocab.rs": "18f135f0f3d64917ef59e2a62980a86129c200b7d44ecc56afdccdea1a858fc1",
+    "full-scope/combat-groups-feature-rows.jsonl": "1acefaa151a0baf41f4f0cc4220bf4ed3a1b58d818afb47e48621927731665c7",
+    "combat-groups-counter-overlay-manifest.json": "882f87b10269314473025b3cefd43505370918e0f2a5f725046711314de66d20",
+    "combat-groups-counter-prerequisites.patch": "c5c764d9a4039c7d22f8463ed34f51cf81b62a6d2c1f471d3a38b5e23270cd49",
+    "/mnt/vizier/reference-other-targets-20261112/workspace-final-tests.log": "72fd3e8800bab73e0a532e7f0eb69752a4fa75fd5e6e218fbe91e15ed7558a3f",
+    "/mnt/vizier/reference-other-targets-20261112/foundation-runtime.log": "d62ea8552df5ea7e191ebccbaa743c81cb2471441aa7c8a652085b43f68445b0",
+    "/mnt/vizier/reference-other-targets-20261112/foundation-scope-result.json": "a212b1417d210732e919b33fb77b96c812bec58300b7f3dee4eefcf86f18dd37",
+    "/mnt/vizier/reference-other-targets-20261112/foundation-ready-compile.log": "3f9a3e120b93e4e454ae7a306a1622df2e35a8c9adacae6eceaeae520da99996",
+    "nonmana-combat/all-rules-published-tests.log": "a6ec22be644c1a613d30d99a7bcbbdf50dc7f2827787cc7b98188ab4f26c0277",
+    "nonmana-combat/workspace-published-check.log": "6a004f285a4d7308f7b16bb88c5f384aa3cf80b52883e6cabea2df3f6c20ac5f",
+    "nonmana-combat/foundation-published-tests.log": "489f4ecb3df94777f7ad3b6658075e138a20956ff6eed188bc9231705cca4dfc",
+    "nonmana-combat/profile-tests.log": "5a84acc548bd62744dad4b67590f336d3d1b4133a7bce0e0854cf7d9c6a35343",
+    "nonmana-combat/benchmark-published.log": "775e3b4b7162b7b1a56841932fd20da9cdfd4b702b95f33ef06a043b9643898a",
+    "nonmana-combat/audit-published.log": "cf762c673a252305b0a8e4355df2198d8c3e5624b2f02c5b2ffab17fe42bd57b",
+    "nonmana-combat/ready-compile-published.log": "808cdde2a887d75a38624f22a3a9f69f58e73f4a17129c9a2ee6fb6877ac6fd8",
+    "nonmana-combat/final-scope-result.json": "1820328c8001e9bc766aca86eb039ec7a39bad5693d0601d14cda6500ef155d4",
+    "nonmana-combat/vocab.rs": "cc066688a5fdb8a81fb62a34765d556467a5875b9cc995bdabdd0d5e1de20ef3",
+    "nonmana-combat/counter-overlay-manifest.json": "55a7c144a720939b397459a6b43ce85ab6ba76a32ce2874a74a9d0e415d6d524",
+    "nonmana-combat/counter-prerequisites.patch": "c5c764d9a4039c7d22f8463ed34f51cf81b62a6d2c1f471d3a38b5e23270cd49",
+    "nonmana-combat/runtime-published.log": "7fbd4faaeabd5f56e4cc3a83796a06fc7553f93bf705baab9caed99e71165c24",
+    "other-player-targets/all-core-tests.log": "5843e6b44b310e908b2450f1869b5d4b53095e3f9e73d228bfbc5acd3bf4492d",
+    "other-player-targets/workspace-check.log": "0108566c2283daf1960eb536e92ac00f8be03a76db472fa217c9ac1fa3ce5e4d",
+    "other-player-targets/target-choice-tests3.log": "4fcd32825855502dd4dbfb54c2ef8bdb7f5648a5a868005993470046ba622d8b",
+    "other-player-targets/foundation-tests.log": "4ce8509dd3e0ed8e3246e096de568cb42adef1997aecba13f59e224f254be6c6",
+    "other-player-targets/runtime-published.log": "14620380d2b7afe0a3f2620ef26da69565a5ceec3ba8f557f3e63dba489cd823",
+    "other-player-targets/profile-tests.log": "2ec9b854a2ef0aee47b5555817de02200d960466f3cf62296605d6eadb22970c",
+    "other-player-targets/audit.log": "58960e797107c56d0cbd936d8056761227870ffc7bf78d3b8e95feb2b1d232c5",
+    "other-player-targets/ready-compile.log": "ebde5c0cf4e225fd063d81409bb60416cd275da4c2d5cccf798403daf0b8e7fe",
+    "other-player-targets/final-scope-result.json": "871c5fed2f824fc29239aac26c8bfdff0e9b349996722b70242f88246b9e3a2b",
+    "other-player-targets/benchmark.log": "99611b697d009918a309fc6a7dcc332869f43dabdf4b83e4bd6850384a9d9b91",
+    "other-player-targets/layout.log": "3c6a51efa96e36d6f30ae61b8534ccd3bdb4587e0bd93f6e143950d3d6fda895",
+    "other-player-targets/vocab.rs": "d48fc61748c1b56320912878a7895d4c746815f91220abb84a92aa441ae63eb3",
+    "other-player-targets/counter-overlay-manifest.json": "38fc590d3aca4f25381bcd428ec5e56b02fcd2e8d55271f2e23ab7ae488036c8",
+    "other-player-targets/counter-prerequisites.patch": "c5c764d9a4039c7d22f8463ed34f51cf81b62a6d2c1f471d3a38b5e23270cd49",
+    "other-player-targets/cli-build.log": "4524b8881f1628e81aa50b2460cf16114f40f368c63282b6b8a7eec85285fc68",
+    "combat-reassignment/legality-tests.log": "bb08a727dcaad3ca140234026324e5f2ba281b0112b9aa82191af3485002e303",
+    "combat-reassignment/legality-all-core.log": "b52e0480c048817700d8a0f8b8a4faa05d26ff5665426ef34b09ea89e7483650",
+    "combat-reassignment/workspace-check.log": "69cdf03ec52bea089f4bce1676ec88dc3c564de0ddb34c46316f62afb99902a8",
+    "combat-reassignment/legality-bench-final.log": "3f0b4379bd50fa13d6452437dda43eb0c0d5e1a78f8190d825d3f94af03920a7",
+    "combat-reassignment/runtime-defenders-final.log": "53626d38b9955fc8e28797de0d734ccf7c39537ecd6a41b354c80f7fae40ad7a",
+    "combat-reassignment/full-rust.log": "148bb797f5550330bf79930b70c1f615ababd758e5343f6b171d466dbf20e5d9",
+    "combat-reassignment/audit-defenders.log": "401df16622ba0ca7e46eadce170592742cc9be807cd3cbc3df21f43077d1ed80",
+    "combat-reassignment/typecheck-defenders.log": "5076c5cd8b862f44e0bd3082adf72e03663968a8ff106ac48a03474d82446834",
+    "combat-reassignment/final-scope-result.json": "6d12cfcba515729878c7da58b5552410069d07b44a94b2277abfe9eacbd16906",
+    "combat-reassignment/vocab.rs": "0bdcf645bb61b3fb7ebc2a5d4c7e4d066ceda6df9c83c57cd8b909b455044575",
+    "combat-reassignment/counter-overlay-manifest.json": "e1b29808440924019b4a39f8927f4b4a982a082adadfba084039ce19597edbb7",
+    "combat-reassignment/counter-prerequisites.patch": "c5c764d9a4039c7d22f8463ed34f51cf81b62a6d2c1f471d3a38b5e23270cd49",
+    "combat-reassignment/defenders-after.ronl": "2ff4deb90fbab562d234c8ff8657fdc25c8428a3c2804f9fd98d8708674f14b9",
+    "combat-reassignment/defenders-check.json": "8abd9713d5575f65c1acd09fd4191d98d41ffa95c24c63bc188702d9f1634b11",
+    "combat-reassignment/defenders-delta.json": "09616e4e6f3772c0eb112fdb34dc7df371ed9870573ea5269b757313382b2d21",
+    "noted-values/focused-final.log": "bf28761c4da7e9577f494f66596288688ec31cd567494dc05f1e0ed7c93f5cfb",
+    "noted-values/full-native2.log": "b87754499e721a4784a8ba7985aa6cdaec1ecda2ce5737e214c44a173c8bc48b",
+    "noted-values/full-rust.log": "8f18d37c3d69cadf28f88033f36bc287eaaec958dda18a00dd9515de3a5bc121",
+    "noted-values/runtime-final.log": "f238f189ddb6afa0d9da6cc50d199567741b9f1930dd229db175122178d2daa2",
+    "noted-values/audit-final.log": "9701dd79033835869f43008596c39b8af9ea145c140dc334eaefb9c1701f17b5",
+    "noted-values/typecheck-published.log": "a825072debc72e97419f4b0d383f3ff282a7bcca129e9a582e4793db4e6bab84",
+    "noted-values/final-scope-result.json": "2cf57d283a7878d30ea26f4a3f96777615cd98bc0b2dd03efa78b494b96f2471",
+    "noted-values/milestone-audit.json": "ae9ff70ce2909413a38d4a8e385bd4a5b11615a2abf57799b12b71a09d6b6580",
+    "noted-values/benchmark-final.log": "cea5a703bd9ca0f1e6b4b33de55f157b98ead6949059fd2190e0070717012f02",
+    "noted-values/vocab.rs": "83a0cc2a303151407bc88db9480b8d9827e3ce9a737a29e6d203a6c70d622b31",
+    "noted-values/counter-overlay-manifest.json": "93a1a367438b43dd06c31768669d6a2f371b391146ceae11c4894ca38909fc26",
+    "noted-values/counter-prerequisites.patch": "c5c764d9a4039c7d22f8463ed34f51cf81b62a6d2c1f471d3a38b5e23270cd49"
+  },
+  "candidate_api_fingerprint": "709ceb0a0f95cbc7aae89e55db1650f6724fbdde8db1c8aced4aa076f0e716fa",
+  "benchmark_current_batch": {
+    "games": 128,
+    "native_revision": "b5000fa915e3470c80b2063f29d42daa9c3a522a",
+    "final_engine_us": 50.74,
+    "allocation_kb_per_decision": 27.31,
+    "control_native_revision": "5a4655b56",
+    "control_engine_us": 48.12,
+    "control_allocation_kb_per_decision": 27.31,
+    "statistical_speed_claim": false,
+    "shared_machine": true
+  },
+  "stopping_milestone": {
+    "instruction": "Finish computed X and all six shared three-card groups, then pause.",
+    "decision_doc": "cantrip-foundation-shared-stop-20261112.md",
+    "defer": "Independent two-card and single-card features; prefer focused engine-plus-card PRs.",
+    "pending_families": [],
+    "completed_families": [
+      "computed-x",
+      "revealed-hands",
+      "combat-group-constraints",
+      "nonmana-combat-costs",
+      "other-player-targets",
+      "combat-relationship-changes",
+      "noted-values"
+    ],
+    "status": "Shared milestone and full gates complete; pause requested before independent two-card/single-card features.",
+    "milestone_cards": 23,
+    "milestone_generation_ready": 19,
+    "residual_card_gaps": {
+      "Ice Cauldron": [
+        "mana spending predicate"
+      ],
+      "Nova Pentacle": [
+        "target reference outside a resolving ability"
+      ],
+      "Reflecting Mirror": [
+        "a spell's target changed to a player"
+      ],
+      "Tawnos's Coffin": [
+        "a triggered ability carrying separate groups of objects",
+        "move arrival state",
+        "several objects arriving attached"
+      ]
+    },
+    "checkpoint": "cantrip-foundation-shared-milestone-20261112.md",
+    "remaining_label_card_counts": {
+      "1": 75,
+      "2": 8
+    }
+  }
+}

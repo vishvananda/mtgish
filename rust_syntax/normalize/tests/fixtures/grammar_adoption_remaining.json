@@ -1,0 +1,81 @@
+[
+  {
+    "names": [
+      "Dance of Many"
+    ],
+    "report": "https://github.com/vishvananda/oracle-grammar/issues/20",
+    "reason": "Follow-up: Dance of Many retains broad MadeBy for its linked creation; requested existing CreatedWith relation. Independent reference unchanged.",
+    "changes": [
+      {
+        "path": "/0/1/args/body/instructions/0/args/operation/args/objects/args/filter/args/0/kind",
+        "reference": "MadeBy",
+        "source": "CreatedWith"
+      },
+      {
+        "path": "/0/2/args/event/Object/objects/args/0/kind",
+        "reference": "MadeBy",
+        "source": "CreatedWith"
+      }
+    ]
+  },
+  {
+    "names": [
+      "Frankenstein's Monster"
+    ],
+    "report": "https://github.com/vishvananda/oracle-grammar/issues/33",
+    "reason": "Normalization follow-up: the reference retains nested Matching while the Source producer uses one Matching with AllOf, as Mimeoplasm already does. Independent gold unchanged.",
+    "changes": [
+      {
+        "path": "/0/0/args/body/instructions/2/args/then/instructions/0/args/operation/args/change/Entry/CountersOfChoice/amount/args/args",
+        "reference": {
+          "objects": {
+            "kind": "Matching",
+            "args": {
+              "objects": {
+                "kind": "Transition",
+                "args": {
+                  "result": 1,
+                  "phase": "After"
+                }
+              },
+              "filter": {
+                "kind": "CardType",
+                "args": "Creature"
+              }
+            }
+          },
+          "filter": {
+            "kind": "InZone",
+            "args": {
+              "Shared": "Exile"
+            }
+          }
+        },
+        "source": {
+          "objects": {
+            "kind": "Transition",
+            "args": {
+              "result": 1,
+              "phase": "After"
+            }
+          },
+          "filter": {
+            "kind": "AllOf",
+            "args": [
+              {
+                "kind": "CardType",
+                "args": "Creature"
+              },
+              {
+                "kind": "InZone",
+                "args": {
+                  "Shared": "Exile"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

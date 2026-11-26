@@ -1,0 +1,295 @@
+{
+  "baseline": "ca9565f072059bbaf3665e6b20a528d2132e1782",
+  "packet_reference": "31026c732ca55122efeb7c504fbad7a5cfc5f4da",
+  "schema": 188,
+  "confirmed_packet_cards": 58,
+  "confirmed_packet_names": [
+    "Angel's Tomb",
+    "Ardbert, Warrior of Darkness",
+    "Atarka Monument",
+    "Azorius Keyrune",
+    "Boros Keyrune",
+    "Bounding Felidar",
+    "Cabal Interrogator",
+    "Captain America, Skybound",
+    "Cemetery Protector",
+    "Chimeric Coils",
+    "Dancing Sword",
+    "Depth Defiler",
+    "Dimir Keyrune",
+    "Bahamut, Warden of Light",
+    "Domri, City Smasher",
+    "Dromoka Monument",
+    "Golgari Keyrune",
+    "Gruul Keyrune",
+    "Haunted Plate Mail",
+    "Hunted by The Family",
+    "Imagecrafter",
+    "Izzet Keyrune",
+    "Jade Statue",
+    "Kharasha Foothills",
+    "Kolaghan Monument",
+    "Lifecraft Awakening",
+    "Mistform Dreamer",
+    "Mistform Mask",
+    "Mistform Mutant",
+    "Mistform Seaswift",
+    "Mistform Shrieker",
+    "Mistform Skyreaver",
+    "Mistform Stalker",
+    "Mistform Wakecaster",
+    "Mistform Wall",
+    "Mistform Warchief",
+    "Now for Wrath, Now for Ruin!",
+    "Ojutai Monument",
+    "Orzhov Keyrune",
+    "Phyrexian Totem",
+    "Prophetic Titan",
+    "Proteus Machine",
+    "Rakdos Keyrune",
+    "Sandstorm Salvager",
+    "Selesnya Keyrune",
+    "Silumgar Monument",
+    "Simic Keyrune",
+    "Spider-Man, Miles Morales",
+    "Surge of Acclaim",
+    "Tezzeret, Cruel Captain",
+    "The Dalek Emperor",
+    "The Fifth Doctor",
+    "Unnatural Selection",
+    "Ranger's Merit",
+    "Virtue of Loyalty",
+    "Vronos, Masked Inquisitor",
+    "Welcome to . . .",
+    "You Exist Only to Amuse"
+  ],
+  "question_answers": [
+    {
+      "name": "Ancestral Mask",
+      "classification": "source-reference-error",
+      "answer": "Exclude the source Aura, not its host.",
+      "status": "fixed_current_producer"
+    },
+    {
+      "name": "Hero of Bretagard",
+      "classification": "source-reference-error",
+      "answer": "One written ability; group simultaneous alternative exile origins. Grouping is an explicit rules interpretation, reported with its evidence limits.",
+      "status": "fixed_current_producer"
+    },
+    {
+      "name": "Ranar the Ever-Watchful",
+      "classification": "source-reference-error",
+      "answer": "One written ability; group simultaneous alternative exile origins. Grouping is an explicit rules interpretation, reported with its evidence limits.",
+      "status": "fixed_current_producer"
+    },
+    {
+      "name": "Infectious Rage",
+      "classification": "fork-lowering-error",
+      "answer": "Candidate is the host; use inverse enchant legality against the exact graveyard Aura incarnation.",
+      "status": "fixed_current_producer"
+    },
+    {
+      "name": "Takklemaggot",
+      "classification": "fork-lowering-error",
+      "answer": "Candidate is the host; use inverse enchant legality against the exact graveyard Aura incarnation.",
+      "status": "fixed_current_producer"
+    },
+    {
+      "name": "Knowledge Pool",
+      "classification": "source-reference-error",
+      "answer": "Exclude the performed exile payment component after its zone transition.",
+      "status": "fixed_current_producer"
+    },
+    {
+      "name": "Overseer of Vault 76",
+      "classification": "representation-cleanup",
+      "answer": "Capture the original population; no legal distinguishing witness for the old requery was established.",
+      "status": "normalized_consistently"
+    },
+    {
+      "name": "The Soul Stone",
+      "classification": "source-reference-error",
+      "answer": "Conditional actual ability presence on the battlefield while harnessed; existing engine layer grants suffice.",
+      "status": "fixed_current_producer"
+    },
+    {
+      "name": "Zabaz, the Glimmerwasp",
+      "classification": "representation-cleanup",
+      "answer": "Retain the explicit battlefield/permanent domain; no proven gameplay defect under its modular-trigger cause.",
+      "status": "normalized_consistently"
+    }
+  ],
+  "retracted_advice": [
+    {
+      "name": "Mirror Shield",
+      "issue": 81,
+      "answer": "Original Trigger_ThatCreature Source is correct; bind the first combat participant."
+    },
+    {
+      "name": "Bronze Bombshell",
+      "issue": 82,
+      "answer": "Original Trigger_ThatPlayer Source is correct; capture its controller at trigger time."
+    }
+  ],
+  "source_records_changed": 71,
+  "native_records_changed": 84,
+  "new_unreduced_records": 0,
+  "adjacent_source_cards": [
+    "Brilliance Unleashed",
+    "Elspeth, Storm Slayer",
+    "Iron Man Armor",
+    "Olinda the Oblivious",
+    "The Mind Stone"
+  ],
+  "engine_changes": false,
+  "numeric_width_changes": false,
+  "browser_workspace_migration_work": false,
+  "backend": {
+    "planned_player_capture": "Generic captures only; source-controller captures use the existing frozen ability controller.",
+    "infinity_presence": "existing conditional layer grants; no new engine interface",
+    "conditional_required_modes": [
+      "Depth Defiler",
+      "Prophetic Titan"
+    ],
+    "conditional_required_modes_status": "Held on pinned backend; exact conditional minimum needs its already-planned choose_counted interface, not the old optional maximum.",
+    "bronze_bombshell": "Supported on the pinned engine; native control-change response passes."
+  },
+  "validation": {
+    "native_passed": 1522,
+    "native_failed": 0,
+    "native_ignored": 21,
+    "go": "full suite passes",
+    "typescript_rows": 71,
+    "browser_suites": 16,
+    "catalog_records": 33529,
+    "independent_whole_card_proposals": 58,
+    "unchanged_controls": 19,
+    "guarded_grammar_evidence_unchanged": 37,
+    "native_runtime_tests": 3,
+    "native_runtime_scenarios": 5,
+    "native_negative_controls": 3,
+    "artifact_sha256": "548904b86660f6534a47976d3b1480fc295e81e23df1542867d934eb10617fcd",
+    "canonical_key_order_tests": 5,
+    "native_preserve_order_feature_union": true,
+    "preserve_order_corpus_comparison": {
+      "records": 33529,
+      "changed_records": 0
+    },
+    "browser_tested_artifact_matches_final_build": true,
+    "live_smoke": {
+      "schema": 188,
+      "cards": 11,
+      "records": 33529,
+      "errors": []
+    },
+    "served_artifact_matches_final_build": true
+  },
+  "upstream_reports": [
+    {
+      "key": "required-modes",
+      "kind": "issue",
+      "number": 251,
+      "url": "https://github.com/i5jb/mtgish/issues/251"
+    },
+    {
+      "key": "chosen-types",
+      "kind": "issue",
+      "number": 252,
+      "url": "https://github.com/i5jb/mtgish/issues/252"
+    },
+    {
+      "key": "artifact-types",
+      "kind": "comment",
+      "number": 184,
+      "url": "https://github.com/i5jb/mtgish/issues/184#issuecomment-6775413004"
+    },
+    {
+      "key": "villainous-actors",
+      "kind": "comment",
+      "number": 240,
+      "url": "https://github.com/i5jb/mtgish/issues/240#issuecomment-6775413402"
+    },
+    {
+      "key": "kharasha",
+      "kind": "issue",
+      "number": 253,
+      "url": "https://github.com/i5jb/mtgish/issues/253"
+    },
+    {
+      "key": "cemetery",
+      "kind": "issue",
+      "number": 254,
+      "url": "https://github.com/i5jb/mtgish/issues/254"
+    },
+    {
+      "key": "counter-populations",
+      "kind": "comment",
+      "number": 246,
+      "url": "https://github.com/i5jb/mtgish/issues/246#issuecomment-6775414428"
+    },
+    {
+      "key": "cabal",
+      "kind": "issue",
+      "number": 255,
+      "url": "https://github.com/i5jb/mtgish/issues/255"
+    },
+    {
+      "key": "ancestral-mask",
+      "kind": "issue",
+      "number": 256,
+      "url": "https://github.com/i5jb/mtgish/issues/256"
+    },
+    {
+      "key": "pool-other",
+      "kind": "comment",
+      "number": 237,
+      "url": "https://github.com/i5jb/mtgish/issues/237#issuecomment-6775415516"
+    },
+    {
+      "key": "infinity",
+      "kind": "issue",
+      "number": 257,
+      "url": "https://github.com/i5jb/mtgish/issues/257"
+    },
+    {
+      "key": "dual-exile",
+      "kind": "issue",
+      "number": 258,
+      "url": "https://github.com/i5jb/mtgish/issues/258"
+    },
+    {
+      "key": "correction-81",
+      "kind": "correction",
+      "number": 81,
+      "url": "https://github.com/i5jb/mtgish/issues/81#issuecomment-6775417229"
+    },
+    {
+      "key": "correction-82",
+      "kind": "correction",
+      "number": 82,
+      "url": "https://github.com/i5jb/mtgish/issues/82#issuecomment-6775418160"
+    }
+  ],
+  "evidence_root": "/mnt/vizier/reference60-20261110",
+  "canonical_key_order": {
+    "requested_commit": "c311f2f43736b6b30b5a3d021655a89f541b74f7",
+    "adopted_commit": "c90d4ad880ab2438a435031a8fda94bcdd7dcd8f",
+    "scope": "Sort recursive object fields only in temporary canonical comparison keys; arrays and original inputs remain positional and unchanged.",
+    "integration_adjustments": [
+      "Explicit &Value annotation on the imported test closure.",
+      "Lockfile records the existing indexmap dependency for serde_json preserve_order; no version updates.",
+      "Source wrapper traversal is explicitly lexical so frontend feature unification cannot change face or layout-data positions."
+    ],
+    "schema_version_change": false,
+    "browser_workspace_migrations": false,
+    "integration_commit": "fc13cf20d8338bd76153619eb594157591063bfe"
+  },
+  "deployment": {
+    "release": "/srv/mtgish-blocks/releases/20261110-fc13cf2",
+    "previous_release": "/srv/mtgish-blocks/releases/20261110-e711772",
+    "code_commit": "fc13cf20d8338bd76153619eb594157591063bfe",
+    "artifact_sha256": "548904b86660f6534a47976d3b1480fc295e81e23df1542867d934eb10617fcd",
+    "schema": 188,
+    "deployed_at": "2026-11-10T18:43:28.819668+00:00"
+  }
+}

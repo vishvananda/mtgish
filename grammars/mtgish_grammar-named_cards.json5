@@ -54,7 +54,6 @@
     "\"Yawning Portal\"": ""
   },
   "{{OFFERER}}": {
-    "\"Davriel, Soul Broker\"": ""
   },
   "{{QUOTED_NAMED_CARD}}": {
     "\"Absorbing Man\"": "",
@@ -602,7 +601,8 @@
     "\"Zeppelin\"": "",
     "\"Zhang Fei, Fierce Warrior\"": "",
     "\"Zndrsplt, Eye of Wisdom\"": "",
-    "\"\\\"Name Sticker\\\" Goblin\"": ""
+    "\"\\\"Name Sticker\\\" Goblin\"": "",
+    "\"Manor Guardian\"": "",
   },
   "{{QUOTED_ORACLE_TOKEN}}": {
     "\"Akroma, Angel of Wrath\"": "",

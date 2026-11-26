@@ -1,0 +1,275 @@
+{
+  "baseline": "16009bbd1f44e7388d00df59972a0ab51c8eb9ec",
+  "schema": 187,
+  "confirmed_cards": 32,
+  "source_cards": [
+    "Beamsplitter Mage",
+    "Commodore Guff",
+    "Damocles Base, Sword of Kang",
+    "Deification",
+    "Eriette of the Charmed Apple",
+    "Fear of Infinity",
+    "God-Eternal Rhonas",
+    "Harsh Sustenance",
+    "Horrid Shadowspinner",
+    "Last Stand",
+    "Lich Lord of Unx",
+    "Luxurious Locomotive",
+    "Midnight Crusader Shuttle",
+    "Mjölnir, Storm Hammer",
+    "Nalia de'Arnise",
+    "Northern Air Temple",
+    "Nyla, Shirshu Sleuth",
+    "Profane Prayers",
+    "Ran and Shaw",
+    "Sanctum of Stone Fangs",
+    "Shimmercreep",
+    "Sokrates, Athenian Teacher",
+    "Tezzeret, Agent of Bolas",
+    "Zenith Flare"
+  ],
+  "lowering_only_cards": [
+    "Aragorn, Company Leader",
+    "Hofri Ghostforge",
+    "Irreverent Gremlin",
+    "Legolas, Counter of Kills",
+    "Mire's Toll",
+    "Solid Ground",
+    "Starving Revenant",
+    "Veteran Ghoulcaller"
+  ],
+  "adjacent_source_cards": [
+    "Ajani Goldmane",
+    "Dai Li Agents",
+    "Insatiable Hemophage",
+    "Malakir Blood-Priest",
+    "Narci, Fable Singer",
+    "Valley Rotcaller",
+    "Whiplash, Vengeful Engineer"
+  ],
+  "source_changes": 31,
+  "native_changes": 132,
+  "engine_changes": false,
+  "numeric_width_changes": false,
+  "validation": {
+    "full_log": "native-final-all.log",
+    "passed": 1504,
+    "failed": 0,
+    "ignored": 18,
+    "go_log": "go-final.log",
+    "browser_log": "browsers-final.log",
+    "browser_suites": 18,
+    "catalog_records": 33529,
+    "saved186_audit": "full186-migration-audit.log",
+    "saved186_exact": 33528,
+    "saved186_known_invalid_diagnosed": 1,
+    "typescript_31_records": "strict tsc5.9.3 passed"
+  },
+  "backend_gaps": [
+    {
+      "name": "Deification",
+      "gap": "event change LeaveLoyalty"
+    },
+    {
+      "name": "Hofri Ghostforge",
+      "gap": "object collection CreationLinkedCards"
+    },
+    {
+      "name": "Horrid Shadowspinner",
+      "gap": "numeric expression RequestedDrawCount"
+    },
+    {
+      "name": "Luxurious Locomotive",
+      "gap": "history measure DistinctSources"
+    }
+  ],
+  "upstream_reports": {
+    "shared-x": {
+      "url": "https://github.com/i5jb/mtgish/issues/239",
+      "cards": [
+        "Commodore Guff",
+        "Zenith Flare",
+        "Harsh Sustenance",
+        "Profane Prayers",
+        "Northern Air Temple",
+        "Sanctum of Stone Fangs",
+        "Eriette of the Charmed Apple",
+        "Lich Lord of Unx",
+        "Shimmercreep",
+        "Tezzeret, Agent of Bolas",
+        "Dai Li Agents",
+        "Insatiable Hemophage",
+        "Malakir Blood-Priest",
+        "Narci, Fable Singer",
+        "Valley Rotcaller",
+        "Whiplash, Vengeful Engineer"
+      ],
+      "kind": "issue"
+    },
+    "villainous-actors": {
+      "url": "https://github.com/i5jb/mtgish/issues/240",
+      "cards": [
+        "Damocles Base, Sword of Kang",
+        "Midnight Crusader Shuttle"
+      ],
+      "kind": "issue"
+    },
+    "target-choice": {
+      "url": "https://github.com/i5jb/mtgish/issues/241",
+      "cards": [
+        "Nyla, Shirshu Sleuth"
+      ],
+      "kind": "issue"
+    },
+    "caster": {
+      "url": "https://github.com/i5jb/mtgish/issues/242",
+      "cards": [
+        "Ran and Shaw"
+      ],
+      "kind": "issue"
+    },
+    "damage-player": {
+      "url": "https://github.com/i5jb/mtgish/issues/243",
+      "cards": [
+        "Mjölnir, Storm Hammer"
+      ],
+      "kind": "issue"
+    },
+    "graveyard-scope": {
+      "url": "https://github.com/i5jb/mtgish/issues/244",
+      "cards": [
+        "Fear of Infinity"
+      ],
+      "kind": "issue"
+    },
+    "beamsplitter": {
+      "url": "https://github.com/i5jb/mtgish/issues/245",
+      "cards": [
+        "Beamsplitter Mage"
+      ],
+      "kind": "issue"
+    },
+    "creature-snapshot": {
+      "url": "https://github.com/i5jb/mtgish/issues/246",
+      "cards": [
+        "God-Eternal Rhonas",
+        "Nalia de'Arnise",
+        "Ajani Goldmane"
+      ],
+      "kind": "issue"
+    },
+    "last-stand": {
+      "url": "https://github.com/i5jb/mtgish/issues/247",
+      "cards": [
+        "Last Stand"
+      ],
+      "kind": "issue"
+    },
+    "sokrates": {
+      "url": "https://github.com/i5jb/mtgish/issues/248",
+      "cards": [
+        "Sokrates, Athenian Teacher"
+      ],
+      "kind": "issue"
+    },
+    "requested-cost": {
+      "url": "https://github.com/i5jb/mtgish/issues/249",
+      "cards": [
+        "Horrid Shadowspinner"
+      ],
+      "kind": "issue"
+    },
+    "crew-history": {
+      "url": "https://github.com/i5jb/mtgish/issues/250",
+      "cards": [
+        "Luxurious Locomotive"
+      ],
+      "kind": "issue"
+    },
+    "deification": {
+      "url": "https://github.com/i5jb/mtgish/issues/123#issuecomment-6756567647",
+      "cards": [
+        "Deification"
+      ],
+      "kind": "comment"
+    }
+  },
+  "live_release": {
+    "url": "https://tetrarcum.com/blocks",
+    "schema": 187,
+    "release": "20261110-379fa68",
+    "artifact_sha256": "a1182141463fba44090b7fa3f997bb9470aa486e1e1424bedd685b6fee3d7813",
+    "smoke": {
+      "cards": 41,
+      "search_blocks_and_real_wasm": "passed",
+      "prepared186_named_imports": 3,
+      "prepared186_named_startups": 3,
+      "page_errors": 0
+    }
+  },
+  "artifact_sha256": "a1182141463fba44090b7fa3f997bb9470aa486e1e1424bedd685b6fee3d7813",
+  "additional_lowering_controls": [
+    "Cracked Skull",
+    "Psychotic Episode"
+  ],
+  "code_commit": "379fa6835fd05e2a14f3d6d35e9e218b0c73d9b6",
+  "backend_followup": {
+    "document": "cantrip-reference32-backend-20261110.md",
+    "implemented": [
+      "Horrid Shadowspinner",
+      "Luxurious Locomotive"
+    ],
+    "remaining_engine_prerequisites": [
+      "Deification",
+      "Hofri Ghostforge"
+    ],
+    "affected_census_capable": 112,
+    "affected_census_total": 132,
+    "lost_capability": 0,
+    "engine_changes": false,
+    "schema_changes": false,
+    "validation": {
+      "ast_generator_passed": 1500,
+      "failed": 0,
+      "ignored": 17,
+      "native_runtime_cases": 6,
+      "native_negative_controls": 2,
+      "test_thread_stack_bytes": 16777216
+    },
+    "planned_interfaces": {
+      "Deification": {
+        "capability": "damage-loyalty-floor",
+        "api": [
+          "DamageEvent::leave_loyalty(minimum: u32)"
+        ]
+      },
+      "Hofri Ghostforge": {
+        "capability": "creation-exile-links",
+        "api": [
+          "Query::creation_linked_exiled(source: ObjectId) -> Vec<ObjectId>",
+          "Game::create_token_copies_linked_to_exiled(values: Copiable, controller: PlayerId, count: u32, tapped: bool, cards: &[ObjectId]) -> Result<Vec<ObjectId>, Suspend>"
+        ]
+      }
+    },
+    "future_contract_typechecked": true,
+    "planned_cards_publishable_on_current_profile": false,
+    "planned_validation": {
+      "ast_generator_passed": 1502,
+      "failed": 0,
+      "ignored": 18,
+      "suites": 170,
+      "test_thread_stack_bytes": 16777216,
+      "new_features": [
+        "damage-loyalty-floor",
+        "creation-exile-links"
+      ],
+      "pinned_api_unchanged": true,
+      "engine_implementation_added": false,
+      "schema_changed": false,
+      "opt_in_proof_tests_passed": 7,
+      "native_runtime_cases_passed": 6,
+      "contract_modules_typechecked": 4,
+      "current_api_snapshot_check": "passed"
+    }
+  }
+}

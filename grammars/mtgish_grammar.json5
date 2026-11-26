@@ -47,14 +47,18 @@
   "{{ACTION_LIST_LIST}}": {
     "[{{ACTION_LIST}}, {{ACTION_LIST}}, {{ACTION_LIST}}, {{ACTION_LIST}}]": "",
     "[{{ACTION_LIST}}, {{ACTION_LIST}}, {{ACTION_LIST}}]": "",
-    "[{{ACTION_LIST}}, {{ACTION_LIST}}]": ""
+    "[{{ACTION_LIST}}, {{ACTION_LIST}}]": "",
+    "[{{ACTION_LIST}}, {{ACTION_LIST}}, {{ACTION_LIST}}, {{ACTION_LIST}}, {{ACTION_LIST}}, {{ACTION_LIST}}, {{ACTION_LIST}}, {{ACTION_LIST}}]": "",
   },
   "{{ACTION_LIST}}": {
     "[{{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}]": "",
     "[{{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}]": "",
     "[{{_ACTION}}, {{_ACTION}}, {{_ACTION}}]": "",
     "[{{_ACTION}}, {{_ACTION}}]": "",
-    "[{{_ACTION}}]": ""
+    "[{{_ACTION}}]": "",
+    "[{{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}]": "",
+    "[{{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}]": "",
+    "[{{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}, {{_ACTION}}]": "",
   },
   "{{ACTIVATED_ABILITIES}}": {
     "AbilityOfACardInPlayersGraveyard({{CARDS}}, {{PLAYER}})": "",
@@ -453,8 +457,6 @@
 
     "Recruit": "",
     "AbandonScheme(ThisScheme)": "",
-    "AcceptARandomCondition({{OFFERER}})": "",
-    "AcceptARandomOffer({{OFFERER}})": "",
     "ActivateAManaAbilityOfEachPermanentAndLoseUnspentMana({{PERMANENTS}})": "",
     "Adapt({{NUMBER}})": "",
     "AddCombinationMana(AnyColorManaSymbolInTheCardRevealedThisWay, {{NUMBER}})": "",
@@ -883,7 +885,6 @@
     "CreatePerpetualCardInLibraryEffect(TheTopCardOfTypeInPlayersLibrary({{CARDS}}, {{PLAYER}}), {{PERPETUAL_EFFECT_LIST}})": "",
     "CreatePerpetualCardsInEachPlayersHandEffect(TheCardsConjuredIntoHandThisWay, {{PLAYERS}}, {{PERPETUAL_EFFECT_LIST}})": "",
     "CreatePerpetualCardsInHandEffect(TheCardsConjuredIntoHandThisWay, {{PERPETUAL_EFFECT_LIST}})": "",
-    "CreatePerpetualCardsInHandEffect(TheChosenCardsInHand, {{PERPETUAL_EFFECT_LIST}})": "",
     "CreatePerpetualCardsInHandEffect({{CARDS_IN_HAND}}, {{PERPETUAL_EFFECT_LIST}})": "",
     "CreatePerpetualCardsInPlayersGraveyardEffect({{CARDS_IN_GRAVEYARDS}}, {{PLAYER}}, {{PERPETUAL_EFFECT_LIST}})": "",
     "CreatePerpetualCardsInPlayersHandAndCardsInPlayersLibraryEffect({{CARDS_IN_HAND}}, {{PLAYERS}}, {{CARDS_IN_LIBRARY}}, {{PLAYERS}}, {{PERPETUAL_EFFECT_LIST}})": "",
@@ -1619,7 +1620,21 @@
     "{{_PLAYER_ACTION[Suspect]}}": "",
     "{{_PLAYER_ACTION[VoteForAPermanent]}}": "",
     "{{_PLAYER_ACTION[VoteForAPlayer]}}": "",
-    "{{_PLAYER_ACTION[VoteForAWord]}}": ""
+    "{{_PLAYER_ACTION[VoteForAWord]}}": "",
+    "PutCardFromHandOnTopOfLibrary(EachableCardInHand)": "",
+    "ReturnUptoNumberGroupCardsFromPlayersGraveyardToBattlefield({{NUMBER}}, {{CARDS_IN_GRAVEYARDS}}, {{GROUP_FILTER}}, {{PLAYER}}, {{ENTER_FLAGS}})": "",
+    "ChooseNumberCardsInHandOfType({{NUMBER}}, {{CARDS_IN_HAND}})": "",
+    "ChooseOneOfNumberRandomActions({{NUMBER}}, {{ACTION_LIST_LIST}})": "",
+    "CopySpellForEachPlayerAndMustChooseThemOrAPermanentTheyControlAsNewTarget({{SPELL}}, {{PLAYERS}})": "",
+    "CreatePerpetualCardsInHandEffect(TheCardsReturnedToHandThisWay, {{PERPETUAL_EFFECT_LIST}})": "",
+    "PutAllCardsFromHandOnTopOfLibrary": "",
+    "PutCardFromHandOnBattlefield(TheCardInHandChosenThisWay, {{ENTER_FLAGS}})": "",
+    "ReducePlayersSpeedToNoLessThan({{PLAYER}}, {{NUMBER}}, {{NUMBER}})": "",
+    "ReturnDiscardedCardToHand": "",
+    "PutTriggeredCardOntoBattlefield({{ENTER_FLAGS}})": "",
+    "ExileTriggeredCard({{EXILE_FLAGS}})": "",
+    "CreatePerpetualTriggeredCardEffect({{PERPETUAL_EFFECT_LIST}})": "",
+    "RevealHandAndPlayerChoosesNumberCardsOfTypeToDiscard({{PLAYER}}, {{NUMBER}}, {{CARDS}})": "",
   },
   "{{BASIC_PT_FILTER}}": {
     "PowerIs({{COMPARISON}})": "",
@@ -1734,7 +1749,9 @@
     "TheCardsInHandChosenThisWay": "",
     "TheCardRevealedFromHandThisWay": "",
     "TheCardsSeekedThisWay": "",
-    "{{BASIC_CARD}}": ""
+    "{{BASIC_CARD}}": "",
+    "TheChosenCardsInHand": "",
+    "WasDrawnThisTurn": "",
   },
   "{{CARDS_IN_LIBRARY_LIST}}": {
     "[{{CARDS_IN_LIBRARY}}, {{CARDS_IN_LIBRARY}}, {{CARDS_IN_LIBRARY}}, {{CARDS_IN_LIBRARY}}, {{CARDS_IN_LIBRARY}}]": "",
@@ -1896,7 +1913,8 @@
     "TheCardInHandChosenThisWay": "",
     "TheCardSeekedThisWay": "",
     "TheCardDraftedThisWay": "",
-    "ThisCardInHand": ""
+    "ThisCardInHand": "",
+    "EachableCardInHand": "",
   },
   "{{CARD_PT}}": {
     "(Power: -{{DIGITS}}, Toughness: -{{DIGITS}})": "",
@@ -2195,7 +2213,6 @@
     "AnyCardInAnyPlayersGraveyardPassesFilter({{CARDS}}, {{PLAYERS}})": "",
     "AttackingCreaturesPassFilter({{COMPARISON}}, {{PERMANENTS}})": "",
     "AttackingPlayerPassesFilter({{ATTACKING_PLAYER_FILTER}})": "",
-    "CardIsInPlayersGraveyard(ThisGraveyardCard, You)": "",
     "CardIsInPlayersGraveyardWithACardAboveIt(ThisGraveyardCard, You, {{CARDS}})": "",
     "CardIsInPlayersGraveyardWithANumberOfCardsAboveIt(ThisGraveyardCard, You, {{COMPARISON}}, {{CARDS}})": "",
     "CardIsOnlyCardInPlayersGraveyard(ThisGraveyardCard, {{CARDS}}, You)": "",
@@ -2301,7 +2318,10 @@
     "{{_CONDITION[PhasesOfTheTurn]}}": "",
     "{{_CONDITION[RollDice]}}": "",
     "{{_CONDITION[Turns]}}": "",
-    "{{_CONDITION[VoteForAWord]}}": ""
+    "{{_CONDITION[VoteForAWord]}}": "",
+    "ThisCardIsOnTheBattlefield": "",
+    "ANumberWasChosenThisWay": "",
+    "CardIsInPlayersGraveyard({{CARD_IN_GRAVEYARDS}}, {{PLAYER}})": "",
   },
   "{{COPY_EFFECT_LIST}}": {
     "CopyEffects([AddAbility([{{RULE}}, {{RULE}}])])": "",
@@ -2347,7 +2367,8 @@
     "CopyEffects([SetPT({{PT}}), AddArtifactTypes([Vehicle]), AddCardtypes([Artifact]), AddAbility([{{RULE}}])])": "",
     "CopyEffects([SetPT({{PT}}), AddColor(SimpleColorList([{{SIMPLE_COLOR}}])), AddCreatureTypes([{{ZOMBIE}}])])": "",
     "CopyEffects([SetPT({{PT}})])": "",
-    "NoCopyEffects": ""
+    "NoCopyEffects": "",
+    "CopyEffects([SetName({{QUOTED_NAMED_CARD}}), AddSupertypes([{{SUPERTYPE}}]), AddAbility({{RULES}}), AddAbilityVariable(ThisAbility)])": "",
   },
   "{{COST_LIST}}": {
     "[{{COST}}, {{COST}}, {{COST}}, {{COST}}, {{COST}}]": "",
@@ -2854,7 +2875,8 @@
     "UntilTheBeginningOfTheNextEndStep": "",
     "UntilTheEndOfCombatOnPlayersNextTurn({{PLAYER}})": "",
     "UntilTheEndOfPlayersNextTurn({{PLAYER}})": "",
-    "UntilTopCardOfPlayersLibraryChanges({{PLAYER}})": ""
+    "UntilTopCardOfPlayersLibraryChanges({{PLAYER}})": "",
+    "UntilEndOfNextUpkeep({{PLAYER}})": "",
   },
   "{{FACE_UP_ACTIONS}}": {
     "[MayActions([AttachPermanentToAPermanent({{PERMANENT}}, {{PERMANENTS}})])]": "",
@@ -2971,7 +2993,8 @@
     "NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient({{SINGLE_DAMAGE_SOURCE_FILTER}}, {{SINGLE_DAMAGE_RECIPIENT_FILTER}})": "",
     "NextTimeDamageWouldBeDealtThisTurnToARecipient({{DAMAGE_RECIPIENTS_LIST}})": "",
     "NextTimeDamageWouldBeDealtThisTurnToRecipient({{SINGLE_DAMAGE_RECIPIENT_FILTER}})": "",
-    "NextAmountOfDamageThatWouldBeDealtToRecipient({{NUMBER}}, {{SINGLE_DAMAGE_RECIPIENT_FILTER}})": ""
+    "NextAmountOfDamageThatWouldBeDealtToRecipient({{NUMBER}}, {{SINGLE_DAMAGE_RECIPIENT_FILTER}})": "",
+    "NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToARecipient({{PERMANENT}}, {{DAMAGE_RECIPIENTS_LIST}})": "",
   },
   "{{FUTURE_REPLACABLE_EVENT[WouldDestroy]}}": {
     "NextTimePermanentWouldBeDestroyedThisTurn({{PERMANENT}})": ""
@@ -3033,7 +3056,8 @@
     "WhenPlayerCastsTheirNextSpellThisTurn({{PLAYER}}, {{SPELLS}})": "",
     "WhenPlayerLosesControlOfPermanent({{PLAYER}}, {{PERMANENT}})": "",
     "WhenPlayerNextActivatesAnAbilityBySpendingAnAmountOfMana({{PLAYER}}, {{ACTIVATED_ABILITIES}}, {{COMPARISON}})": "",
-    "WhenPlayerNextActivatesAnAbilityThisTurn({{PLAYER}}, {{ACTIVATED_ABILITIES}})": ""
+    "WhenPlayerNextActivatesAnAbilityThisTurn({{PLAYER}}, {{ACTIVATED_ABILITIES}})": "",
+    "WithOtherPermanent({{TRIGGER}}, {{PERMANENT}})": "",
   },
   "{{GRAVEYARD_CARDS}}": {
     "CardsOfTypeMilledThisWay({{CARDS}})": "",
@@ -3965,7 +3989,12 @@
     "{{_NUMBER[VoteForAPlayer]}}": "",
     "{{_NUMBER[VoteForAWord]}}": "",
     "{{_NUMBER[WhenAPlayerDiscovers]}}": "",
-    "{{_NUMBER[WouldLoseLife]}}": ""
+    "{{_NUMBER[WouldLoseLife]}}": "",
+    "TheNumberOfDifferentNamesAmongFoundCards": "",
+    "TheNumberOfCardTypesAmongThePermanentsSacrificedByPlayerThisTurn({{PLAYER}})": "",
+    "TheNumberOfPermanents({{PERMANENTS}})": "",
+    "TheNumberOfCreaturesThatCrewedThisTurn({{PERMANENT}})": "",
+    "NumberOfCardsRequestedForDrawCost": "",
   },
   "{{OPTIONAL_ACTIONS}}": {
     "{{BASIC_PLAYER_ACTION}}": ""
@@ -4316,7 +4345,8 @@
     "SaddlesMountsUsingToughnessRatherThanPower": "",
     "StationsPermanentsAsThoughPowerWereGreater({{NUMBER}})": "",
     "StationsPermanentsUsingToughnessRatherThanPower": "",
-    "UntapsDuringOtherPlayersUntapSteps({{PLAYERS}})": ""
+    "UntapsDuringOtherPlayersUntapSteps({{PLAYERS}})": "",
+    "DoesntUntapDuringPlayersUntapSteps({{PLAYERS}})": "",
   },
   "{{PERMANENT}}": {
     "ThePermanentCopiedThisWay": "",
@@ -4688,7 +4718,8 @@
     "WasDealtDamageThisWay": "",
     "WasTheMonarchAsTheTurnBegan": "",
     "WasntAttackedByCreatureDuringPlayersLastCombat({{PERMANENT}}, {{PLAYER}})": "",
-    "YourTeam": ""
+    "YourTeam": "",
+    "AttackedWithAPermanentThisTurn({{PERMANENTS}})": "",
   },
   "{{PLAYER_EFFECT_LIST}}": {
     "[{{_PLAYER_EFFECT}}, {{_PLAYER_EFFECT}}, {{_PLAYER_EFFECT}}, {{_PLAYER_EFFECT}}]": "",
@@ -5007,7 +5038,8 @@
     "PlayerTappingAPermanentWouldProduceMana({{PLAYER}}, {{PERMANENTS}})": "",
     "TappingAPermanentWouldProduceMana({{PERMANENTS}})": "",
     "TappingAPermanentWouldProduceTwoOrMoreMana({{PERMANENTS}})": "",
-    "TappingPermanentWouldProduceMana({{PERMANENT}})": ""
+    "TappingPermanentWouldProduceMana({{PERMANENT}})": "",
+    "TappingPermanentWouldProduceManaOfColor({{PERMANENT}}, {{COLOR}})": "",
   },
   "{{REPLACABLE_EVENT[WouldProliferate]}}": {
     "APlayerWouldProliferate({{PLAYERS}})": ""
@@ -5086,6 +5118,7 @@
     "[DealToCreatureOrPlaneswalkerInstead({{PERMANENT}})]": "",
     "[DealToPlayerInstead({{PLAYER}})]": "",
     "[MayActions([DealToPlayerInstead({{PLAYER}})])]": "",
+    "[LeaveLoyaltyCounters({{NUMBER}})]": "",
   },
   "{{PREVENT_EVENT[WouldDealDamage]}}": {
     "ASpellOrAbilityWouldCauseASourceToDealDamageToRecipient({{SPELLS_OR_ABILITIES}}, {{DAMAGE_SOURCES}}, {{SINGLE_DAMAGE_RECIPIENT_FILTER}})": "",
@@ -5165,6 +5198,7 @@
     "[PreventThatDamage, SpellDealsDamage({{SPELL}}, {{NUMBER}}, {{DAMAGE_RECIPIENTS}})]": "",
     "[PreventThatDamage, VanguardDealsDamage(ThisVanguard, {{NUMBER}}, {{DAMAGE_RECIPIENTS}})]": "",
     "[PreventThatDamage]": "",
+    "[CreateValueX({{NUMBER}}), PreventThatDamage, EachPlayerAction({{PLAYERS}}, DrawNumberCards({{NUMBER}}))]": "",
   },
   "{{REPLACEMENT_ACTIONS[WouldDestroy]}}": {
     "[CancelDestroy, RemoveAllDamageFromPermanent({{PERMANENT}})]": "",
@@ -5217,7 +5251,8 @@
     "[RevealTopCardOfLibrary, IfElse(ACardWasRevealedThisWay({{CARDS_IN_LIBRARY}}), [PutTopOfLibraryInGraveyard], [DrawACard])]": "",
     "[SearchLibrary([FindAGenericCard, PutFoundCardsIntoHand, Shuffle])]": "",
     "[SkipThatDraw]": "",
-    "[WinTheGame]": ""
+    "[WinTheGame]": "",
+    "[PlayerActions({{PLAYER}}, [DrawACard, RevealTheCardDrawnThisWay, If(ACardWasRevealedThisWay({{CARDS_IN_HAND}}), [AnyPlayerMayCost(SinglePlayer({{PLAYER}}), PayLife({{NUMBER}})), Unless(CostWasPaid, [DiscardTheCardDrawnThisWay])])])]": "",
   },
   "{{REPLACEMENT_ACTIONS[WouldEmpowerJace]}}": {
     "[ChooseAnAction([[EmpowerJace({{NUMBER}})], [PutCounters([NumberCountersOfTypeOnAPermanent({{NUMBER}}, {{COUNTER_TYPE}}, {{PERMANENTS}})])]])]": "",
@@ -5300,6 +5335,7 @@
     "[IfCardPassesFilter({{CARDS}}, [EntersTapped, EntersAttacking])]": "",
     "[IfPassesFilter({{CARDS}}, [EntersWithACounter({{COUNTER_TYPE}})])]": "",
     "[IfPassesFilter({{CARDS}}, [EntersWithNumberCounters({{NUMBER}}, {{COUNTER_TYPE}})])]": "",
+    "[EntersAsFaceDownLand({{SWAMP}}), EntersUnderOwnersControl]": "",
   },
 
   "{{REPLACEMENT_ACTIONS[WouldEnter]}}": {
@@ -5455,7 +5491,8 @@
     "[ShuffleItIntoLibraryInstead]": "",
     "[TurnEachPermanentFaceDown({{PERMANENTS}})]": "",
     "[Unless({{CONDITION}}, [EntersTapped])]": "",
-    "[Unless({{CONDITION}}, [EntersWithNumberCounters({{NUMBER}}, {{COUNTER_TYPE}})])]": ""
+    "[Unless({{CONDITION}}, [EntersWithNumberCounters({{NUMBER}}, {{COUNTER_TYPE}})])]": "",
+    "[Exile([NumberCardsInGraveyards({{NUMBER}}, {{CARDS_IN_GRAVEYARDS}})], []), IfElse({{CONDITION}}, [EntersWithNumberCombinationCountersOfChoice({{NUMBER}}, [{{COUNTER_TYPE}}, {{COUNTER_TYPE}}, {{COUNTER_TYPE}}])], [PutIntoGraveyardInstead])]": "",
   },
   "{{REPLACEMENT_ACTIONS[WouldExplore]}}": {
     "[ItExplores, ItExplores]": "",
@@ -5512,7 +5549,8 @@
     "[WouldProduceMana_ReplaceTypeChoice([TypeChoice({{PERMANENTS}}, {{MANA_PRODUCE_SYMBOL}}), TypeChoice({{PERMANENTS}}, {{MANA_PRODUCE_SYMBOL}}), TypeChoice({{PERMANENTS}}, {{MANA_PRODUCE_SYMBOL}}), TypeChoice({{PERMANENTS}}, {{MANA_PRODUCE_SYMBOL}}), TypeChoice({{PERMANENTS}}, {{MANA_PRODUCE_SYMBOL}})])]": "",
     "[WouldProduceMana_ReplaceTypeChoice([TypeChoice({{PERMANENTS}}, {{MANA_PRODUCE_SYMBOL}}), TypeChoice({{PERMANENTS}}, {{MANA_PRODUCE_SYMBOL}}), TypeChoice({{PERMANENTS}}, {{MANA_PRODUCE_SYMBOL}}), TypeChoice({{PERMANENTS}}, {{MANA_PRODUCE_SYMBOL}})])]": "",
     "[WouldProduceMana_ReplaceType(AnyManaColor)]": "",
-    "[WouldProduceMana_ReplaceType({{MANA_PRODUCE_SYMBOL}})]": ""
+    "[WouldProduceMana_ReplaceType({{MANA_PRODUCE_SYMBOL}})]": "",
+    "[WouldProduceMana_ReplaceColorWithTheChosenColor]": "",
   },
   "{{REPLACEMENT_ACTIONS[WouldProliferate]}}": {
     "[ProliferateNumberTimes({{NUMBER}})]": ""
@@ -5677,7 +5715,9 @@
     "{{KEYWORD_RULE}}": "",
     "{{PREGAME_EFFECT}}": "",
     "{{STATIC_EFFECT}}": "",
-    "{{TRIGGER_EFFECT}}": ""
+    "{{TRIGGER_EFFECT}}": "",
+    "DecreaseBuybackCosts({{MANACOST}})": "",
+    "CDA_PowerToughness({{NUMBER}}, {{NUMBER}})": "",
   },
   "{{SAGA_CHAPTER_LIST}}": {
     "[{{SAGA_CHAPTER}}, {{SAGA_CHAPTER}}, {{SAGA_CHAPTER}}, {{SAGA_CHAPTER}}]": "",
@@ -6108,7 +6148,8 @@
     "ReplaceWouldUntap({{REPLACABLE_EVENT[WouldUntap]}}, {{REPLACEMENT_ACTIONS[WouldUntap]}})": "",
     "StackEffect({{SPELLS_OR_ABILITIES}}, {{STACK_EFFECT_LIST}})": "",
     "StackSpellsEffect({{SPELLS}}, {{SPELL_EFFECT_LIST}})": "",
-    "TopCardOfPlayersLibraryEffect({{CARDS}}, {{PLAYER}}, [{{LIBRARY_EFFECTS}}])": ""
+    "TopCardOfPlayersLibraryEffect({{CARDS}}, {{PLAYER}}, [{{LIBRARY_EFFECTS}}])": "",
+    "ReplaceWouldProduceManaBySource([{{MANA_REPLACEMENT_SOURCE_OPTIONS}}])": "",
   },
   "{{STATIC_LAYER_1_PERMANENT_EFFECT}}": {
     "IsACopyOf_TheObjectChosenToCopy({{STATIC_COPY_EFFECT_LIST}})": ""
@@ -6205,7 +6246,8 @@
     "{{STATIC_LAYER_4_PERMANENT_EFFECT}}": "",
     "{{STATIC_LAYER_5_PERMANENT_EFFECT}}": "",
     "{{STATIC_LAYER_6_PERMANENT_EFFECT}}": "",
-    "{{STATIC_LAYER_7_PERMANENT_EFFECT}}": ""
+    "{{STATIC_LAYER_7_PERMANENT_EFFECT}}": "",
+    "Rule({{PERMANENT_RULE}})": "",
   },
   "{{SUBTYPE_LIST}}": {
     "[]": "",
@@ -6217,7 +6259,6 @@
     "[{{CURSE}}, {{ZOMBIE}}, {{ZOMBIE}}]": "",
     "[{{CURSE}}, {{ZOMBIE}}]": "",
     "[{{CURSE}}]": "",
-    "[{{DOMINARIA}}]": "",
     "[{{LILIANA}}, {{LILIANA}}]": "",
     "[{{LILIANA}}]": "",
     "[{{SIEGE}}]": "",
@@ -6235,7 +6276,8 @@
     "[{{ZOMBIE}}, {{ZOMBIE}}, {{ZOMBIE}}, {{ZOMBIE}}]": "",
     "[{{ZOMBIE}}, {{ZOMBIE}}, {{ZOMBIE}}]": "",
     "[{{ZOMBIE}}, {{ZOMBIE}}]": "",
-    "[{{ZOMBIE}}]": ""
+    "[{{ZOMBIE}}]": "",
+    "[{{DOMINARIA_UNIQUE}}]": "",
   },
   "{{SUPERTYPE_LIST}}": {
     "[]": "",
@@ -6327,7 +6369,8 @@
     "UptoOneTargetPermanent_Optional({{PERMANENTS}})": "",
     "UptoOneTargetPlayer({{PLAYERS}})": "",
     "UptoOneTargetPlayerOrPermanent({{PLAYERS}}, {{PERMANENTS}})": "",
-    "UptoOneTargetSpell({{SPELLS}})": ""
+    "UptoOneTargetSpell({{SPELLS}})": "",
+    "NumberTargetPlayersOrPermanents({{NUMBER}}, {{PLAYERS}}, {{PERMANENTS}})": "",
   },
   "{{TOP_LEVEL_ACTIONS_LIST}}": {
     "[{{TOP_LEVEL_ACTIONS}}, {{TOP_LEVEL_ACTIONS}}, {{TOP_LEVEL_ACTIONS}}, {{TOP_LEVEL_ACTIONS}}, {{TOP_LEVEL_ACTIONS}}, {{TOP_LEVEL_ACTIONS}}]": "",
@@ -6391,7 +6434,8 @@
     "Targeted_Modal([Targeted({{TARGET_LIST}}, {{TOP_LEVEL_ACTIONS}}), Targeted({{TARGET_LIST}}, {{TOP_LEVEL_ACTIONS}}), Targeted({{TARGET_LIST}}, {{TOP_LEVEL_ACTIONS}})])": "",
     "Targeted_Modal([Targeted({{TARGET_LIST}}, {{TOP_LEVEL_ACTIONS}}), Targeted({{TARGET_LIST}}, {{TOP_LEVEL_ACTIONS}})])": "",
     "WithX(AnyManaValueAmongCardsInPlayersGraveyard({{CARDS_IN_GRAVEYARDS}}, You), Targeted({{TARGET_LIST}}, {{TOP_LEVEL_ACTIONS}}))": "",
-    "X(GreaterThan(Integer(0)), {{TOP_LEVEL_ACTIONS}})": ""
+    "X(GreaterThan(Integer(0)), {{TOP_LEVEL_ACTIONS}})": "",
+    "Modal_ChooseBothIf({{CONDITION}}, {{TOP_LEVEL_ACTIONS_LIST}})": "",
   },
   "{{TRANSFORM_ACTIONS}}": {
     "[AttachPermanentToAPlayer({{PERMANENT}}, {{PLAYERS}})]": "",
@@ -6435,7 +6479,8 @@
     "TriggerOnce({{TRIGGER}}, {{TOP_LEVEL_ACTIONS}})": "",
     "TriggerOnceEachTurn({{TRIGGER}}, {{TOP_LEVEL_ACTIONS}})": "",
     "TriggerOnceEachTurnI({{TRIGGER}}, {{CONDITION}}, {{TOP_LEVEL_ACTIONS}})": "",
-    "TriggerTwiceEachTurn({{TRIGGER}}, {{TOP_LEVEL_ACTIONS}})": ""
+    "TriggerTwiceEachTurn({{TRIGGER}}, {{TOP_LEVEL_ACTIONS}})": "",
+    "If({{CONDITION}}, [TriggerA({{TRIGGER}}, {{TOP_LEVEL_ACTIONS}})])": "",
   },
   "{{TRIGGER_LIST}}": {
     "[{{TRIGGER}}, {{TRIGGER}}, {{TRIGGER}}, {{TRIGGER}}, {{TRIGGER}}]": "",
@@ -6875,7 +6920,10 @@
     "RepeatedMayCost({{NUMBER}}, {{COST}})": "",
     "ReverseTurnOrder": "",
     "Unless({{CONDITION}}, {{ACTION_LIST}})": "",
-    "{{BASIC_PLAYER_ACTION}}": ""
+    "{{BASIC_PLAYER_ACTION}}": "",
+    "ActionForEachCardInHand({{CARDS_IN_HAND}}, {{ACTION_LIST}})": "",
+    "EachPlayerAction({{PLAYERS}}, SecretlyChooseACardInHand({{CARDS_IN_HAND}}))": "",
+    "EachPlayerAction({{PLAYERS}}, RevealTheSecretlyChosenCard)": "",
   },
   "{{_ACTIVATED}}": {
     "Activated({{COST}}, {{TOP_LEVEL_ACTIONS}})": "",
@@ -6973,7 +7021,8 @@
     "TriggerTheDiceResult": ""
   },
   "{{_NUMBER[Scry]}}": {
-    "TheNumberOfCardsScryedOnTopOfLibraryThisWay": ""
+    "TheNumberOfCardsScryedOnTopOfLibraryThisWay": "",
+    "TheNumberOfCardsSurveilledOnTopOfLibraryThisWay": "",
   },
   "{{_NUMBER[VoteForAPermanent]}}": {
     "TheNumberOfVotesReceivedByPermanent({{PERMANENT}})": ""
@@ -7372,7 +7421,12 @@
     "LookAtTheTopNumberCardsOfPlayersLibrary({{PLAYER}}, {{NUMBER}}, [PutTheRemainingCardsOnTopOfLibraryInAnyOrder])": "",
     "LookAtTheTopNumberCardsOfPlayersLibrary({{PLAYER}}, {{NUMBER}}, [SeparateIntoFaceUpFileAndFaceDownPile, PlayerChoosesPileTopPutIntoHand({{PLAYER}}), PutTheRemainingCardsIntoGraveyard])": "",
     "LookAtTheTopNumberCardsOfPlayersLibrary({{PLAYER}}, {{NUMBER}}, [SeparateIntoTwoFaceDownPiles, PlayerExilesAPile({{PLAYER}}), PlayerLooksAtRemainingCardsAndPutsAGenericCardIntoHand({{PLAYER}}), PutTheRemainingCardsBackIntoLibraryAndShuffle])": "",
-    "LookAtTopOfLibrary": ""
+    "LookAtTopOfLibrary": "",
+    "LookAtTheTopNumberCardsOfLibrary({{NUMBER}}, [MayAction(PutAGenericCardOnTopOfLibrary), ExileTheRemainingCards])": "",
+    "LookAtTheTopNumberCardsOfLibrary({{NUMBER}}, [MayAction(PutAGenericCardOnTopOfLibrary), PutTheRemainingCardsIntoGraveyard])": "",
+    "LookAtTheTopNumberCardsOfLibrary({{NUMBER}}, [MayAction(PutAGenericCardOnTopOfLibrary), PutTheRemainingCardsOnTheBottomOfLibraryInARandomOrder])": "",
+    "LookAtTheTopNumberCardsOfLibrary({{NUMBER}}, [MayRevealMultipleCardsOfTypeAndPutIntoHand([{{CARDS}}, {{CARDS}}]), PutTheRemainingCardsOnTheBottomOfLibraryInARandomOrder])": "",
+    "LookAtTheTopNumberCardsOfLibrary({{NUMBER}}, [ExileAGenericCardFaceDownWithACounter({{COUNTER_TYPE}}), PutTheRemainingCardsOnTheBottomOfLibraryInAnyOrder])": "",
   },
   "{{_PLAYER_ACTION[NumberEachPermanent]}}": {
     "NumberEachPermanentStartingFromZero({{PERMANENTS}})": ""
@@ -7487,7 +7541,8 @@
     "RevealTheTopNumberCardsOfLibrary({{NUMBER}}, [PutTheRemainingCardsOnTheBottomOfLibraryInAnyOrder])": "",
     "RevealTheTopNumberCardsOfLibrary({{NUMBER}}, [PutUptoNumberCardsOfTypeIntoHand({{NUMBER}}, {{CARDS}}), PutTheRemainingCardsIntoGraveyard])": "",
     "RevealTheTopNumberCardsOfLibrary({{NUMBER}}, [SeperateThoseCardsIntoTwoPiles, APlayerChoosesAPile({{PLAYERS}}), PutAGenericCardFromTheChosenPileIntoHand, PutTheRemainingCardsOnTheBottomOfLibraryInAnyOrder])": "",
-    "RevealTheTopNumberCardsOfLibrary({{NUMBER}}, [SeperateThoseCardsIntoTwoPiles, APlayerChoosesAPile({{PLAYERS}}), PutTheChosenPileIntoHand, PutTheRemainingCardsIntoGraveyard])": ""
+    "RevealTheTopNumberCardsOfLibrary({{NUMBER}}, [SeperateThoseCardsIntoTwoPiles, APlayerChoosesAPile({{PLAYERS}}), PutTheChosenPileIntoHand, PutTheRemainingCardsIntoGraveyard])": "",
+    "RevealCardsFromTheTopOfLibraryUntilACardOfTypeIsRevealedOrUntilNumberCardsAreRevealed({{CARDS}}, {{NUMBER}}, [If(ACardWasFoundThisWay, [PutTheCardFoundThisWayOntoTheBattlefield({{ENTER_FLAGS}}), PlayerAction({{PLAYER}}, SacrificePermanent({{PERMANENT}}))]), PutTheRemainingCardsIntoGraveyard])": "",
   },
   "{{_PLAYER_ACTION[RollDice]}}": {
     "RerollAnyNumberOfTheStoredD6Results": "",
@@ -7614,6 +7669,8 @@
     "SearchPlayersLibraryAndGraveyardAndHand({{PLAYER}}, [FindAnyNumberOfCardsOfType({{CARDS_IN_LIBRARY}}), ExileFoundCards, Shuffle])": "",
     "SearchPlayersLibraryAndGraveyardAndHand({{PLAYER}}, [FindUptoNumberCardsOfType({{NUMBER}}, {{CARDS_IN_LIBRARY}}), ExileFoundCards, Shuffle])": "",
     "SearchTheTopNumberCardsOfLibrary({{NUMBER}}, [FindAGenericCard, PutFoundCardsIntoHand, Shuffle])": "",
+    "SearchLibrary([FindNumberCardsOfType({{NUMBER}}, {{CARDS_IN_LIBRARY}}), RevealFoundCards, PutAFoundCardIntoHand, PutFoundCardsOntoBattlefield({{ENTER_FLAGS}}), Shuffle])": "",
+    "SearchLibrary([FindNumberCardsOfType({{NUMBER}}, {{CARDS_IN_LIBRARY}}), RevealFoundCards, If({{CONDITION}}, [ChooseAFoundCardAtRandom, PutChosenFoundCardIntoHand]), Shuffle])": "",
   },
   "{{_PLAYER_ACTION[SpaceSculptor]}}": {
     "ChooseASector": ""
@@ -7988,5 +8045,9 @@
     "UntapsPermanentsDuringEachPlayersUntapSteps({{PERMANENTS}}, {{PLAYERS}})": "",
     "WhileChoosingTargetsMustChooseAtLeastOnePermanentIfAble({{PERMANENTS}})": "",
     "{{_PLAYER_EFFECT[RollDice]}}": ""
-  }
+  },
+  "{{MANA_REPLACEMENT_SOURCE_OPTIONS}}": {
+    "({{PERMANENTS}}, {{MANA_PRODUCE_SYMBOL}})": "",
+    "({{PERMANENTS}}, {{MANA_PRODUCE_SYMBOL}}), {{MANA_REPLACEMENT_SOURCE_OPTIONS}}": "",
+  },
 }
