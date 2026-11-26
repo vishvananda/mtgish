@@ -1308,13 +1308,6 @@ fn reduce_exchange(actor: &PlayerSet, form: &str, operands: &[Operand]) -> Optio
         }
         ("ExchangeHandAndGraveyard", []) => zones(EventZone::Hand, EventZone::Graveyard),
         ("ExchangeGraveyardAndLibrary", []) => zones(EventZone::Graveyard, EventZone::Library),
-        ("ExchangeHandAndLibraryThenShuffle", []) => Operation::Together(vec![
-            zones(EventZone::Hand, EventZone::Library),
-            Operation::Shuffle {
-                players: actor.clone(),
-                excluding: None,
-            },
-        ]),
         _ => return None,
     })
 }
@@ -1336,11 +1329,6 @@ fn reduce_stack_action(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
         actor: actor.clone(),
         object: object.clone(),
         targets,
-    };
-    let on_stack = |filter: ObjectFilter| ObjectSet::Zone {
-        scope: ZoneScope::Shared(EventZone::Stack),
-        kind: ObjectKind::Spell,
-        filter,
     };
     let take = |object: &ObjectRef, targets| Operation::TakeSpell {
         actor: actor.clone(),
@@ -1397,7 +1385,15 @@ fn reduce_stack_action(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
                 kind: ObjectKind::Any,
                 filter: stack_filter(term)?,
             }, destination: (Destination::OwnersGraveyard).into(), destination_when: None },
-        ("CounterEachAbility", [term]) => Operation::Counter { objects: on_stack(stack_filter(term)?), destination: (Destination::OwnersGraveyard).into(), destination_when: None },
+        ("CounterEachAbility", [term]) => Operation::Counter {
+            objects: ObjectSet::Zone {
+                scope: ZoneScope::Shared(EventZone::Stack),
+                kind: ObjectKind::Ability,
+                filter: stack_filter(term)?,
+            },
+            destination: Destination::OwnersGraveyard.into(),
+            destination_when: None,
+        },
         ("CounterSpellIntoTopOrBottomOfLibrary", [Object(o)]) => Operation::Counter { objects: ObjectSet::One(o.clone()), destination: (Destination::OwnersLibraryTopOrBottom).into(), destination_when: None },
         ("SetValueXOfSpellOrAbility", [Object(o), Number(n)]) => Operation::SetX {
             object: o.clone(),
@@ -1803,7 +1799,7 @@ fn reduce_player_does(actor: &PlayerSet, form: &str, operands: &[Operand]) -> Op
                 cost: mana_cost(mana)?,
             }
         }
-        ("IncubateNumberTimes", [Number(amount), Number(times)]) => Operation::Repeat {
+        ("IncubateNumberTimes", [Number(times), Number(amount)]) => Operation::Repeat {
             times: times.clone(),
             body: Box::new(Operation::Keyword {
                 actor: you(),

@@ -2950,8 +2950,10 @@ fn moves_name_the_owners_choice_and_the_depth_under_cards() {
     let choice = ability_json("SpellActions(Targeted([TargetSpell(AnySpell)],ActionList([ReturnSpellToTopOrBottomOfLibrary(Ref_TargetSpell)])))");
     assert!(choice.contains("\"position\":{\"TopOrBottom\""), "{choice}");
     let under = ability_json("SpellActions(Targeted([TargetPermanent(IsCardtype(Creature))],ActionList([PutPermanentInOwnersLibraryBeneathNumberCards(Ref_TargetPermanent,Integer(2))])))");
-    assert!(under.contains("\"position\":{\"FromTop\""), "{under}");
-    assert!(under.contains("\"kind\":\"Add\""), "{under}");
+    assert!(
+        under.contains("\"position\":{\"FromTop\":{\"kind\":\"Constant\",\"args\":3}}"),
+        "{under}"
+    );
 }
 
 #[test]

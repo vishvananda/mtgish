@@ -114,6 +114,8 @@ struct Context {
     /// Controller of each reported battlefield move, independent of Debug spelling.
     battlefield_reports: std::collections::BTreeMap<u32, PlayerRef>,
     affected: bool,
+    /// A granted ability's source is the permanent that received its text.
+    granted_source: bool,
     keyword_host: bool,
     candidate: bool,
     /// Raw event operands can erase their ObjectSet domain. Until the event
@@ -284,6 +286,7 @@ enum Done {
     Untapped,
     PhasedOut,
     Cast,
+    PreventionShield,
 }
 impl Done {
     fn of(operation: &Operation) -> Option<Self> {
@@ -537,6 +540,11 @@ impl Context {
             ) {
                 self.did.insert(Done::Graveyard, result.clone());
             }
+        }
+        if matches!(operation.action(), Operation::CreateReplacement {
+            event: ReplacementEvent::Damage(_), ..
+        }) {
+            self.did.insert(Done::PreventionShield, result.clone());
         }
     }
 
@@ -1010,6 +1018,7 @@ impl Context {
             }
             S::HostPermanent => return Ok(ObjectRef::AttachedTo(Box::new(ObjectRef::Source))),
             S::HostPermanentOf(p) => return Ok(ObjectRef::AttachedTo(Box::new(self.object(p)?))),
+            S::EachPermanentEffect_It if self.granted_source => return Ok(ObjectRef::Source),
             S::ActionPermanent | S::ApplyPermanentEffect_It | S::EachPermanentEffect_It
                 if self.affected =>
             {
@@ -2112,6 +2121,9 @@ impl Context {
                 Expr::Performed(self.done(Done::Prevented)?)
             }
             S::TheAmountOfDamagePreventedThisWay if self.event.amount => Expr::EventAmount,
+            S::TheTotalAmountOfDamagePrevented => {
+                Expr::DamagePreventedBy(self.done(Done::PreventionShield)?)
+            }
             S::TheNumberOfCardsInHandRevealedThisWay => {
                 Expr::CountObjects(Box::new(self.revealed_objects()?))
             }
@@ -2718,8 +2730,9 @@ impl Context {
                                 if matches!(r, source::Rule::CDA_Color(_) | source::Rule::CDA_ColorButNotColorIdentity(_) | source::Rule::CDA_Power(_) | source::Rule::CDA_Toughness(_) | source::Rule::CDA_PowerToughness(..) | source::Rule::CDA_Types(_)) {
                                     return Err(invalid("granted characteristic text needs ordinary static-ability lowering"));
                                 }
-                                self.fresh()
-                                    .ability(r)
+                                let mut granted = self.fresh();
+                                granted.granted_source = true;
+                                granted.ability(r)
                                     .map(|a| Change::GrantAbility(Box::new(a)))
                             }
                         })
@@ -3742,10 +3755,18 @@ impl Context {
                     Ok(Program { instructions })
                 });
             }
+            S::ActionForEachPermanentThatDiedThisWay(actions) => {
+                let objects = ObjectSet::TransitionWhere {
+                    result: self.done(Done::Graveyard)?,
+                    phase: ObjectPhase::Before,
+                    from: Some(EventZone::Battlefield),
+                    to: Some(EventZone::Graveyard),
+                };
+                return self.for_each_death(objects, actions, actor);
+            }
             S::ActionForEachPermanentDestroyedThisWay(actions)
             | S::ActionForEachPermanentExiledThisWay(actions)
-            | S::ActionForEachPermanentPutInGraveyardThisWay(actions)
-            | S::ActionForEachPermanentThatDiedThisWay(actions) => {
+            | S::ActionForEachPermanentPutInGraveyardThisWay(actions) => {
                 let done = match value {
                     S::ActionForEachPermanentDestroyedThisWay(_) => Done::Destroyed,
                     S::ActionForEachPermanentExiledThisWay(_) => Done::Exiled,
@@ -3929,10 +3950,21 @@ impl Context {
                 crate::movement::move_to(ObjectSet::One(self.departed_aura()?), destination, entry, false, crate::ir::MovementTerms::default()).map_err(|message| invalid(&message))?
             }
             S::ReturnPermanentToLibraryUnderNumberCards(object, n)
-            | S::PutPermanentInOwnersLibraryBeneathNumberCards(object, n) => crate::movement::move_plain(ObjectSet::One(self.object(object)?), Destination::OwnersLibraryFromTop(Expr::Add(
-                    Box::new(self.number(n)?),
-                    Box::new(Expr::Constant(1)),
-                ))),
+            | S::PutPermanentInOwnersLibraryBeneathNumberCards(object, n) => crate::movement::move_plain(
+                ObjectSet::One(self.object(object)?),
+                Destination::OwnersLibraryFromTop(Expr::add(self.number(n)?, Expr::Constant(1))),
+            ),
+            S::ExchangeHandAndLibraryThenShuffle => {
+                let player = Box::new(Operand::Players(actor.clone()));
+                let exchange = self.effect(Operation::Exchange {
+                    kind: ExchangeKind::Zones(EventZone::Hand, EventZone::Library),
+                    first: player.clone(),
+                    second: player,
+                    until: None,
+                });
+                let shuffle = self.effect(Operation::Shuffle { players: actor.clone(), excluding: None });
+                return Ok(Instruction::Group(Program { instructions: vec![exchange, shuffle] }));
+            }
             S::ShuffleHandGraveyardAndPermanentsIntoLibrary => {
                 let owned = ObjectSet::battlefield(ObjectFilter::OwnedBy(actor.clone()));
                 let movement = self.effect(crate::movement::move_plain(ObjectSet::Union(vec![

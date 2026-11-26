@@ -93,6 +93,63 @@ impl Context {
         }
     }
 
+    fn for_each_death(
+        &mut self,
+        objects: ObjectSet,
+        actions: &[source::Action],
+        actor: &PlayerSet,
+    ) -> Result<Instruction> {
+        if let [source::Action::ReturnACardFromPlayersGraveyardToBattlefield(cards, owner, flags)] =
+            actions
+        {
+            if let ([source::EnterFlag::EntersUnderOwnersControl], PlayerSet::One(chooser)) =
+                (flags.as_slice(), actor)
+            {
+                let destination = MovementDestination::Battlefield {
+                    controller: EntryController::Owner,
+                    arrival: BattlefieldArrival::default(),
+                };
+                // Each run contributes to the loop's one choice result. Move the
+                // gathered cards together after the loop has reserved their IDs.
+                let selected = ResultId(self.result);
+                let gather = self.for_each_object(objects, |context| {
+                    let graveyard = context.private_cards(
+                        EventZone::Graveyard,
+                        PlayerSet::One(context.player(owner)?),
+                        context.card_filter(cards)?,
+                    );
+                    let choice = context.effect(Operation::ChooseObjects {
+                        player: chooser.clone(),
+                        objects: graveyard,
+                        count: Count::AsManyAsCan(Expr::Constant(1)),
+                        constraints: vec![
+                            SelectionConstraint::Unpicked,
+                            SelectionConstraint::CanMoveTo {
+                                destination: destination.clone(),
+                            },
+                        ],
+                    });
+                    Ok(Program { instructions: vec![choice] })
+                })?;
+                let move_cards = self.effect(Operation::Move {
+                    objects: ObjectSet::Selected(selected),
+                    destination,
+                    qualifiers: Vec::new(),
+                });
+                return Ok(Instruction::Group(Program {
+                    instructions: vec![gather, move_cards],
+                }));
+            }
+        }
+        self.for_each_object(objects, |context| {
+            let instructions = actions
+                .iter()
+                .map(|action| context.action(action, actor))
+                .collect::<Result<_>>()?;
+            Ok(Program { instructions })
+        })
+    }
+
     /// Run `lower`'s body once per object; earlier bindings stay readable.
     fn for_each_object(
         &mut self,
@@ -306,7 +363,10 @@ impl Context {
             } => {
                 let mut condition = self.bind_check_recipe(condition)?;
                 if *negated {
-                    condition = Condition::Not(Box::new(condition));
+                    condition = match condition {
+                        Condition::Not(inner) => *inner,
+                        other => Condition::Not(Box::new(other)),
+                    };
                 }
                 self.conditional(
                     condition,

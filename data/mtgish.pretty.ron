@@ -1106760,22 +1106760,22 @@ Card(
           ),
           [
             PreventThatDamage,
-            CreateFutureTrigger(
-              AtTheBeginningOfTheNextEndStep,
-              ActionList([
-                PutCounters([
-                  NumberCountersOfTypeOnPermanent(
-                    TheAmountOfDamagePreventedThisWay,
-                    PTCounter(
-                      0,
-                      1,
-                    ),
-                    Ref_TargetPermanent,
-                  ),
-                ]),
-              ]),
-            ),
           ],
+        ),
+        CreateFutureTrigger(
+          AtTheBeginningOfTheNextEndStep,
+          ActionList([
+            PutCounters([
+              NumberCountersOfTypeOnPermanent(
+                TheTotalAmountOfDamagePrevented,
+                PTCounter(
+                  0,
+                  1,
+                ),
+                Ref_TargetPermanent,
+              ),
+            ]),
+          ]),
         ),
       ]),
     )),
@@ -1129454,28 +1129454,28 @@ Card(
           ),
           [
             PreventThatDamage,
-            If(
-              PermanentPassesFilter(
-                AnyTargetAsAPermanent,
-                IsCardtype(Creature),
-              ),
-              [
-                CreateFutureTrigger(
-                  AtTheBeginningOfTheNextEndStep,
-                  ActionList([
-                    PutCounters([
-                      NumberCountersOfTypeOnPermanent(
-                        TheAmountOfDamagePreventedThisWay,
-                        PTCounter(
-                          0,
-                          1,
-                        ),
-                        AnyTargetAsAPermanent,
-                      ),
-                    ]),
-                  ]),
-                ),
-              ],
+          ],
+        ),
+        If(
+          PermanentPassesFilter(
+            AnyTargetAsAPermanent,
+            IsCardtype(Creature),
+          ),
+          [
+            CreateFutureTrigger(
+              AtTheBeginningOfTheNextEndStep,
+              ActionList([
+                PutCounters([
+                  NumberCountersOfTypeOnPermanent(
+                    TheTotalAmountOfDamagePrevented,
+                    PTCounter(
+                      0,
+                      1,
+                    ),
+                    AnyTargetAsAPermanent,
+                  ),
+                ]),
+              ]),
             ),
           ],
         ),

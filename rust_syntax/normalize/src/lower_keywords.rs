@@ -127,7 +127,11 @@ impl Context {
                     ),
                     C::ItsOwnColors => objects(
                         ObjectKind::Any,
-                        ObjectFilter::SharesColorWith(ObjectRef::Source),
+                        ObjectFilter::SharesColorWith(if self.affected {
+                            ObjectRef::Affected
+                        } else {
+                            ObjectRef::Source
+                        }),
                     ),
                     C::ColorsOfPermanent(object) => objects(
                         ObjectKind::Any,

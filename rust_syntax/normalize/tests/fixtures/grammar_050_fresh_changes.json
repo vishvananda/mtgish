@@ -1,0 +1,25 @@
+{
+  "reference53_20261112_expected.json": {
+    "Tale of Katara and Toph": [
+      {
+        "path": "/0/args/changes/0/args/args/body/instructions/0/args/operation/args/placements/0/recipients/args/args/kind",
+        "before": "EventSubject",
+        "after": "Source"
+      }
+    ]
+  },
+  "keyword_payloads_v182.jsonl": {
+    "The Argent Etchings": [
+      {
+        "path": "/faces/0/abilities/0/args/chapters/0/args/body/instructions/0/args/operation/args/times/args",
+        "before": 2,
+        "after": 5
+      },
+      {
+        "path": "/faces/0/abilities/0/args/chapters/0/args/body/instructions/0/args/operation/args/body/args/action/Incubate/amount/args",
+        "before": 5,
+        "after": 2
+      }
+    ]
+  }
+}

@@ -4042,6 +4042,7 @@ type GameNumber =
 | { "_GameNumber": "TheAmountOfDamageDealtToPermanentThisTurn", "args": Permanent }
 | { "_GameNumber": "TheAmountOfDamageDealtToPermanentThisTurnBySources", "args": [Permanent, DamageSources] }
 | { "_GameNumber": "TheAmountOfDamagePreventedThisWay" }
+| { "_GameNumber": "TheTotalAmountOfDamagePrevented" }
 | { "_GameNumber": "TheAmountOfEnergyPaidOrLostByPlayersThisTurn", "args": Players }
 | { "_GameNumber": "TheAmountOfEnergyPaidThisWay" }
 | { "_GameNumber": "TheAmountOfEnergyPlayerHas", "args": Player }

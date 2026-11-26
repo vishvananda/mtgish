@@ -1,7 +1,7 @@
 # Component ownership
 
-The schema and contracts come from published `oracle-ir` 0.3.0 and
-`oracle-ir-contract` 0.3.0 (schema 192). MTGish does not own a second AST.
+The schema and contracts come from published `oracle-ir` 0.4.0 and
+`oracle-ir-contract` 0.4.1 (schema 193). Oracle Grammar owns the AST.
 
 | Repository | Responsibility |
 |---|---|

@@ -3714,6 +3714,7 @@
     "TheAmountOfDamageDealtToPermanentThisTurn({{PERMANENT}})": "",
     "TheAmountOfDamageDealtToPermanentThisTurnBySources({{PERMANENT}}, {{DAMAGE_SOURCES}})": "",
     "TheAmountOfDamagePreventedThisWay": "",
+    "TheTotalAmountOfDamagePrevented": "",
     "TheAmountOfEnergyPaidOrLostByPlayersThisTurn({{PLAYERS}})": "",
     "TheAmountOfEnergyPaidThisWay": "",
     "TheAmountOfEnergyPlayerHas({{PLAYER}})": "",

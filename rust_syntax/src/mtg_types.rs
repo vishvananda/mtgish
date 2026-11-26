@@ -4760,6 +4760,7 @@ pub enum GameNumber {
   TheAmountOfDamageDealtToPermanentThisTurn(Box<Permanent>),
   TheAmountOfDamageDealtToPermanentThisTurnBySources(Box<Permanent>, DamageSources),
   TheAmountOfDamagePreventedThisWay,
+  TheTotalAmountOfDamagePrevented,
   TheAmountOfEnergyPaidOrLostByPlayersThisTurn(Box<Players>),
   TheAmountOfEnergyPaidThisWay,
   TheAmountOfEnergyPlayerHas(Box<Player>),

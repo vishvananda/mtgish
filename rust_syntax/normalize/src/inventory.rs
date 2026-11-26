@@ -2259,6 +2259,12 @@ impl Inventory<'_> {
                 }
             }
             ObjectSet::Transition { phase, .. } => self.form("ObjectPhase", phase),
+            ObjectSet::TransitionWhere { phase, from, to, .. } => {
+                self.form("ObjectPhase", phase);
+                for zone in from.iter().chain(to) {
+                    self.form("EventZone", zone);
+                }
+            }
             ObjectSet::MovedBy { phase, player, .. } => {
                 self.form("ObjectPhase", phase);
                 self.player(player);
@@ -2351,6 +2357,7 @@ impl Inventory<'_> {
         self.form("Expr", e);
         match e {
             Expr::DamageBy(_)
+            | Expr::DamagePreventedBy(_)
             | Expr::ModesChosen(_)
             | Expr::AdditionalCostPaid(_)
             | Expr::DraftNoted { .. }

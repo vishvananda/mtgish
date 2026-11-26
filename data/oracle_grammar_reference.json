@@ -2,25 +2,25 @@
   "format_version": 1,
   "release": {
     "repository": "vishvananda/oracle-grammar",
-    "tag": "faces-oracle-20261112220158-s192-g0.3.4-r1",
-    "url": "https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261112220158-s192-g0.3.4-r1",
-    "manifest_url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261112220158-s192-g0.3.4-r1/manifest.json",
-    "manifest_sha256": "9bab862bf155f1bc51d0b8eecac754251c7cd6ab678564659cd662d2900ef05f",
-    "published_at": "2026-11-16T13:14:44Z"
+    "tag": "faces-oracle-20261112220158-s193-g0.5.0-r1",
+    "url": "https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261112220158-s193-g0.5.0-r1",
+    "manifest_url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261112220158-s193-g0.5.0-r1/manifest.json",
+    "manifest_sha256": "dd88f06aca8d7d462b71577249cd09a08ba756a49171ac9ba4c95ca4371c0f63",
+    "published_at": "2026-11-26T19:49:54Z"
   },
   "grammar": {
-    "commit": "568fdca6ae6bdce3fd76fd0e3ba1087145b8b354",
+    "commit": "ccfcb8487a84df790f0177fcdf939f0721fefbdd",
     "crate": "oracle-ir-grammar",
-    "inputs_sha256": "3fa380a5b3196d6d913f49a0e4b1d65c8697fbf0ce328bcb368e47a9bbd459cd",
-    "version": "0.3.4"
+    "inputs_sha256": "8a458543b24770fd0784df5e893d7a668d59d1945e2aaf33d621d6b4cc17e045",
+    "version": "0.5.0"
   },
   "model": {
     "packages": {
-      "oracle-ir": "0.3.0",
-      "oracle-ir-contract": "0.3.0",
-      "oracle-ir-grammar": "0.3.4"
+      "oracle-ir": "0.4.0",
+      "oracle-ir-contract": "0.4.1",
+      "oracle-ir-grammar": "0.5.0"
     },
-    "schema_version": 192
+    "schema_version": 193
   },
   "source_oracle": {
     "encoding": "jsonl-gzip",
@@ -35,15 +35,15 @@
     "sha256": "e3a0545f8b4377670692c96e33a397363ae35310f95859bb0a70a6cd04ef02cf"
   },
   "exporter": {
-    "commit": "568fdca6ae6bdce3fd76fd0e3ba1087145b8b354",
+    "commit": "ccfcb8487a84df790f0177fcdf939f0721fefbdd",
     "revision": 1
   },
   "counts": {
     "counts": {
-      "ambiguous": 750,
+      "ambiguous": 450,
       "limit": 0,
-      "refused": 16858,
-      "unique": 25071
+      "refused": 16731,
+      "unique": 25498
     },
     "gates": {
       "exact_wording": "not_run",
@@ -58,8 +58,8 @@
   "active_mtgish_source": {
     "version": "20261001.1",
     "oracle_json_sha256": "2281f3d715e8ee6127825154b31202918ef83a9d9a3641a0d23b0163ebea3065",
-    "source_ron_sha256": "7c1f493906004497a6682071481ddabf1ce15e9efc63834a904554ffd35a14a7",
+    "source_ron_sha256": "6796b10fa0eb19be34c2355d2e6a0dfcf504be7297de272af1758d77a58bd9a4",
     "adoption_records": 33529,
-    "approved_changed_records": 31
+    "approved_changed_records": 2
   }
 }

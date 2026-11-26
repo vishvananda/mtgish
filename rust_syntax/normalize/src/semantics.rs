@@ -5487,6 +5487,16 @@ impl Effects {
             ObjectSet::Transition { result, phase } | ObjectSet::MovedBy { result, phase, .. } => {
                 self.result_library(result, phase)
             }
+            ObjectSet::TransitionWhere { result, phase, from, to } => {
+                let zone = match phase {
+                    ObjectPhase::Before => from,
+                    ObjectPhase::After => to,
+                };
+                match zone {
+                    Some(zone) => matches!(zone, EventZone::Library),
+                    None => self.result_library(result, phase),
+                }
+            }
             ObjectSet::Created(_)
             | ObjectSet::Copies(_)
             | ObjectSet::Unpaid(_)

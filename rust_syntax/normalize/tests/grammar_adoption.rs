@@ -28,7 +28,7 @@ fn amendments_align_with_only_explicitly_reported_remaining_differences() {
         let expected = include_str!("fixtures/grammar_adoption_expected.jsonl")
             .lines()
             .map(|l| {
-                let c: UnifiedCard = serde_json::from_str(l).unwrap();
+                let c = mtgish_ast::migrate::read_json(l).unwrap();
                 (key(&c), c)
             })
             .collect::<BTreeMap<_, _>>();
@@ -54,6 +54,9 @@ fn amendments_align_with_only_explicitly_reported_remaining_differences() {
             };
             let (got, mut want) = (meaning(&actual.card), meaning(gold));
             checked += 1;
+            if got == want {
+                continue;
+            }
             // Keep unresolved reference/normalization differences explicit and
             // input checked. Neither production comparison nor gold is repaired.
             for entry in remaining.as_array().unwrap() {
@@ -177,5 +180,32 @@ fn player_iteration_keeps_your_library_and_linked_card_power_keeps_vehicles() {
                 other => panic!("unexpected control {other}"),
             }
         }
+    });
+}
+
+#[test]
+fn schema_193_corrections_agree_with_prepared_reference() {
+    corpus::on_large_stack(|| {
+        let mut gold = include_str!("fixtures/grammar_050_expected.jsonl")
+            .lines()
+            .map(|line| {
+                let card: mtgish_ast::ir::Card = serde_json::from_str(line).unwrap();
+                (card.name.clone(), card)
+            })
+            .collect::<BTreeMap<_, _>>();
+        for line in include_str!("fixtures/grammar_050.ronl").lines() {
+            let source: OracleCard = ron::from_str(line).unwrap();
+            let lowered = unified::lower(&source);
+            assert!(lowered.diagnostics.is_empty(), "{:?}", lowered.diagnostics);
+            for face in lowered.card.faces {
+                if let Some(expected) = gold.remove(&face.name) {
+                    let semantic = |card: &mtgish_ast::ir::Card| {
+                        serde_json::to_value(canonical::semantic_card(card).unwrap()).unwrap()
+                    };
+                    assert_eq!(semantic(&face), semantic(&expected), "{}", face.name);
+                }
+            }
+        }
+        assert!(gold.is_empty(), "Missing faces: {:?}", gold.keys());
     });
 }
