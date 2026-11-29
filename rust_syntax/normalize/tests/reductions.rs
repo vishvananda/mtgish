@@ -1,5 +1,5 @@
 //! Rows that decode to a typed form leave no primitive behind.
-use mtgish_ast::{ir::*, semantics};
+use mtgish_ast::{ir::*, mtg_types::CardType, semantics};
 
 fn filter(name: &str, operands: Vec<Operand>) -> ObjectFilter {
     semantics::reduce_filter(name.to_string(), operands)
@@ -76,6 +76,86 @@ fn numbers_and_conditions_are_typed() {
         );
     }
     assert!(semantics::reduce_player("PlayerToTheLeftOf", &[player()]).is_some());
+}
+
+#[test]
+fn more_permanents_requires_a_strict_lead_over_other_players() {
+    let reduce = |player, players| {
+        semantics::reduce_condition(
+            "Players::ControlsMorePermanentsThanEachPlayer".into(),
+            vec![
+                Operand::Player(player),
+                Operand::Players(players),
+                Operand::Objects(ObjectSet::battlefield(ObjectFilter::CardType(
+                    CardType::Creature,
+                ))),
+            ],
+        )
+    };
+    for players in [
+        PlayerSet::All,
+        PlayerSet::OthersThan(PlayerRef::AbilityController),
+    ] {
+        assert!(matches!(
+            reduce(PlayerRef::AbilityController, players),
+            Condition::Compare {
+                test: NumberTest::Compare {
+                    comparison: Comparison::Greater,
+                    value: Expr::AmongPlayers {
+                        players: PlayerSet::OthersThan(PlayerRef::AbilityController),
+                        aggregation: Aggregation::Maximum,
+                        ..
+                    },
+                },
+                ..
+            }
+        ));
+    }
+    let restricted = reduce(
+        PlayerRef::Active,
+        PlayerSet::OpponentsOf(PlayerRef::AbilityController),
+    );
+    let Condition::AllOf(checks) = restricted else {
+        panic!("expected a membership check and comparison");
+    };
+    let [Condition::PlayerIn {
+        player: PlayerRef::Active,
+        players: PlayerSet::OpponentsOf(PlayerRef::AbilityController),
+    }, Condition::AnyOf(lead)] = checks.as_slice()
+    else {
+        panic!("expected the candidate to belong to the supplied population");
+    };
+    let [Condition::Compare {
+        left: Expr::CountPlayers(PlayerSet::Intersection(rivals)),
+        test:
+            NumberTest::Compare {
+                comparison: Comparison::Equal,
+                value: Expr::Constant(0),
+            },
+    }, Condition::Compare {
+        test:
+            NumberTest::Compare {
+                comparison: Comparison::Greater,
+                value:
+                    Expr::AmongPlayers {
+                        players: PlayerSet::Intersection(compared),
+                        ..
+                    },
+            },
+        ..
+    }] = lead.as_slice()
+    else {
+        panic!("expected a sole member or a strict lead over the other members");
+    };
+    for set in [rivals, compared] {
+        assert!(matches!(
+            set.as_slice(),
+            [
+                PlayerSet::OpponentsOf(PlayerRef::AbilityController),
+                PlayerSet::OthersThan(PlayerRef::Active)
+            ]
+        ));
+    }
 }
 
 #[test]

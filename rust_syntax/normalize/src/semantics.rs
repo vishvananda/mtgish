@@ -1623,6 +1623,66 @@ fn simple_color(operand: &Operand) -> Option<ManaColor> {
     }
 }
 
+/// The tested player must be the sole leader in the supplied population.
+fn controls_more_permanents(
+    player: &PlayerRef,
+    players: &PlayerSet,
+    filter: ObjectFilter,
+) -> Condition {
+    let others = PlayerSet::OthersThan(player.clone());
+    let restricted = match players {
+        PlayerSet::All => false,
+        // Older Source rows supplied the comparison set explicitly.
+        PlayerSet::OthersThan(excluded) if same_player(excluded, player) => false,
+        _ => true,
+    };
+    let rivals = if restricted {
+        PlayerSet::Intersection(vec![players.clone(), others])
+    } else {
+        others
+    };
+    let controller = ObjectFilter::ControlledBy(PlayerSet::One(player.clone()));
+    let controlled_filter = match &filter {
+        ObjectFilter::Any => controller,
+        ObjectFilter::AllOf(terms) => {
+            let mut terms = terms.clone();
+            terms.push(controller);
+            ObjectFilter::AllOf(terms)
+        }
+        _ => ObjectFilter::AllOf(vec![filter.clone(), controller]),
+    };
+    // A sole member of a restricted population leads even with zero matches.
+    let no_rivals = restricted.then(|| Condition::Compare {
+        left: Expr::CountPlayers(rivals.clone()),
+        test: NumberTest::Compare {
+            comparison: Comparison::Equal,
+            value: Expr::Constant(0),
+        },
+    });
+    let lead = Condition::Compare {
+        left: Expr::CountObjects(Box::new(ObjectSet::battlefield(controlled_filter))),
+        test: NumberTest::Compare {
+            comparison: Comparison::Greater,
+            value: Expr::AmongPlayers {
+                players: rivals,
+                number: PlayerNumber::Permanents(Box::new(filter)),
+                aggregation: Aggregation::Maximum,
+            },
+        },
+    };
+    if let Some(no_rivals) = no_rivals {
+        Condition::AllOf(vec![
+            Condition::PlayerIn {
+                player: player.clone(),
+                players: players.clone(),
+            },
+            Condition::AnyOf(vec![no_rivals, lead]),
+        ])
+    } else {
+        lead
+    }
+}
+
 /// A row that compares a number the AST can already state.
 fn reduce_comparison(name: &str, operands: &[Operand]) -> Option<Condition> {
     use Operand::{Comparison as Than, Objects, Player};
@@ -1651,15 +1711,7 @@ fn reduce_comparison(name: &str, operands: &[Operand]) -> Option<Condition> {
         (
             "Players::ControlsMorePermanentsThanEachPlayer",
             [Player(p), Operand::Players(players), Objects(s)],
-        ) => compare(
-            count(controlled(p, s)?),
-            &Comparison::Greater,
-            &among(
-                players,
-                PlayerNumber::Permanents(Box::new(event_filter(s)?)),
-                Aggregation::Maximum,
-            ),
-        ),
+        ) => Some(controls_more_permanents(p, players, event_filter(s)?)),
         ("Players::ControlsLessPermanentThanPlayer", [Player(p), Player(other), Objects(s)]) => {
             compare(
                 count(controlled(p, s)?),

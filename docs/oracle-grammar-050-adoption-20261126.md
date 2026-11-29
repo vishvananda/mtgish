@@ -19,10 +19,10 @@ newly amended faces. The 224 remaining differences reflect the comparison
 against our pinned MTGish input. All 33,529 records in that input export
 without lowering diagnostics.
 
-Attribution covers all 244 newly amended faces. There are 160 faces with
-current upstream Source defects and 41 with adapter work still open.
-Current upstream Source already agrees on 21 faces and fixes at least one
-amended clause on 13, including some of those full agreements. The
+The initial attribution covered all 244 newly amended faces. It attributed
+160 faces to upstream Source and identified 41 with adapter work still open.
+The upstream Source checked in that audit agreed on 21 faces and fixed at
+least one amended clause on 13, including some of those full agreements. The
 [per-face results](oracle-grammar-050-adoption-20261126.proof.json) include
 the comparison state and ledger IDs.
 
@@ -60,6 +60,12 @@ changes and lowers the delayed count to the accumulated receipt from the
 exact shield it installed. This preserves the trigger when zero damage is
 prevented and accumulates multiple prevention events. [MTGish #144](https://github.com/i5jb/mtgish/issues/144)
 
+After the initial audit, upstream clarified that `ControlsMorePermanentsThanEachPlayer`
+selects the unique leader from its player population. The comparison operand
+in Oracle IR excludes the candidate when computing the maximum. Lowering applies
+this to Damping Engine, Thoughtbound Primoc, and Wild Mammoth, and accepts the
+older explicit exclusion used by Peer Pressure. [MTGish #310](https://github.com/i5jb/mtgish/issues/310#issuecomment-7263858045)
+
 ## Confirmed Source changes to report
 
 The following cases were checked against the actual Source exported by current
@@ -74,10 +80,7 @@ Source boundary.
 | U0078 | Cruel Reality | The sacrifice payer is the enchanted player, but the fallback loss of life has no player operand. Apply it to the same enchanted player. |
 | U0078 | Sleep | The untap restriction uses each object's controller and a tap receipt. Apply it during the targeted player's next untap step, to the creatures named by the tap instruction even if they were already tapped. |
 | U0079 | Anya, Merciless Angel | The indestructible condition compares against half that opponent's current life total. Use their starting life total, as the pump condition now does following #94. |
-| U0079 | Damping Engine | The comparison player set is AnyPlayer, which includes the candidate. Compare the candidate only against each other player. |
 | U0079 | Endless Detour | The graveyard mode targets only a card in the caster's graveyard. Allow a card in any graveyard and retain the owner's choice of destination. |
-| U0079 | Thoughtbound Primoc | The Wizards comparison includes the player being tested. Exclude that player from the comparison set. |
-| U0079 | Wild Mammoth | The creature comparison includes the player being tested. Exclude that player from the comparison set. |
 | U0080 | Not Forgotten | The graveyard-to-library action is also used when the owner picks top or bottom. Supply the spell's controller as the chooser for this card and keep the destination as the owner's library. |
 | U0080 | The Cyber-Controller | The milled-card move has no controller operand. Set the face-down creatures' battlefield controller to the ability controller. |
 | U0082 | Oko, the Trickster | The prevention shield protects the target creature that Oko copied. Put the shield on Oko itself. |
