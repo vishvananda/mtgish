@@ -1,6 +1,27 @@
 //! Complete amended faces, not name-specific substitutions in production.
-use mtgish_ast::{canonical, corpus, ir::UnifiedCard, mtg_types::OracleCard, unified, validate};
+use mtgish_ast::{
+    canonical, corpus,
+    ir::{Card, UnifiedCard},
+    migrate,
+    mtg_types::OracleCard,
+    unified, validate,
+};
+use serde_json::{json, Value};
 use std::collections::BTreeMap;
+
+fn migrate_reference_face(face: Value) -> Card {
+    let record = json!({
+        "schema_version": face["schema_version"],
+        "layout": "Card",
+        "faces": [face],
+        "data": [],
+    });
+    migrate::read_json(&record.to_string())
+        .unwrap()
+        .faces
+        .remove(0)
+}
+
 fn key(card: &UnifiedCard) -> Vec<String> {
     let mut names = card
         .faces
@@ -26,7 +47,6 @@ fn meaning(card: &UnifiedCard) -> serde_json::Value {
 #[test]
 fn grammar_050_adapter_amendments_agree_with_the_reference() {
     use mtgish_ast::oracle_export::{self, Request};
-    use serde_json::json;
 
     corpus::on_large_stack(|| {
         let sources = include_str!("fixtures/grammar_050_lowering.ronl")
@@ -51,6 +71,11 @@ fn grammar_050_adapter_amendments_agree_with_the_reference() {
             .unwrap();
         assert_eq!(*exile_guard, json!({"kind":"Any"}));
         *exile_guard = json!({"kind":"InZone","args":{"Shared":"Exile"}});
+        for request in &mut requests {
+            let expected = request.expected.take().unwrap();
+            request.expected =
+                Some(serde_json::to_value(migrate_reference_face(expected)).unwrap());
+        }
 
         let report = oracle_export::compare(&sources, &requests).unwrap();
         assert_eq!(report.input_faces, 41);
@@ -93,6 +118,15 @@ fn amendments_align_with_only_explicitly_reported_remaining_differences() {
             };
             let (got, mut want) = (meaning(&actual.card), meaning(gold));
             checked += 1;
+            if names == ["Currency Converter"] {
+                // Schema 229 can name the actual destination of one discarded card.
+                let reference = want.pointer_mut(concat!(
+                    "/0/0/args/body/instructions/0/args/body/instructions/0",
+                    "/args/operation/args/objects/args/args/objects/args/objects/args/kind",
+                )).unwrap();
+                assert_eq!(*reference, json!("Discarded"));
+                *reference = json!("EventDestination");
+            }
             if got == want {
                 continue;
             }
@@ -228,7 +262,7 @@ fn schema_193_corrections_agree_with_prepared_reference() {
         let mut gold = include_str!("fixtures/grammar_050_expected.jsonl")
             .lines()
             .map(|line| {
-                let card: mtgish_ast::ir::Card = serde_json::from_str(line).unwrap();
+                let card = migrate_reference_face(serde_json::from_str(line).unwrap());
                 (card.name.clone(), card)
             })
             .collect::<BTreeMap<_, _>>();

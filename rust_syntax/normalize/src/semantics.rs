@@ -2328,7 +2328,7 @@ pub fn reduce_player_rule(name: String, operands: Vec<Operand>) -> PlayerRule {
         |cards: ObjectSet, from, filter, cost, into_exile| PlayerRule::PlayPermissionWith {
             permission: Box::new(PlayerRule::PlayPermission {
                 cards,
-                from,
+                origins: CardPlayOrigins(vec![from]),
                 action: CardPlayAction::CastSpell,
                 filter,
             }),
@@ -2344,6 +2344,7 @@ pub fn reduce_player_rule(name: String, operands: Vec<Operand>) -> PlayerRule {
                 may_look: false,
                 then: None,
                 face_down: None,
+                cast_filter: None,
             },
         };
     let abilities = |spells: &ObjectFilter, from, nth_each_turn, abilities: &Operand| {
@@ -5296,6 +5297,24 @@ impl Effects {
                     | Operation::PutStickers { .. }
                     | Operation::RedistributeLife(_)
                     | Operation::PickFromHand { .. }
+                    | Operation::RemoveMarkedDamage { .. }
+                    | Operation::CreateTriggerRule { .. }
+                    | Operation::ChooseOracleDefinitionAtRandom { .. }
+                    | Operation::CopyOracleDefinition { .. }
+                    | Operation::PlanarRevealAndPlaneswalk { .. }
+                    | Operation::SearchPlanarDeck { .. }
+                    | Operation::ShufflePlanarDeck { .. }
+                    | Operation::PlaneswalkToSearchedPlane { .. }
+                    | Operation::ChoosePlaneAffiliations { .. }
+                    | Operation::CollectPlayerSuggestions { .. }
+                    | Operation::ChooseRevealThenJoinPlaneAffiliations { .. }
+                    | Operation::BecomeHeadChef { .. }
+                    | Operation::JoinRavnicanGuildFromEventSpell { .. }
+                    | Operation::ChooseFavoriteArt { .. }
+                    | Operation::GainPrintedResource { .. }
+                    | Operation::DraftExternalLoyaltyAbilities { .. }
+                    | Operation::GrantSubtypeSetsWhileCounter { .. }
+                    | Operation::PerformPhysicalAction { .. }
                     | Operation::Meld { .. } => {}
                     Operation::Seek { .. } | Operation::DrawThenDiscard { .. } => {
                         self.library = true
@@ -5310,6 +5329,11 @@ impl Effects {
                     }
                     Operation::AddMana { .. } => self.mana = true,
                     Operation::Draw { .. } | Operation::Mill { .. } => self.library = true,
+                    Operation::ExileLibraryUntil { .. } => {
+                        self.library = true;
+                        self.objects.insert(result.0, (true, false));
+                    }
+                    Operation::GiftOutsideCard { on_gift, .. } => self.program(on_gift),
                     Operation::Move {
                         objects,
                         destination,
@@ -5429,6 +5453,10 @@ impl Effects {
                     | Operation::CopyOnStack { .. }
                     | Operation::Retarget { .. }
                     | Operation::Clash { .. }
+                    | Operation::ClashEachOpponent { .. }
+                    | Operation::SearchForFavoriteArt { .. }
+                    | Operation::StartSubgame { .. }
+                    | Operation::ActivateMatchingAbilitiesInResolution { .. }
                     | Operation::Vote { .. }
                     | Operation::ChooseAction { .. }
                     | Operation::EffectOn { .. }
@@ -5458,6 +5486,8 @@ impl Effects {
                 Instruction::RepeatableWithLimit { body, .. }
                 | Instruction::ForEachObject { body, .. }
                 | Instruction::ForEachPlayer { body, .. }
+                | Instruction::ForEachPlayerInTurnOrder { body, .. }
+                | Instruction::ForEachPlayerInChosenOrder { body, .. }
                 | Instruction::Repeatable(body) => self.program(body),
                 Instruction::ChooseOne { options, .. } => {
                     options.iter().for_each(|option| self.program(option));
@@ -5492,6 +5522,7 @@ impl Effects {
             ObjectRef::Target { slot, .. } => self.targets.get(&slot.0).copied().unwrap_or(false),
             ObjectRef::Query { objects, .. } => self.objects_library(objects),
             ObjectRef::Result { result, phase, .. } => self.result_library(result, phase),
+            ObjectRef::MoveArrivalAt { zone, .. } => matches!(zone, EventZone::Library),
             ObjectRef::ChosenBy { result, .. } => self.result_library(result, &ObjectPhase::After),
             ObjectRef::Recorded { .. }
             | ObjectRef::Earlier { .. }
@@ -5560,7 +5591,9 @@ impl Effects {
             ObjectSet::Take { objects, .. }
             | ObjectSet::DraftRandom { objects, .. }
             | ObjectSet::DraftChosen { objects, .. } => self.objects_library(objects),
-            ObjectSet::Targets(slot) => self.targets.get(&slot.0).copied().unwrap_or(false),
+            ObjectSet::Targets(slot) | ObjectSet::TargetsFor { slot, .. } => {
+                self.targets.get(&slot.0).copied().unwrap_or(false)
+            }
             ObjectSet::Selected(result) | ObjectSet::Unselected(result) => {
                 self.result_library(result, &ObjectPhase::After)
             }
@@ -5580,6 +5613,18 @@ impl Effects {
             ObjectSet::Created(_)
             | ObjectSet::Copies(_)
             | ObjectSet::Unpaid(_)
+            | ObjectSet::FightParticipants(_)
+            | ObjectSet::EventGroupDeparture
+            | ObjectSet::ExileUntilMatches(_)
+            | ObjectSet::ChosenModeTargets
+            | ObjectSet::EventDepartureAuras
+            | ObjectSet::OracleCopies(_)
+            | ObjectSet::CounterRecipients(_)
+            | ObjectSet::Blighted(_)
+            | ObjectSet::ClashWinningCard
+            | ObjectSet::OutsideGiftedCard
+            | ObjectSet::PhysicalContacts { .. }
+            | ObjectSet::EntryPhysicalContacts
             | ObjectSet::SplicedOnto(_)
             | ObjectSet::TargetsOf(_)
             | ObjectSet::FromHistory { .. }
@@ -5615,6 +5660,7 @@ impl Effects {
                 | CostPart::ManaXBounded { .. }
                 | CostPart::UnattachFrom { .. }
                 | CostPart::EnergyOneOrMore
+                | CostPart::SpendPrintedResource { .. }
                 | CostPart::EachPlayerAction { .. }
                 | CostPart::ManaReducedForEach { .. }
                 | CostPart::ObjectAction { .. }

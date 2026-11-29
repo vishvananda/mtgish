@@ -3329,6 +3329,7 @@ impl Context {
                         may_look: false,
                         then: None,
                         face_down: None,
+                        cast_filter: None,
                     }),
                     group: None,
                 });

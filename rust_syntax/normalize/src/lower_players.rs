@@ -37,7 +37,7 @@ impl Context {
         let origin = |zone, players| Some(ZoneScope::Players { zone, players });
         let permission = |cards, from, action, filter| PlayerRule::PlayPermission {
             cards,
-            from,
+            origins: CardPlayOrigins(vec![from]),
             action,
             filter,
         };

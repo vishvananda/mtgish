@@ -3162,7 +3162,7 @@ fn a_play_permission_keeps_its_terms() {
     assert!(text.contains(r#""during":{"kind":"One""#), "{text}");
     let text = ability_json("SpellActions(ActionList([Exile([TheTopCardOfLibrary], []), CreatePlayerEffectUntil(You, [MayPlayOneCardFromAmongExiled(TheCardsExiledThisWay)], UntilEndOfTurn)]))");
     assert!(text.contains(r#""Total":1"#), "{text}");
-    assert!(text.contains(r#""from":"Exile""#), "{text}");
+    assert!(text.contains(r#""origins":["Exile"]"#), "{text}");
     let text = ability_json("PlayerEffect(You, [MayCastSpellsFromGraveyardForAdditionalCostWithEffect(IsCardtype(Creature), You, Forage, [EntersWithACounter(FinalityCounter)])])");
     assert!(text.contains(r#""Additional":{"kind":"Cost""#), "{text}");
     assert!(text.contains("EntersWithACounter"), "{text}");

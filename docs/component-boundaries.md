@@ -1,7 +1,8 @@
 # Component ownership
 
-The schema and contracts come from published `oracle-ir` 0.4.0 and
-`oracle-ir-contract` 0.4.1 (schema 193). Oracle Grammar owns the AST.
+The schema and contracts come from published `oracle-ir` and
+`oracle-ir-contract` 0.7.0 (schema 229). Oracle Grammar owns the AST. The
+comparison reference is the [Grammar 0.8.0 face bundle](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s229-g0.8.0-r1).
 
 | Repository | Responsibility |
 |---|---|

@@ -58,13 +58,16 @@ fn alternatives_cannot_be_used_as_scalar_numbers() {
 }
 #[test]
 #[cfg(target_pointer_width = "64")]
-fn common_node_size_budgets_keep_rare_payloads_out_of_line() {
-    assert!(std::mem::size_of::<Expr>() <= 96);
-    assert!(std::mem::size_of::<Condition>() <= 384);
-    assert!(std::mem::size_of::<ObjectFilter>() <= 168);
-    assert!(std::mem::size_of::<Operation>() <= 904);
-    assert!(std::mem::size_of::<Instruction>() <= 912);
-    assert!(std::mem::size_of::<Ability>() <= 1040);
+fn common_node_size_budgets_track_the_published_model() {
+    // Schema 229's inline player queries grew PlayerSet from 56 to 112 bytes.
+    // Keep the measured 0.7.0 bounds to catch any further growth.
+    assert!(std::mem::size_of::<PlayerSet>() <= 112);
+    assert!(std::mem::size_of::<Expr>() <= 136);
+    assert!(std::mem::size_of::<Condition>() <= 568);
+    assert!(std::mem::size_of::<ObjectFilter>() <= 264);
+    assert!(std::mem::size_of::<Operation>() <= 1368);
+    assert!(std::mem::size_of::<Instruction>() <= 1376);
+    assert!(std::mem::size_of::<Ability>() <= 1560);
     assert!(std::mem::size_of::<Announcement>() <= 32);
 }
 

@@ -194,17 +194,17 @@ fn land_allowances_zone_permissions_and_hand_restrictions_remain_independent() {
                 },
                 ..
             },
-            from: EventZone::Graveyard,
+            origins: CardPlayOrigins(origins),
             action: CardPlayAction::PlayLand,
             ..
-        }]
+        }] if matches!(origins.as_slice(), [EventZone::Graveyard])
     ));
     let future = card("Future Sight");
     let permissions = rules(&future);
     assert!(permissions.iter().any(|r| matches!(
         r,
         PlayerRule::PlayPermission {
-            from: EventZone::Library,
+            origins: CardPlayOrigins(origins),
             action: CardPlayAction::CastSpell,
             cards: ObjectSet::Take {
                 count: Expr::Constant(1),
@@ -212,7 +212,7 @@ fn land_allowances_zone_permissions_and_hand_restrictions_remain_independent() {
                 ..
             },
             ..
-        }
+        } if matches!(origins.as_slice(), [EventZone::Library])
     )));
     assert!(!permissions.iter().any(|r| matches!(
         r,
@@ -309,7 +309,7 @@ fn exact_exiled_incarnations_are_not_live_permissions_for_future_exiled_cards() 
         panic!()
     };
     assert!(
-        matches!(changes.as_slice(), [Change::PlayerRule(PlayerRule::PlayPermission { cards: ObjectSet::Transition { result: bound, phase: ObjectPhase::After }, from: EventZone::Exile, action: CardPlayAction::Either, .. })] if bound.0 == result.0)
+        matches!(changes.as_slice(), [Change::PlayerRule(PlayerRule::PlayPermission { cards: ObjectSet::Transition { result: bound, phase: ObjectPhase::After }, origins: CardPlayOrigins(origins), action: CardPlayAction::Either, .. })] if bound.0 == result.0 && matches!(origins.as_slice(), [EventZone::Exile]))
     );
     let broken = custom("SpellActions(ActionList([CreatePlayerEffectUntil(You,[MayPlayExiledCards(TheCardsExiledThisWay)],UntilEndOfTurn)]))").unwrap_err();
     assert!(broken.iter().any(|e| e.message.contains("no movement")));

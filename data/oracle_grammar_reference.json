@@ -2,48 +2,50 @@
   "format_version": 1,
   "release": {
     "repository": "vishvananda/oracle-grammar",
-    "tag": "faces-oracle-20261112220158-s193-g0.5.0-r1",
-    "url": "https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261112220158-s193-g0.5.0-r1",
-    "manifest_url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261112220158-s193-g0.5.0-r1/manifest.json",
-    "manifest_sha256": "dd88f06aca8d7d462b71577249cd09a08ba756a49171ac9ba4c95ca4371c0f63",
-    "published_at": "2026-11-26T19:49:54Z"
+    "tag": "faces-oracle-20261126100203-s229-g0.8.0-r1",
+    "url": "https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s229-g0.8.0-r1",
+    "manifest_url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261126100203-s229-g0.8.0-r1/manifest.json",
+    "manifest_sha256": "854abca932c92b3a0a2a6a3488c15db42c19cb0c593bcf0c49528f8a2691488d",
+    "published_at": "2026-11-28T22:35:26Z"
   },
   "grammar": {
-    "commit": "ccfcb8487a84df790f0177fcdf939f0721fefbdd",
+    "commit": "0056cd01683b535c5852192b91f8aa1b84e4b04e",
     "crate": "oracle-ir-grammar",
-    "inputs_sha256": "8a458543b24770fd0784df5e893d7a668d59d1945e2aaf33d621d6b4cc17e045",
-    "version": "0.5.0"
+    "inputs_sha256": "a22c4efaf59a4d7be6c170056c507ba85959829c07b806845c79fd6fcce6c2f4",
+    "version": "0.8.0"
   },
   "model": {
     "packages": {
-      "oracle-ir": "0.4.0",
-      "oracle-ir-contract": "0.4.1",
-      "oracle-ir-grammar": "0.5.0"
+      "oracle-ir": "0.7.0",
+      "oracle-ir-contract": "0.7.0",
+      "oracle-ir-grammar": "0.8.0"
     },
-    "schema_version": 193
+    "schema_version": 229
   },
   "source_oracle": {
     "encoding": "jsonl-gzip",
     "provider": "scryfall",
-    "sha256": "a44b7e9a00570d2c627188fcdf740921caa60c14b16d90fc4bc2302cf99a8ee7",
-    "snapshot_id": "20261112220158",
-    "url": "https://data.scryfall.io/oracle-cards/oracle-cards-20261112220158.jsonl.gz"
+    "sha256": "30f26d420de629a9c701e1ed5a6b3ebb72f19c1e32227036adadb8bee5b13e8e",
+    "snapshot_id": "20261126100203",
+    "url": "https://data.scryfall.io/oracle-cards/oracle-cards-20261126100203.jsonl.gz"
   },
   "population": {
-    "kind": "all",
-    "policy": "Complete original Scryfall Oracle bulk snapshot for release export; no rule authoring or held-out diagnostics.",
-    "sha256": "e3a0545f8b4377670692c96e33a397363ae35310f95859bb0a70a6cd04ef02cf"
+    "kind": "exclude_oracle_ids",
+    "policy": "Original Scryfall Oracle records after the reviewed MTGish exclusions at e8faef56112ef0c979f6174acadcfe3e21505dd6.",
+    "require_unique": true,
+    "sha256": "47f6efb6711e7814a2003ed46a3347ba25e9b1e7b6827812c115a364a750ad32",
+    "excluded_oracle_id_count": 5389
   },
   "exporter": {
-    "commit": "ccfcb8487a84df790f0177fcdf939f0721fefbdd",
+    "commit": "0056cd01683b535c5852192b91f8aa1b84e4b04e",
     "revision": 1
   },
   "counts": {
     "counts": {
-      "ambiguous": 450,
+      "ambiguous": 0,
       "limit": 0,
-      "refused": 16731,
-      "unique": 25498
+      "refused": 0,
+      "unique": 34888
     },
     "gates": {
       "exact_wording": "not_run",
@@ -52,7 +54,7 @@
       "typed_validation": true,
       "whole_input_native_parse": true
     },
-    "input_faces": 42679
+    "input_faces": 34888
   },
   "purpose": "Optional native-export audit; this bundle does not replace the frozen MTGish Oracle input.",
   "active_mtgish_source": {

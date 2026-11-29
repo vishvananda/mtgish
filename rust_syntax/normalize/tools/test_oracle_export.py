@@ -53,8 +53,11 @@ class ExportGateTests(unittest.TestCase):
     def test_population_selection_is_explicit_and_complete(self):
         records=self.records()
         self.assertEqual(gate.selected_records(records,{'kind':'oracle_ids','policy':'test','oracle_ids':['two']}),records[1:])
+        excluded={'kind':'exclude_oracle_ids','policy':'test','excluded_oracle_ids':['two']}
+        self.assertEqual(gate.selected_records(records,excluded),records[:1])
         for population in ({}, {'kind':'oracle_ids','policy':'test','oracle_ids':['missing']},
-                           {'kind':'oracle_ids','policy':'test','oracle_ids':['one','one']}):
+                           {'kind':'oracle_ids','policy':'test','oracle_ids':['one','one']},
+                           dict(excluded,excluded_oracle_ids=['missing'])):
             with self.assertRaises(ValueError): gate.selected_records(records,population)
 
     def test_requests_are_independent_json_lines(self):

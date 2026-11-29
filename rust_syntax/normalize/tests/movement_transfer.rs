@@ -119,8 +119,9 @@ fn every_captured_zone_change_normalizes_without_a_legacy_operation_and_roundtri
         movement::normalize_unified(&mut lowered.card);
         assert_eq!(before, serde_json::to_value(&lowered.card).unwrap());
         let bytes = bincode::encode_to_vec(&lowered.card, bincode::config::standard()).unwrap();
-        let (round, used): (UnifiedCard, usize) =
-            bincode::decode_from_slice(&bytes, bincode::config::standard()).unwrap();
+        let (round, used): (UnifiedCard, usize) = mtgish_ast::corpus::on_large_stack(|| {
+            bincode::decode_from_slice(&bytes, bincode::config::standard()).unwrap()
+        });
         assert_eq!(used, bytes.len());
         assert_eq!(before, serde_json::to_value(round).unwrap());
         records += 1;

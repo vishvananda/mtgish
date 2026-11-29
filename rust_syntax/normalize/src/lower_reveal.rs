@@ -65,6 +65,7 @@ impl Context {
             separator,
             chooser,
             objects: state.remaining(),
+            visibility: None,
         });
         let Instruction::Effect { result, .. } = &piles else {
             unreachable!()

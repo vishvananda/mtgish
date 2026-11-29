@@ -220,6 +220,10 @@ pub use crate::complete::{forms, named_forms, Forms};
 /// Fails loudly when the schema stops surviving serialization. Compares encoded
 /// bytes, which are deterministic, because this runs on every record.
 pub fn round_trip(card: &UnifiedCard) -> Result<(), String> {
+    crate::corpus::on_large_stack(|| encode_and_check(card))
+}
+
+fn encode_and_check(card: &UnifiedCard) -> Result<(), String> {
     let text = |e: &dyn std::fmt::Display| e.to_string();
     let config = bincode::config::standard();
     let encode = |value: &UnifiedCard| bincode::encode_to_vec(value, config);

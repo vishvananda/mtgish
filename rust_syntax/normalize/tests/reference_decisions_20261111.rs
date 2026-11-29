@@ -23,8 +23,9 @@ fn reviewed_repairs_normal_forms_and_retained_contracts_match_complete_programs(
             let lowered = unified::lower(&source);
             for card in &lowered.card.faces {
                 validate::card(card).unwrap_or_else(|e| panic!("{}: {e}", card.name));
-                let wanted: Vec<Ability> =
-                    serde_json::from_value(expected[&card.name].clone()).unwrap();
+                let mut wanted = expected[&card.name].clone();
+                fresh_producer::play_fields_tree(&mut wanted);
+                let wanted: Vec<Ability> = serde_json::from_value(wanted).unwrap();
                 fresh_producer::assert_named("reference_decisions_20261111_expected.json", &card.name,
                     &normalized(&wanted), &normalized(&card.abilities));
                 count += 1;

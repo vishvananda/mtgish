@@ -119,6 +119,7 @@ impl Context {
             may_look: false,
             then: None,
             face_down: None,
+            cast_filter: None,
         };
         let alternate = has("ForAlternateCastingCost")
             || has("ForAlternateCost")
@@ -206,7 +207,7 @@ impl Context {
         Ok(PlayerRule::PlayPermissionWith {
             permission: Box::new(PlayerRule::PlayPermission {
                 cards,
-                from,
+                origins: CardPlayOrigins(vec![from]),
                 action,
                 filter,
             }),
