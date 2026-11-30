@@ -66,6 +66,10 @@ in Oracle IR excludes the candidate when computing the maximum. Lowering applies
 this to Damping Engine, Thoughtbound Primoc, and Wild Mammoth, and accepts the
 older explicit exclusion used by Peer Pressure. [MTGish #310](https://github.com/i5jb/mtgish/issues/310#issuecomment-7263858045)
 
+North Star's Source form supplies the spell filter and one-use limit. The
+adapter lowers it as an any-type spending permission for the mana cost of
+one otherwise legal spell this turn, from any permitted zone. [MTGish #318](https://github.com/i5jb/mtgish/issues/318)
+
 ## Confirmed Source changes to report
 
 The following cases were checked against the actual Source exported by current
@@ -230,7 +234,6 @@ Source boundary.
 | U0179 | Guild Summit | The tap population includes all untapped Gates. Restrict it to Gates controlled by the ability controller. |
 | U0180 | Coalition Construct | The battlefield perpetual effect includes the source. Exclude the source from the “other creatures” population. |
 | U0181 | Berserker’s Frenzy | The high-roll branch encodes choosing how creatures block. Use the existing form for choosing both which creatures block and how they block. |
-| U0188 | North Star | The once-limited effect contains a CastASpell action. Encode one optional use of a mana-spending substitution, limited to the spell’s mana cost. Casting timing, eligibility and additional costs stay ordinary. The type/color wording was previously addressed in #64. |
 
 Some remaining differences have already been addressed in upstream Source.
 Sarulf now uses “less than or equal,” Artificial Evolution now names creature

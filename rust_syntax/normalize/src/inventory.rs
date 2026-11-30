@@ -2439,10 +2439,10 @@ impl Inventory<'_> {
                     self.expr(nth);
                 }
             }
-            PlayerRule::SpendManaAs { on, .. } => {
-                if let ManaPayment::Spells(filter) | ManaPayment::Abilities(filter) = on {
-                    self.filter(filter);
-                }
+            PlayerRule::SpendManaAs { on, .. } => self.mana_payment(on),
+            PlayerRule::SpendManaAsLimited { on, component, .. } => {
+                self.mana_payment(on);
+                self.form("ManaPaymentComponent", component);
             }
             PlayerRule::ActivationCost { abilities, .. } => self.filter(abilities),
             PlayerRule::Prohibit(action) => self.player_action(action),

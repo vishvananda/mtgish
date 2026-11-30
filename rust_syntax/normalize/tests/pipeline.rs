@@ -3169,6 +3169,39 @@ fn a_play_permission_keeps_its_terms() {
 }
 
 #[test]
+fn north_star_grants_one_mana_cost_payment_permission() {
+    let line = include_str!("fixtures/pipeline_generated.ronl")
+        .lines()
+        .find(|line| line.starts_with("Card(Name: \"North Star\","))
+        .unwrap();
+    let card = pipeline::finalize(&ron::from_str(line).unwrap()).unwrap();
+    let [Ability::Activated { body, .. }] = card.abilities.as_slice() else {
+        panic!("expected North Star's activated ability");
+    };
+    assert!(matches!(
+        body.instructions.as_slice(),
+        [Instruction::Effect {
+            operation: Operation::CreateContinuousEffect {
+                affected: EffectSubjects::Players(PlayerSet::One(PlayerRef::AbilityController)),
+                changes,
+                duration: Duration::EndOfTurn,
+                evaluation: EffectEvaluation::LiveObjects,
+                ..
+            },
+            ..
+        }] if matches!(
+            changes.as_slice(),
+            [Change::PlayerRule(PlayerRule::SpendManaAsLimited {
+                spend_as: SpendAs::AnyType,
+                on: ManaPayment::Spells(ObjectFilter::Any),
+                component: ManaPaymentComponent::ManaCost,
+                uses: 1,
+            })]
+        )
+    ));
+}
+
+#[test]
 fn each_payer_is_offered_and_the_refusers_are_counted() {
     let text = ability_json("SpellActions(ActionList([EachPlayerMustCost(Opponent, DiscardACard), DrawNumberCards(TheNumberOfPlayersThatDidntPayCost)]))");
     assert!(text.contains("PayCost"), "{text}");

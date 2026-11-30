@@ -63,6 +63,20 @@ impl Context {
             })
         };
         Ok(match value {
+            S::MayActionOnce(action) => {
+                // This Source form names the spell whose mana payment can use the permission.
+                let source::Action::CastASpellAndMaySpendManaAsThoughAnyTypeToCast(spells) =
+                    action.as_ref()
+                else {
+                    return Err(unsupported(value));
+                };
+                PlayerRule::SpendManaAsLimited {
+                    spend_as: SpendAs::AnyType,
+                    on: ManaPayment::Spells(self.spell_filter(spells)?),
+                    component: ManaPaymentComponent::ManaCost,
+                    uses: 1,
+                }
+            }
             S::MayPlayCardsFromTopOfLibrary => permission(
                 top(),
                 EventZone::Library,
