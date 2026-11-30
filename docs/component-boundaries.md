@@ -1,8 +1,17 @@
 # Component ownership
 
 The schema and contracts come from published `oracle-ir` and
-`oracle-ir-contract` 0.7.0 (schema 229). Oracle Grammar owns the AST. The
-comparison reference is the [Grammar 0.8.0 face bundle](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s229-g0.8.0-r1).
+`oracle-ir-contract` 0.8.0 (schema 230). Oracle Grammar owns the AST. The
+comparison reference is the [Grammar 0.9.0 face bundle](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s230-g0.9.0-r1).
+
+The 0.9.0 upgrade validated all 33,529 records from the frozen MTGish input.
+Fourteen records changed beyond the schema number, for ordered word replacement
+choices and counts of permanents that actually reached a graveyard. Of the
+release's 27 reviewed faces, four match after canonicalization and nine differ
+only in presentation. The remaining fourteen reflect MTGish Source differences:
+the frozen Artificial Evolution color-word encoding, Goblin Artisans
+([#355](https://github.com/i5jb/mtgish/issues/355)), and twelve Licids
+([#356](https://github.com/i5jb/mtgish/issues/356)).
 
 | Repository | Responsibility |
 |---|---|

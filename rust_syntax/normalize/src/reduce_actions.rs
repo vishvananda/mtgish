@@ -1504,6 +1504,7 @@ fn reduce_choice(actor: &PlayerSet, form: &str, operands: &[Operand]) -> Option<
             ChoiceTerms {
                 count: ChoiceCount::Exactly(Expr::Constant(2)),
                 except: vec![other.clone()],
+                ordered: true,
                 ..terms()
             },
         ),

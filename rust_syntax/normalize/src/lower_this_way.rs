@@ -275,15 +275,20 @@ impl Context {
                 property: Property::ManaValue,
                 aggregation: Aggregation::Sum,
             }),
-            S::TheNumberOfPermanentsPutIntoAPlayersGraveyardThisWay(p, players) => self
-                .this_way_count(
-                    Done::Graveyard,
-                    Before,
-                    Some(ObjectFilter::AllOf(vec![
+            S::TheNumberOfPermanentsPutIntoAPlayersGraveyardThisWay(p, players) => {
+                Ok(Expr::CountObjects(Box::new(ObjectSet::Matching {
+                    objects: Box::new(ObjectSet::TransitionWhere {
+                        result: self.done(Done::Graveyard)?,
+                        phase: Before,
+                        from: Some(EventZone::Battlefield),
+                        to: Some(EventZone::Graveyard),
+                    }),
+                    filter: ObjectFilter::AllOf(vec![
                         self.filter(p)?,
                         ObjectFilter::OwnedBy(self.players(players)?),
-                    ])),
-                ),
+                    ]),
+                })))
+            }
             S::TheNumberOfPermanentsThatDiedThisWay(p) => {
                 self.this_way_count(Done::Graveyard, Before, permanents(p)?)
             }

@@ -2283,6 +2283,7 @@ impl Inventory<'_> {
             | Change::TextOf { .. }
             | Change::ReplaceWord { .. }
             | Change::AddEnchantmentType(_)
+            | Change::SetEnchantmentTypes(_)
             | Change::SetLandType(_) => {}
             Change::EntersWithCounters { kind, amount } => {
                 self.form("CounterKind", kind);

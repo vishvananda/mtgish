@@ -543,6 +543,9 @@ pub fn reduce_action(actor: PlayerSet, name: String, operands: Vec<Operand>) -> 
         let mut terms = ChoiceTerms::ordinary(*count, operands);
         match (name.as_str(), terms.options.as_slice()) {
             ("Action::SecretlyChooseLibraryFilter", _) => terms.secret = true,
+            ("Action::ChooseTwoColorWords" | "Action::ChooseTwoBasicLandTypes", _) => {
+                terms.ordered = true;
+            }
             ("Action::ChooseANumberBetween", [Operand::Integer(first), Operand::Integer(last)]) => {
                 terms.options = if last.checked_sub(*first).is_some_and(|width| width <= 32) {
                     (*first..=*last).map(Operand::Integer).collect()

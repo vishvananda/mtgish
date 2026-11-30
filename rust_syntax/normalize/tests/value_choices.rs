@@ -1,5 +1,7 @@
 #[path = "support/epoch189.rs"]
 mod epoch189;
+#[path = "support/fresh_producer.rs"]
+mod fresh_producer;
 #[path = "support/query_aliases.rs"]
 mod query_aliases;
 use mtgish_ast::{
@@ -105,11 +107,11 @@ fn full_producer_records_keep_every_operand_except_declared_choice_schema() {
             let filter=objects["args"]["filter"].clone();
             *objects=json!({"kind":"Matching","args":{"objects":{"kind":"InZone","args":{"objects":{"kind":"Observed","args":revealed},"zone":"Hand"}},"filter":{"kind":"AllOf","args":[{"kind":"OwnedBy","args":owner},filter]}}});
         }
-        assert_eq!(
-            serde_json::to_value(&actual).unwrap(),
-            expected,
-            "{}",
-            actual.name
+        fresh_producer::assert_named(
+            "value_choices_before.jsonl",
+            &actual.name,
+            &expected,
+            &serde_json::to_value(&actual).unwrap(),
         );
         validate::card(&actual).unwrap();
         let unified = unified::lower(&source);
