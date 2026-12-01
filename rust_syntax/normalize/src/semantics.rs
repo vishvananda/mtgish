@@ -539,8 +539,11 @@ pub fn reduce_action(actor: PlayerSet, name: String, operands: Vec<Operand>) -> 
         .strip_prefix("Action::")
         .or_else(|| name.strip_prefix("ReplacementActionWouldEnter::"))
         .and_then(|form| VALUE_CHOICES.iter().find(|(row, ..)| *row == form));
-    if let Some((_, kind, count)) = choice {
+    if let Some((form, kind, count)) = choice {
         let mut terms = ChoiceTerms::ordinary(*count, operands);
+        if *form == "ChooseColors" {
+            terms.count = ChoiceCount::AtLeast(Expr::Constant(1));
+        }
         match (name.as_str(), terms.options.as_slice()) {
             ("Action::SecretlyChooseLibraryFilter", _) => terms.secret = true,
             ("Action::ChooseTwoColorWords" | "Action::ChooseTwoBasicLandTypes", _) => {
@@ -3962,16 +3965,15 @@ fn reduce_attack(name: &str, operands: &[Operand]) -> Option<EventSpec> {
             "WhenASingleCreatureAndANumberOfOtherCreaturesAttack",
             [Operand::Object(one), Compare(c, v), Objects(a)],
         ) => {
-            let Some(EventSpec::Batch {
-                event, per, count, ..
-            }) = batch(attack(Some(a), None, D::Any), BatchPer::Whole, Some((c, v)))
-            else {
-                return None;
-            };
+            let attackers = ObjectFilter::AnyOf(vec![
+                ObjectFilter::SameObject(one.clone()),
+                event_filter(a)?,
+            ]);
+            let total = Expr::add(v.clone(), Expr::Constant(1));
             Some(EventSpec::Batch {
-                event,
-                per,
-                count,
+                event: Box::new(EventSpec::Attack { attackers, by: None, defenders: D::Any }),
+                per: BatchPer::Whole,
+                count: Some((c.clone(), total)),
                 including: Some(one.clone()),
             })
         }
@@ -5272,7 +5274,12 @@ impl Effects {
                         });
                         self.prepared = saved;
                     }
+                    Operation::FirstWillingPayment { cost, .. } => {
+                        self.cost(cost);
+                    }
                     Operation::FlipCoin { .. }
+                    | Operation::NotePlayerFor { .. }
+                    | Operation::AssignOwner { .. }
                     | Operation::ChoosePowerToughness { .. }
                     | Operation::DuplicateCounters { .. }
                     | Operation::DistributeCounters { .. }
@@ -5525,7 +5532,10 @@ impl Effects {
             ObjectRef::Target { slot, .. } => self.targets.get(&slot.0).copied().unwrap_or(false),
             ObjectRef::Query { objects, .. } => self.objects_library(objects),
             ObjectRef::Result { result, phase, .. } => self.result_library(result, phase),
-            ObjectRef::MoveArrivalAt { zone, .. } => matches!(zone, EventZone::Library),
+            ObjectRef::MoveArrivalAt { zone, .. } | ObjectRef::MoveArrivalFrom { zone, .. } => {
+                matches!(zone, EventZone::Library)
+            }
+            ObjectRef::CurrentCard(object) => self.object_library(object),
             ObjectRef::ChosenBy { result, .. } => self.result_library(result, &ObjectPhase::After),
             ObjectRef::Recorded { .. }
             | ObjectRef::Earlier { .. }
@@ -5542,6 +5552,8 @@ impl Effects {
             | ObjectRef::Damage(_)
             | ObjectRef::Candidate
             | ObjectRef::AttachedTo(_)
+            | ObjectRef::AttachedToCurrentOrLastKnown(_)
+            | ObjectRef::PermanentFromCast(_)
             | ObjectRef::PairedWith(_)
             | ObjectRef::SoleTargetOf(_)
             | ObjectRef::TheOther { .. }
@@ -5663,6 +5675,7 @@ impl Effects {
                 | CostPart::ManaXBounded { .. }
                 | CostPart::UnattachFrom { .. }
                 | CostPart::EnergyOneOrMore
+                | CostPart::EnergyEqualToOwnManaValue
                 | CostPart::SpendPrintedResource { .. }
                 | CostPart::EachPlayerAction { .. }
                 | CostPart::ManaReducedForEach { .. }

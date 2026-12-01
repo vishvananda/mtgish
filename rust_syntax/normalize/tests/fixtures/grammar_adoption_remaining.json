@@ -180,5 +180,31 @@
         ]
       }
     ]
+  },
+  {
+    "names": [
+      "Imoen, Wily Trickster"
+    ],
+    "reason": "The 0.14.0 reference and current Source capture the affected objects at resolution. The historical reference used a live population.",
+    "changes": [
+      {
+        "path": "/0/1/args/body/instructions/0/args/body/instructions/2/args/operation/args/body/instructions/1/args/operation/args/evaluation",
+        "reference": "LiveObjects",
+        "source": "Snapshot"
+      }
+    ]
+  },
+  {
+    "names": [
+      "Sleep of the Dead"
+    ],
+    "reason": "The 0.14.0 reference and current Source capture the affected objects at resolution. The historical reference used a live population.",
+    "changes": [
+      {
+        "path": "/0/0/args/body/instructions/1/args/operation/args/evaluation",
+        "reference": "LiveObjects",
+        "source": "Snapshot"
+      }
+    ]
   }
 ]

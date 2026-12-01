@@ -188,7 +188,7 @@ fn soulcleaver_another_excludes_only_the_equipment_and_keeps_the_equipped_recipi
     let placement = &operation(&c, "PutCounters")["placements"][0];
     assert_eq!(
         placement["recipients"],
-        json!({"kind":"Objects","args":{"kind":"One","args":{"kind":"AttachedTo","args":{"kind":"Source"}}}})
+        json!({"kind":"Objects","args":{"kind":"One","args":{"kind":"AttachedToCurrentOrLastKnown","args":{"kind":"Source"}}}})
     );
     assert_eq!(placement["kind"], json!({"PowerToughness":[1,1]}));
 }

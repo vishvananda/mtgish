@@ -6102,6 +6102,7 @@
     "RemoveAllLandTypes": "",
     "RemoveCardtype({{CARDTYPE}})": "",
     "RemoveSupertype({{SUPERTYPE}})": "",
+    "ReplaceCardtypes([{{CARDTYPE}}, {{CARDTYPE}}])": "",
     "SetArtifactType({{CLUE}})": "",
     "SetCardtype({{CARDTYPE}})": "",
     "SetCardtypes([{{CARDTYPE}}, {{CARDTYPE}}])": "",

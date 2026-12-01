@@ -16,6 +16,16 @@ enum DamageTo<'a> {
     One(&'a source::SingleDamageRecipient),
 }
 
+fn damage_characteristic_filter(filter: &ObjectFilter) -> bool {
+    match filter {
+        ObjectFilter::CardType(_) | ObjectFilter::Subtype(_) => true,
+        ObjectFilter::AllOf(filters) => filters.iter().any(damage_characteristic_filter),
+        ObjectFilter::AnyOf(filters) => filters.iter().all(damage_characteristic_filter),
+        ObjectFilter::Not(filter) => damage_characteristic_filter(filter),
+        _ => false,
+    }
+}
+
 impl Context {
     fn damage_shape(
         &self,
@@ -26,7 +36,17 @@ impl Context {
         // The prevented recipient is the event's subject, as for "that creature".
         let (source_kind, sources) = match from {
             DamageFrom::Anything => (ObjectKind::Any, ObjectFilter::Any),
-            DamageFrom::Permanents(p) => (ObjectKind::Permanent, self.filter(p)?),
+            DamageFrom::Permanents(p) => {
+                let filter = self.filter(p)?;
+                // A characteristic condition applies to the damage source's
+                // event information, including sources outside the battlefield.
+                let kind = if !matches!(kind, DamageKind::Combat) && damage_characteristic_filter(&filter) {
+                    ObjectKind::Any
+                } else {
+                    ObjectKind::Permanent
+                };
+                (kind, filter)
+            }
             DamageFrom::Permanent(p) => (
                 ObjectKind::Permanent,
                 ObjectFilter::SameObject(self.object(p)?),

@@ -28,7 +28,7 @@ pub fn assert_abilities(baseline: &str, name: &str, saved: &Value, fresh: &Value
     );
 }
 
-fn reviewed(baseline: &str, name: &str, saved: &Value) -> Value {
+pub fn reviewed(baseline: &str, name: &str, saved: &Value) -> Value {
     let mut expected = saved.clone();
     play_fields_tree(&mut expected);
     for data in [include_str!("../fixtures/reference_remaining30_fresh_changes.json"),
@@ -41,7 +41,8 @@ fn reviewed(baseline: &str, name: &str, saved: &Value) -> Value {
         include_str!("../fixtures/grammar_021_fresh_changes.json"),
         include_str!("../fixtures/grammar_adoption_fresh_changes.json"),
         include_str!("../fixtures/grammar_050_fresh_changes.json"),
-        include_str!("../fixtures/grammar_090_fresh_changes.json")] {
+        include_str!("../fixtures/grammar_090_fresh_changes.json"),
+        include_str!("../fixtures/grammar_014_fresh_changes.json")] {
         let reviewed: Value=serde_json::from_str(data).unwrap();
         if let Some(changes) = reviewed[baseline][name].as_array() {
             for change in changes {

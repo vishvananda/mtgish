@@ -45,6 +45,7 @@ fn all_58_independent_proposals_have_only_reviewed_producer_changes() {
                 fresh_producer::assert_named("reference58_expected_20261110.json", &card.name, &want, &actual);
                 continue;
             }
+            let want = fresh_producer::reviewed("reference58_expected_20261110.json", &card.name, &want);
             if actual != want {
                 if let Ok(dir)=std::env::var("REFERENCE_FIX_EVIDENCE") {
                     std::fs::write(format!("{dir}/{}.actual.json",card.name),serde_json::to_vec_pretty(&actual).unwrap()).unwrap();

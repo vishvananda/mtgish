@@ -9508,6 +9508,8 @@ pub enum StaticLayerEffect {
   // A rule change can share a static ability with characteristic changes.
   // Preserve printed order without splitting one ability into several.
   Rule(Box<PermanentRule>),
+  // Explicit loss of prior card types, including artifact-creature changes.
+  ReplaceCardtypes(Vec<CardType>),
 }
 
 // ------------------------------------------------------------------------- //

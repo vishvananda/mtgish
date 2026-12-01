@@ -805,13 +805,7 @@ fn reduce_tail_condition(form: &str, operands: &[Operand]) -> Option<Condition> 
         ("PermanentPutInGraveyardPassesFilter", [Term { form, .. }])
             if form == "WasntSacrificed" =>
         {
-            matches(
-                ObjectRef::EventSubject,
-                ObjectFilter::Not(Box::new(history(
-                    ObjectHistory::Sacrificed,
-                    ObjectWindow::ThisTurn,
-                ))),
-            )
+            Condition::Not(Box::new(Condition::EventWasSacrifice))
         }
         ("PermanentPutInGraveyardPassesFilter", [cards]) => {
             matches(ObjectRef::EventSubject, card_term(cards)?)

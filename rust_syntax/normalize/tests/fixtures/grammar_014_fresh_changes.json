@@ -1,0 +1,161 @@
+{
+  "ability_expansion_before.jsonl": {
+    "Bronzehide Lion": [
+      {
+        "path": "/faces/0/abilities/1/args/body/instructions/0/args/operation/args/destination/Battlefield/arrival/states/0/Changes/4/args/args/body/instructions/0/args/operation/args/affected/Objects/args/kind",
+        "before": "AttachedTo",
+        "after": "AttachedToCurrentOrLastKnown"
+      }
+    ]
+  },
+  "entry_internals_v181.jsonl": {
+    "Illithid Harvester": [
+      {
+        "path": "/faces/1/abilities/0/args/body/instructions/1/args/operation/args/evaluation",
+        "before": "LiveObjects",
+        "after": "Snapshot"
+      }
+    ]
+  },
+  "entry_payloads_v182.jsonl": {
+    "Illithid Harvester": [
+      {
+        "path": "/faces/1/abilities/0/args/body/instructions/1/args/operation/args/evaluation",
+        "before": "LiveObjects",
+        "after": "Snapshot"
+      }
+    ]
+  },
+  "keyword_payloads_v182.jsonl": {
+    "Carry Away": [
+      {
+        "path": "/faces/0/abilities/1/args/body/instructions/0/args/operation/args/action/Unattach/object/kind",
+        "before": "AttachedTo",
+        "after": "AttachedToCurrentOrLastKnown"
+      }
+    ]
+  },
+  "mode_policies_v183.jsonl": {
+    "Blinding Beam": [
+      {
+        "path": "/faces/0/abilities/0/args/paid/args/announcement/modes/options/1/body/instructions/0/args/operation/args/evaluation",
+        "before": "LiveObjects",
+        "after": "Snapshot"
+      },
+      {
+        "path": "/faces/0/abilities/0/args/unpaid/args/announcement/modes/options/1/body/instructions/0/args/operation/args/evaluation",
+        "before": "LiveObjects",
+        "after": "Snapshot"
+      }
+    ]
+  },
+  "movement_destinations_v185.jsonl": {
+    "Abduction": [
+      {
+        "path": "/faces/0/abilities/1/args/body/instructions/0/args/operation/args/objects/args/kind",
+        "before": "AttachedTo",
+        "after": "AttachedToCurrentOrLastKnown"
+      }
+    ],
+    "Strangling Grasp": [
+      {
+        "path": "/faces/0/abilities/1/args/body/instructions/0/args/operation/args/players/args/args/kind",
+        "before": "AttachedTo",
+        "after": "AttachedToCurrentOrLastKnown"
+      },
+      {
+        "path": "/faces/0/abilities/1/args/body/instructions/1/args/operation/args/players/args/args/kind",
+        "before": "AttachedTo",
+        "after": "AttachedToCurrentOrLastKnown"
+      }
+    ]
+  },
+  "reference53_20261112_expected.json": {
+    "Ward of Piety": [
+      {
+        "path": "/1/args/body/instructions/0/args/operation/args/event/Damage/recipients/Objects/args/kind",
+        "before": "AttachedTo",
+        "after": "AttachedToCurrentOrLastKnown"
+      }
+    ]
+  },
+  "reference58_expected_20261110.json": {
+    "Captain America, Skybound": [
+      {
+        "path": "/2/args/event/Batch/event/Attack/attackers/kind",
+        "before": "CardType",
+        "after": "AnyOf"
+      },
+      {
+        "path": "/2/args/event/Batch/event/Attack/attackers/args",
+        "before": "Creature",
+        "after": [
+          {
+            "kind": "CardType",
+            "args": "Creature"
+          },
+          {
+            "kind": "SameObject",
+            "args": {
+              "kind": "Source"
+            }
+          }
+        ]
+      },
+      {
+        "path": "/2/args/event/Batch/count/1/args",
+        "before": 2,
+        "after": 3
+      }
+    ],
+    "Mistform Mask": [
+      {
+        "path": "/1/args/body/instructions/1/args/operation/args/affected/Objects/args/kind",
+        "before": "AttachedTo",
+        "after": "AttachedToCurrentOrLastKnown"
+      }
+    ]
+  },
+  "reference_decisions_20261111_expected.json": {
+    "Ward of Piety": [
+      {
+        "path": "/1/args/body/instructions/0/args/operation/args/event/Damage/recipients/Objects/args/kind",
+        "before": "AttachedTo",
+        "after": "AttachedToCurrentOrLastKnown"
+      }
+    ]
+  },
+  "result_membership_before.jsonl": {
+    "Flickerform": [
+      {
+        "path": "/faces/0/abilities/1/args/body/instructions/0/args/operation/args/objects/args/0/args/kind",
+        "before": "AttachedTo",
+        "after": "AttachedToCurrentOrLastKnown"
+      },
+      {
+        "path": "/faces/0/abilities/1/args/body/instructions/0/args/operation/args/objects/args/1/args/filter/args/1/args/args/kind",
+        "before": "AttachedTo",
+        "after": "AttachedToCurrentOrLastKnown"
+      }
+    ]
+  },
+  "value_choices_before.jsonl": {
+    "Dream Coat": [
+      {
+        "path": "/abilities/1/args/body/instructions/0/args/operation/args/terms/count",
+        "before": "AnyNumber",
+        "after": {
+          "AtLeast": {
+            "kind": "Constant",
+            "args": 1
+          }
+        }
+      },
+      {
+        "path": "/abilities/1/args/body/instructions/1/args/operation/args/affected/Objects/args/kind",
+        "before": "AttachedTo",
+        "after": "AttachedToCurrentOrLastKnown"
+      }
+    ]
+  }
+}

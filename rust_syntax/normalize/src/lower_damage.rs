@@ -12,6 +12,10 @@ impl Context {
         while let EventSpec::FirstEachTurn(inner) | EventSpec::Filtered { event: inner, .. } = phase {
             phase = inner;
         }
+        self.source_departure = matches!(phase, EventSpec::Object {
+            event: ObjectEvent::LeavesBattlefield,
+            objects: ObjectFilter::SameObject(ObjectRef::Source),
+        });
         self.upkeep_trigger = matches!(
             phase,
             EventSpec::Turn {

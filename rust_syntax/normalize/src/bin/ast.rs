@@ -29,7 +29,7 @@ fn run() -> Result<()> {
         [command,input] if command=="canonical-ir" => {
             // The map addresses this exact input epoch. A migration needs its
             // own site map; silently upgrading first would mislabel the origins.
-            let value=mtgish_ast::json_input::value(&std::fs::read_to_string(input)?)?;
+            let value=mtgish_ast::json_input::value(&std::fs::read_to_string(input)?)?.to_json();
             let card:mtgish_ast::ir::UnifiedCard=serde_json::from_value(value.clone())?;
             if serde_json::to_value(&card)?!=value {return Err("unknown or missing IR fields".into());}
             let mapped=mtgish_ast::canonical::mapped_unified(&card)?;

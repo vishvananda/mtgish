@@ -1121,12 +1121,12 @@ fn the_top_card_moves_only_if_it_matches() {
 }
 
 #[test]
-fn a_chosen_colors_read_any_number() {
+fn a_chosen_colors_read_requires_at_least_one() {
     let (kind, terms) = value_choice(
         "SpellActions(Targeted([TargetPermanent(AnyPermanent)], ActionList([ChooseColors, CreatePermanentLayerEffect(Ref_TargetPermanent, [SetColor(TheChosenColors)])])))",
     );
     assert_eq!(kind, ValueKind::Color);
-    assert!(matches!(terms.count, ChoiceCount::AnyNumber));
+    assert!(matches!(terms.count, ChoiceCount::AtLeast(Expr::Constant(1))));
 }
 
 #[test]

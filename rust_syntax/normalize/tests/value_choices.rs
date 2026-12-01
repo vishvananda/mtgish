@@ -65,7 +65,7 @@ fn default_one_any_number_and_exact_zero_are_distinct() {
         );
     }
     let choices = choices(&card("Dream Coat").1);
-    assert!(matches!(choices[0].1.count, ChoiceCount::AnyNumber));
+    assert!(matches!(choices[0].1.count, ChoiceCount::AtLeast(Expr::Constant(1))));
     let default = serde_json::to_value(ChoiceTerms::default()).unwrap();
     let any = serde_json::to_value(ChoiceTerms::ordinary(0, vec![])).unwrap();
     assert_ne!(default["count"], any["count"]);

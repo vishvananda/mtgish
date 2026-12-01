@@ -6,6 +6,11 @@ use mtgish_ast::{copying, ir::*, keyword_actions, mode_policies, movement};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+fn upgrade_fields(owner: &str, value: &mut Value) -> Result<(), String> {
+    use oracle_ir_contract::value::Input;
+    value.edit_semantic(|semantic| movement::legacy::upgrade_fields(owner, semantic))
+}
+
 #[derive(Deserialize)]
 struct OldShape {
     power_toughness: Operand,
@@ -132,7 +137,7 @@ impl OldMovement {
             Self::Conjure(_) => "Operation::Conjure",
         };
         let mut value = serde_json::to_value(self).unwrap();
-        movement::legacy::upgrade_fields(owner, &mut value).unwrap();
+        upgrade_fields(owner, &mut value).unwrap();
         serde_json::from_value(value).unwrap()
     }
 }
@@ -246,12 +251,12 @@ pub fn json(value: &mut Value) {
                     .entry("terms")
                     .or_insert_with(|| serde_json::to_value(MovementTerms::default()).unwrap());
             }
-            movement::legacy::upgrade_fields(&format!("Operation::{kind}"), value).unwrap();
+            upgrade_fields(&format!("Operation::{kind}"), value).unwrap();
         }
     }
     for variant in ["Move", "CanMoveTo"] {
         if value.get(variant).and_then(|v| v.get("entry")).is_some() {
-            movement::legacy::upgrade_fields(
+            upgrade_fields(
                 if variant == "Move" {
                     "CostPart::Move"
                 } else {
@@ -531,7 +536,7 @@ pub fn ron<T: serde::de::DeserializeOwned>(input: &str) -> T {
             Upgrade::CostMove => {
                 let old = OldCostMove::deserialize(&mut de).unwrap();
                 let mut value = json!({"Move":{"selections":old.selections,"destination":old.destination,"entry":old.entry,"face_down":old.face_down}});
-                movement::legacy::upgrade_fields("CostPart::Move", &mut value).unwrap();
+                upgrade_fields("CostPart::Move", &mut value).unwrap();
                 let cost: CostPart = serde_json::from_value(value).unwrap();
                 let rendered = ron::to_string(&cost).unwrap();
                 ("", rendered.strip_prefix("Move").unwrap().to_string())
@@ -539,7 +544,7 @@ pub fn ron<T: serde::de::DeserializeOwned>(input: &str) -> T {
             Upgrade::MoveConstraint => {
                 let old = OldMoveConstraint::deserialize(&mut de).unwrap();
                 let mut value = json!({"CanMoveTo":{"destination":old.destination,"entry":old.entry,"face_down":old.face_down}});
-                movement::legacy::upgrade_fields("SelectionConstraint::CanMoveTo", &mut value)
+                upgrade_fields("SelectionConstraint::CanMoveTo", &mut value)
                     .unwrap();
                 let constraint: SelectionConstraint = serde_json::from_value(value).unwrap();
                 let rendered = ron::to_string(&constraint).unwrap();

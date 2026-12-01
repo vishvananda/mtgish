@@ -464,6 +464,18 @@ impl Inventory<'_> {
     fn operation(&mut self, op: &Operation) {
         self.form("Operation", op);
         match op {
+            Operation::FirstWillingPayment { players, cost } => {
+                self.players(players);
+                self.cost(cost);
+            }
+            Operation::NotePlayerFor { object, player } => {
+                self.object(object);
+                self.player(player);
+            }
+            Operation::AssignOwner { object, owner } => {
+                self.object(object);
+                self.player(owner);
+            }
             Operation::RemoveMarkedDamage { objects } => self.objects(objects),
             Operation::CreateTriggerRule {
                 abilities,
@@ -974,6 +986,7 @@ impl Inventory<'_> {
                 self.players(actor);
                 match ballot {
                     Ballot::Words(_) => {}
+                    Ballot::Colors(colors) => colors.iter().for_each(|color| self.form("ManaColor", color)),
                     Ballot::Players(players) => self.players(players),
                     Ballot::Objects(objects) | Ballot::UpToOne(objects) => self.objects(objects),
                     Ballot::GraveyardCards(cards) => self.filter(cards),
@@ -1377,6 +1390,13 @@ impl Inventory<'_> {
                     self.form("TokenWords", &token.words);
                     let definition = match &token.recipe {
                         TokenRecipe::Defined(definition) => definition,
+                        TokenRecipe::DefinedWithMana { definition, mana_cost } => {
+                            self.form("TokenRecipe", &"DefinedWithMana");
+                            for symbol in mana_cost {
+                                self.form("ManaSymbol", symbol);
+                            }
+                            definition
+                        }
                         TokenRecipe::Copy { object, .. } => {
                             self.form("TokenRecipe", &"Copy");
                             self.object(object);
@@ -1733,7 +1753,7 @@ impl Inventory<'_> {
     fn protection(&mut self, quality: &Protection) {
         self.form("Protection", quality);
         match quality {
-            Protection::EachNotedCreatureType => {}
+            Protection::EachNotedCreatureType | Protection::EachWinningColor => {}
             Protection::Objects { kind, filter } => {
                 self.form("ObjectKind", kind);
                 self.filter(filter);
@@ -1905,6 +1925,7 @@ impl Inventory<'_> {
                 | CostPart::ManaAnyNumberOfTimes(_)
                 | CostPart::RevealChoice(_)
                 | CostPart::EnergyOneOrMore
+                | CostPart::EnergyEqualToOwnManaValue
                 | CostPart::ManaFromTreasure(_)
                 | CostPart::ShuffleFromHand
                 | CostPart::ManaCostReduced { .. } => {}
@@ -2206,6 +2227,7 @@ impl Inventory<'_> {
                 self.form("AttackCheck", ignore);
                 self.defenders(defenders);
             }
+            RuleChange::CantGainControl(players) => self.players(players),
             RuleChange::BlockWhileTapped => {}
             RuleChange::BlockCapacity(capacity) => {
                 self.form("BlockCapacity", capacity);
@@ -2224,6 +2246,7 @@ impl Inventory<'_> {
         self.form("Change", c);
         match c {
             Change::ChosenName => {}
+            Change::ReplaceCardTypes(types) => types.iter().for_each(|kind| self.form("CardType", kind)),
             Change::Continuing { changes, until } => {
                 self.duration(until);
                 changes.iter().for_each(|c| self.change(c));
@@ -2520,7 +2543,11 @@ impl Inventory<'_> {
         if let ObjectRef::Query { objects, .. } = r {
             self.objects(objects);
         }
-        if let ObjectRef::AttachedTo(attachment) | ObjectRef::PairedWith(attachment) = r {
+        if let ObjectRef::AttachedTo(attachment)
+            | ObjectRef::AttachedToCurrentOrLastKnown(attachment)
+            | ObjectRef::CurrentCard(attachment)
+            | ObjectRef::PairedWith(attachment) = r
+        {
             self.object(attachment);
         }
         if let ObjectRef::Result { phase, .. } = r {
@@ -2534,8 +2561,11 @@ impl Inventory<'_> {
             self.objects(objects);
             self.form("SequenceEnd", end);
         }
-        if let ObjectRef::MoveArrivalAt { zone, .. } = r {
+        if let ObjectRef::MoveArrivalAt { zone, .. } | ObjectRef::MoveArrivalFrom { zone, .. } = r {
             self.form("EventZone", zone);
+        }
+        if let ObjectRef::MoveArrivalFrom { departure, .. } = r {
+            self.object(departure);
         }
     }
     fn objects(&mut self, r: &ObjectSet) {
@@ -2667,11 +2697,19 @@ impl Inventory<'_> {
             self.recipients(recipient);
         }
         if let PlayerRef::AsOf { moment, player } = r {
-            if let Moment::LastEvent { event, window } = moment.as_ref() {
+            self.moment(moment);
+            self.player(player);
+        }
+    }
+    fn moment(&mut self, moment: &Moment) {
+        self.form("Moment", moment);
+        match moment {
+            Moment::LastEvent { event, window } => {
                 self.event(event);
                 self.form("HistoryWindow", window);
             }
-            self.player(player);
+            Moment::StartOfTurnContaining(point) => self.moment(point),
+            _ => {}
         }
     }
     fn players(&mut self, r: &PlayerSet) {
@@ -2946,6 +2984,7 @@ impl Inventory<'_> {
                     self.counter(k);
                 }
             }
+            Expr::EntryLifePaid(object) => self.object(object),
             Expr::Constant(_) | Expr::AnnouncedX | Expr::EventAmount | Expr::EventActivationX => {}
         }
     }
@@ -2969,6 +3008,10 @@ impl Inventory<'_> {
     fn filter(&mut self, f: &ObjectFilter) {
         self.form("ObjectFilter", f);
         match f {
+            ObjectFilter::ControlledContinuouslySince { player, since } => {
+                self.player(player);
+                self.moment(since);
+            }
             ObjectFilter::AssimilatedWith(object) => self.object(object),
             ObjectFilter::CommanderOf(player) => self.player(player),
             ObjectFilter::NameMatches(name) => self.form("NameMatch", name),
@@ -3050,6 +3093,7 @@ impl Inventory<'_> {
                     | ObjectWindow::SinceLastUpkeepOf(player)
                     | ObjectWindow::SinceLastTurnOf(player)
                     | ObjectWindow::LastCombatOf(player) => self.player(player),
+                    ObjectWindow::TurnOf(moment) => self.moment(moment),
                     _ => {}
                 }
             }
@@ -3300,6 +3344,7 @@ impl Inventory<'_> {
                     | ObjectWindow::SinceLastUpkeepOf(player)
                     | ObjectWindow::SinceLastTurnOf(player)
                     | ObjectWindow::LastCombatOf(player) => self.player(player),
+                    ObjectWindow::TurnOf(moment) => self.moment(moment),
                     _ => {}
                 }
             }
@@ -3381,6 +3426,8 @@ impl Inventory<'_> {
                 self.number_test(test);
             }
             Condition::CoinFlip { outcome, .. } => self.form("CoinOutcome", outcome),
+            Condition::PlayerPaymentChosen { player, .. } => self.player(player),
+            Condition::EventWasSacrifice | Condition::PaymentAlternative { .. } => {},
         }
     }
     fn duration(&mut self, d: &Duration) {
@@ -3389,7 +3436,7 @@ impl Inventory<'_> {
             Duration::WhileFaceUpPlane(plane) => self.object(plane),
             Duration::UntilEvent(event) => self.event(event),
             Duration::While(condition) => self.condition(condition),
-            Duration::WhileItMatches(filter) => self.filter(filter),
+            Duration::WhileItMatches(filter) | Duration::WhileCastPermanentMatches { filter, .. } => self.filter(filter),
             Duration::ThroughNextTurn
             | Duration::ExtraCombat(_)
             | Duration::UntilStateBasedActionsChecked

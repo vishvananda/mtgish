@@ -1,3 +1,5 @@
+#[path = "support/fresh_producer.rs"]
+mod fresh_producer;
 use mtgish_ast::{canonical, human, migrate, mtg_types, unified, validate};
 use serde_json::{json, Value};
 
@@ -39,7 +41,11 @@ fn all_captured_entry_payloads_upgrade_exactly_to_fresh_source() {
             assert_eq!(mapped.source_version, 181);
             assert!(mapped.map.introduced.is_empty());
             let after = serde_json::to_value(&mapped.card).unwrap();
-            assert_eq!(after, serde_json::to_value(&expected).unwrap(), "{name}");
+            fresh_producer::assert_matches(
+                "entry_internals_v181.jsonl",
+                &after,
+                &serde_json::to_value(&expected).unwrap(),
+            );
             for (origin, targets) in &mapped.map.sites {
                 for target in targets {
                     assert_eq!(
@@ -106,7 +112,11 @@ fn schema_182_entries_do_not_repeat_the_older_payload_migration() {
             let source=sources.iter().find(|s|mtgish_ast::corpus::Identity::of(s).unwrap().names.iter().any(|n|n==name)).unwrap();
             let mapped=migrate::mapped_read_json(line).unwrap_or_else(|e|panic!("{name}: {e}"));
             assert_eq!(mapped.source_version,182);
-            assert_eq!(serde_json::to_value(mapped.card).unwrap(),serde_json::to_value(unified::lower(source).card).unwrap(),"{name}");
+            fresh_producer::assert_matches(
+                "entry_payloads_v182.jsonl",
+                &serde_json::to_value(mapped.card).unwrap(),
+                &serde_json::to_value(unified::lower(source).card).unwrap(),
+            );
             count+=1;
         }
         assert_eq!(count,16);

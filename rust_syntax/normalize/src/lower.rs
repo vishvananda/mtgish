@@ -99,6 +99,9 @@ enum RequiredEffectOutcome {
 #[derive(Default, Clone)]
 struct Context {
     upkeep_trigger: bool,
+    /// The host of an attachment can be read from its last battlefield view
+    /// while an action resolves. Standing effects and event matchers read it live.
+    resolving_actions: bool,
     prepared: crate::pipeline::PreparedRecipes,
     /// Set only by `unified_face`. A failed action becomes `Operation::Named`.
     lenient: bool,
@@ -124,6 +127,7 @@ struct Context {
     /// contract preserves it, retain the old IsPermanent type qualification.
     retain_permanent_type_guard: bool,
     event: crate::semantics::EventBindings,
+    source_departure: bool,
     created_tokens: Option<ResultId>,
     /// The original host named by an attachment action or attached-token entry.
     attachment_host: Option<ObjectRef>,
@@ -365,6 +369,14 @@ impl Done {
 }
 
 impl Context {
+    fn attached_host(&self, attachment: ObjectRef) -> ObjectRef {
+        if self.resolving_actions && !self.announcing {
+            ObjectRef::AttachedToCurrentOrLastKnown(Box::new(attachment))
+        } else {
+            ObjectRef::AttachedTo(Box::new(attachment))
+        }
+    }
+
     fn departed_aura(&self) -> Result<ObjectRef> {
         if !self.event.enchanted_left {
             return Err(invalid(
@@ -1059,7 +1071,7 @@ impl Context {
             S::Trigger_ThatOtherPermanent | S::Trigger_ThatOtherCreature if self.event.other => {
                 return Ok(ObjectRef::EventOther)
             }
-            S::HostPermanent => return Ok(ObjectRef::AttachedTo(Box::new(ObjectRef::Source))),
+            S::HostPermanent => return Ok(self.attached_host(ObjectRef::Source)),
             S::HostPermanentOf(p) => return Ok(ObjectRef::AttachedTo(Box::new(self.object(p)?))),
             S::EachPermanentEffect_It if self.granted_source => return Ok(ObjectRef::Source),
             S::ActionPermanent | S::ApplyPermanentEffect_It | S::EachPermanentEffect_It
@@ -1197,9 +1209,7 @@ impl Context {
             S::ThePlayerThatChoseTheMode => PlayerRef::ModeChooser,
             S::ActionPlayer if self.payer.is_some() => self.payer.clone().unwrap(),
             S::ActionPlayer if self.acting.is_some() => self.acting.clone().unwrap(),
-            S::HostController => PlayerRef::ControllerOf(Box::new(ObjectRef::AttachedTo(
-                Box::new(ObjectRef::Source),
-            ))),
+            S::HostController => PlayerRef::ControllerOf(Box::new(self.attached_host(ObjectRef::Source))),
             S::TheActivePlayer => PlayerRef::Active,
             S::HostPlayer => PlayerRef::EnchantedBy(Box::new(ObjectRef::Source)),
             S::ControllerOfPermanent(p) => PlayerRef::ControllerOf(Box::new(self.object(p)?)),
@@ -2887,6 +2897,10 @@ impl Context {
                 S::SetCreatureType(t) => T::SetCreatureType(t.clone()),
                 S::SetCreatureTypes(t) => T::SetCreatureTypes(t.clone()),
                 S::AddCardtype(t) => T::AddCardtype(t.clone()),
+                S::ReplaceCardtypes(types) => {
+                    changes.push(Change::ReplaceCardTypes(types.clone()));
+                    continue;
+                }
                 S::AddAbility(a) => T::AddAbility(a.clone()),
                 S::SetColor(c) => T::SetColor(c.clone()),
                 S::AddColor(c) => T::AddColor(c.clone()),
@@ -3134,6 +3148,22 @@ impl Context {
     }
 
     fn action(&mut self, value: &source::Action, actor: &PlayerSet) -> Result<Instruction> {
+        if let source::Action::PutExiledCardOntoBattlefield(source::CardInExile::TheExiledCard, flags) = value {
+            if self.source_departure && self.exiled.is_none() && self.paid_exile().is_none() {
+                let PlayerSet::One(player) = actor else {
+                    return Err(invalid("a linked return needs one actor"));
+                };
+                let (destination, entry) = self.move_entry(flags, player.clone())?;
+                let movement = crate::movement::move_to(
+                    self.exiled_with_source(),
+                    destination,
+                    entry,
+                    false,
+                    MovementTerms::default(),
+                ).map_err(|message| invalid(&message))?;
+                return Ok(self.effect(movement));
+            }
+        }
         if let source::Action::CreatePerpetualTriggeredCardEffect(_) = value {
             let operation = self.perpetual(value, None).ok_or_else(|| {
                 invalid("a perpetual triggered-card effect requires a moved card")
@@ -5051,22 +5081,11 @@ impl Context {
                 let mut took = None;
                 let offer = self.for_each_object(objects, |context| {
                     let players = context.players(players)?;
-                    let offer = context.for_each_player(players, |context, each| {
-                        let PlayerSet::One(payer) = each else {
-                            return Err(invalid("a payment has one payer"));
-                        };
-                        let cost = context.cost_for(cost, payer)?;
-                        let payment = context.effect(Operation::PayCost {
-                            cost,
-                            player: payer.clone(),
-                            optional: true,
-                        });
-                        if let Instruction::Effect { result, .. } = &payment {
-                            context.took = Some(result.clone());
-                        }
-                        Ok(payment)
-                    })?;
-                    took = context.took.clone();
+                    let cost = context.cost_for(cost, &PlayerRef::Acting)?;
+                    let offer = context.effect(Operation::FirstWillingPayment { players, cost });
+                    if let Instruction::Effect { result, .. } = &offer {
+                        took = Some(result.clone());
+                    }
                     Ok(Program {
                         instructions: vec![offer],
                     })
@@ -6015,6 +6034,13 @@ impl Context {
     }
 
     fn actions(&mut self, value: &source::Actions) -> Result<Program> {
+        let previous = std::mem::replace(&mut self.resolving_actions, true);
+        let result = self.resolving_program(value);
+        self.resolving_actions = previous;
+        result
+    }
+
+    fn resolving_program(&mut self, value: &source::Actions) -> Result<Program> {
         // A limit on the X this ability pays or announces, as in "X can't be 0".
         if let source::Actions::X(allowed, body) | source::Actions::WithX(allowed, body) = value {
             let form = match value {

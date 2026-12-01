@@ -205,21 +205,28 @@ fn compare_face(request: &Request, index: &BTreeMap<Key, Vec<LoweredFace>>) -> V
         validate::card(&b)?;
         let a = serde_json::to_value(a).map_err(|e| e.to_string())?;
         let b = serde_json::to_value(b).map_err(|e| e.to_string())?;
-        let semantic_equal = if a == b {
-            true
+        let semantic_difference = if a == b {
+            None
         } else {
-            serde_json::to_value(canonical::semantic_card(&local.face)?).map_err(|e| e.to_string())?
-                == serde_json::to_value(canonical::semantic_card(&expected)?).map_err(|e| e.to_string())?
+            let local = serde_json::to_value(canonical::semantic_card(&local.face)?)
+                .map_err(|e| e.to_string())?;
+            let expected = serde_json::to_value(canonical::semantic_card(&expected)?)
+                .map_err(|e| e.to_string())?;
+            first_difference(&local, &expected, "")
         };
-        Ok((raw_local, raw_expected, a, b, semantic_equal))
+        Ok((raw_local, raw_expected, a, b, semantic_difference))
     })();
-    let (raw_local, raw_expected, local, expected, semantic_equal) = match result {
+    let (raw_local, raw_expected, local, expected, semantic_difference) = match result {
         Ok(values) => values,
         Err(why) => return fail(row, "canonicalization_error", why),
     };
     row["canonical_equal"] = json!(local == expected);
     row["exact_equal"] = json!(raw_local == raw_expected);
+    let semantic_equal = semantic_difference.is_none();
     row["semantic_equal"] = json!(semantic_equal);
+    if let Some(difference) = semantic_difference {
+        row["semantic_difference"] = difference;
+    }
     let status = if raw_local == raw_expected {
         "equal"
     } else if local == expected {
@@ -293,9 +300,8 @@ fn read_requests(mut reader: impl BufRead) -> corpus::Result<Vec<Request>> {
         }
         let row = std::str::from_utf8(&row)?.trim();
         if !row.is_empty() {
-            requests.push(serde_json::from_value(crate::json_input::wrapped_value(
-                row,
-            )?)?);
+            let value = crate::json_input::wrapped_value(row)?.to_json();
+            requests.push(serde_json::from_value(value)?);
         }
     }
 }
