@@ -9,6 +9,9 @@ use mtgish_ast::{
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
+#[path = "support/fresh_producer.rs"]
+mod fresh_producer;
+
 fn migrate_reference_face(face: Value) -> Card {
     let record = json!({
         "schema_version": face["schema_version"],
@@ -73,8 +76,13 @@ fn grammar_050_adapter_amendments_agree_with_the_reference() {
         *exile_guard = json!({"kind":"InZone","args":{"Shared":"Exile"}});
         for request in &mut requests {
             let expected = request.expected.take().unwrap();
-            request.expected =
-                Some(serde_json::to_value(migrate_reference_face(expected)).unwrap());
+            let expected = serde_json::to_value(migrate_reference_face(expected)).unwrap();
+            let expected = fresh_producer::reviewed(
+                "grammar_050_lowering_reference.jsonl",
+                &request.name,
+                &expected,
+            );
+            request.expected = Some(expected);
         }
 
         let report = oracle_export::compare(&sources, &requests).unwrap();
@@ -117,6 +125,11 @@ fn amendments_align_with_only_explicitly_reported_remaining_differences() {
                 continue;
             };
             let (got, mut want) = (meaning(&actual.card), meaning(gold));
+            want = fresh_producer::reviewed(
+                "grammar_adoption_expected.jsonl",
+                &names.join(" // "),
+                &want,
+            );
             checked += 1;
             if names == ["Currency Converter"] {
                 // Schema 229 can name the actual destination of one discarded card.

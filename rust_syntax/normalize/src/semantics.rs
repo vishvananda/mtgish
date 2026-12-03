@@ -3835,7 +3835,13 @@ fn stack_filter(operand: &Operand) -> Option<ObjectFilter> {
                 }),
             ])))
         }
-        ("AbilityOfPermanent" | "AbilityOfAPermanent" | "AbilityOfASource", [source]) => {
+        ("AbilityOfAPermanent", [source]) => {
+            ObjectFilter::AbilityOf(Box::new(ObjectFilter::AllOf(vec![
+                objects(source)?,
+                ObjectFilter::InZone(ZoneScope::Shared(EventZone::Battlefield)),
+            ])))
+        }
+        ("AbilityOfPermanent" | "AbilityOfASource", [source]) => {
             ObjectFilter::AbilityOf(Box::new(objects(source)?))
         }
         ("NotAnAbilityOfAPermanent", [source]) => ObjectFilter::Not(Box::new(

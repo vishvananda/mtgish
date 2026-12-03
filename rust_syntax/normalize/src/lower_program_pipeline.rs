@@ -226,8 +226,10 @@ impl Context {
                                 continue;
                             }
                         }
-                        instructions.push(self.program_instruction(a, actor)
-                            .map_err(|e| e.at(format!("actions[{i}]")))?);
+                        let mut instruction = self.program_instruction(a, actor)
+                            .map_err(|e| e.at(format!("actions[{i}]")))?;
+                        Self::bind_sequence_reference(&instructions, &mut instruction);
+                        instructions.push(instruction);
                     }
                     Ok(instructions)
                 })();
@@ -690,6 +692,92 @@ impl Context {
         Ok(Program {
             instructions: vec![instruction],
         })
+    }
+
+    fn bind_sequence_reference(previous: &[Instruction], instruction: &mut Instruction) {
+        let Instruction::Effect { operation, .. } = instruction else {
+            return;
+        };
+        match (previous, operation) {
+            // Two populations were selected for a simultaneous exchange. The
+            // second count reads the first selection, and neither selection
+            // can be replaced by the player who controls it.
+            (
+                [.., Instruction::Effect {
+                    result: first_pick,
+                    operation: Operation::ChooseObjects { count: Count::UpTo(_), .. },
+                }, Instruction::Effect {
+                    result: second_pick,
+                    operation: Operation::ChooseObjects { count: Count::AsManyAsCan(amount), .. },
+                }],
+                Operation::Exchange { kind: ExchangeKind::Control, first, second, until: None },
+            ) if matches!(amount, Expr::CountObjects(objects) if matches!(
+                objects.as_ref(),
+                ObjectSet::InZone { objects, zone: EventZone::Battlefield }
+                    if matches!(objects.as_ref(), ObjectSet::Selected(pick) if pick.0 == first_pick.0)
+            )) && matches!(first.as_ref(), Operand::Objects(ObjectSet::Selected(pick)) if pick.0 == second_pick.0)
+                && matches!(second.as_ref(), Operand::Player(_)) =>
+            {
+                **first = Operand::Objects(ObjectSet::Selected(first_pick.clone()));
+                **second = Operand::Objects(ObjectSet::Selected(second_pick.clone()));
+            }
+            // After separating one exiled card, the return refers to the
+            // rest of the choice pool even if the chosen card never left exile.
+            (
+                [.., Instruction::Effect {
+                    result: picked,
+                    operation: Operation::ChooseObjects {
+                        objects: candidates, count: Count::AsManyAsCan(Expr::Constant(1)), ..
+                    },
+                }, Instruction::Effect {
+                    operation: Operation::Move {
+                        objects: ObjectSet::InZone { objects: separated, zone: EventZone::Exile },
+                        destination: MovementDestination::Library { position: LibraryPosition::Bottom, .. },
+                        ..
+                    },
+                    ..
+                }],
+                Operation::Move {
+                    objects: ObjectSet::InZone { objects, zone: EventZone::Exile },
+                    destination: MovementDestination::Battlefield { .. },
+                    ..
+                },
+            ) if matches!(separated.as_ref(), ObjectSet::One(ObjectRef::Result {
+                result, phase: ObjectPhase::After, index: 0,
+            }) if result.0 == picked.0)
+                && serde_json::to_value(candidates).ok() == serde_json::to_value(&**objects).ok() =>
+            {
+                **objects = ObjectSet::Unselected(picked.clone());
+            }
+            // A sacrifice from a target group followed by counters on the
+            // other members reads the actual sacrifice's pre-move objects.
+            (
+                [.., Instruction::Effect {
+                    result,
+                    operation: Operation::Sacrifice {
+                        objects: ObjectSet::Targets(sacrificed),
+                        choose: Some(Count::AsManyAsCan(Expr::Constant(1))), ..
+                    },
+                }],
+                Operation::PutCounters { placements },
+            ) => {
+                if let [CounterPlacement {
+                    recipients: Recipients::Objects(ObjectSet::Targets(slot)),
+                    selection: None, ..
+                }] = placements.as_slice() {
+                    if slot.0 == sacrificed.0 {
+                        placements[0].recipients = Recipients::Objects(ObjectSet::Difference {
+                            objects: Box::new(ObjectSet::Targets(slot.clone())),
+                            excluding: Box::new(ObjectSet::Transition {
+                                result: result.clone(),
+                                phase: ObjectPhase::Before,
+                            }),
+                        });
+                    }
+                }
+            }
+            _ => {}
+        }
     }
 
     fn join_token_placements(

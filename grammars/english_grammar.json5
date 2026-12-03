@@ -4884,7 +4884,7 @@
     "defending player is poisoned": "PlayerPassesFilter({{DefendingPlayer}}, HasACounterOfType(PoisonCounter))"
   },
   "{{Condition(ThatActivatedAbility)}}": {
-    "it isn't a mana ability": "ActivatedAbilityPassesFilter({{ThatActivatedAbility}}, ManaAbility)"
+    "it isn't a mana ability": "ActivatedAbilityPassesFilter({{ThatActivatedAbility}}, NonManaAbility)"
   },
   "{{Condition(ThatEnteringCreature)}}": {
     "that creature entered from a graveyard or you cast it from a graveyard": "EnteringPermanentPassesFilter(Or([EnteredFromAPlayersGraveyard(AnyPlayer), CastByPlayerFromAnyPlayersGraveyard(You, AnyPlayer)]))"
@@ -17877,7 +17877,7 @@
     "Target {{Permanent}}'s owner puts it on their choice of the top or bottom of their library. You create a Mutagen token": "Targeted([TargetPermanent({{Permanent[0]}})], ActionList([PlayerAction(OwnerOfPermanent(Ref_TargetPermanent), ReturnPermanentToTopOrBottomOfLibrary(Ref_TargetPermanent)), CreateTokens([MutagenToken], [])]))",
     "Target {{Permanent}}'s owner puts it on their choice of the top or bottom of their library. You create {{a}} {{PT}} {{CreatureToken}} with {{Hasable}}": "Targeted([TargetPermanent({{Permanent[0]}})], ActionList([PlayerAction(OwnerOfPermanent(Ref_TargetPermanent), ReturnPermanentToTopOrBottomOfLibrary(Ref_TargetPermanent)), CreateTokens([TokenWithPT({{PT[0]}}, {{CreatureToken[0]}}, [{{Hasable[0]}}])], [])]))",
     "Target {{Permanent}}'s owner shuffles it into their library": "Targeted([TargetPermanent({{Permanent[0]}})], ActionList([ShufflePermanentIntoLibrary(Ref_TargetPermanent)]))",
-    "Target {{Permanent}}'s owner shuffles it into their library, then faces a villainous choice - They lose {{Digits}} life, or they shuffle another {{Permanent}} they own into their library": "Targeted([TargetPermanent({{Permanent[0]}})], ActionList([ShufflePermanentIntoLibrary(Ref_TargetPermanent), PlayerAction(OwnerOfPermanent(Ref_TargetPermanent), FaceAVillianousChoice([[PlayerAction(ActionPlayer, LoseLife({{Digits[0]}}))], [PlayerAction(ActionPlayer, ShuffleAPermanentIntoLibrary(And([{{Permanent[1]}}, OwnedByAPlayer(SinglePlayer(ActionPlayer))])))]]))]))",
+    "Target {{Permanent}}'s owner shuffles it into their library, then faces a villainous choice - They lose {{Digits}} life, or they shuffle another {{Permanent}} they own into their library": "Targeted([TargetPermanent({{Permanent[0]}})], ActionList([ShufflePermanentIntoLibrary(Ref_TargetPermanent), PlayerAction(OwnerOfPermanent(Ref_TargetPermanent), FaceAVillianousChoice([[PlayerAction(ActionPlayer, LoseLife({{Digits[0]}}))], [PlayerAction(ActionPlayer, ShuffleAPermanentIntoLibrary(And([Other(Ref_TargetPermanent), {{Permanent[1]}}, OwnedByAPlayer(SinglePlayer(ActionPlayer))])))]]))]))",
     "Target {{SpecificCard}} in your graveyard gains flashback until end of turn. The flashback cost is equal to its mana cost": "Targeted([TargetGraveyardCard(And([{{SpecificCard[0]}}, InAPlayersGraveyard(SinglePlayer(You))]))], ActionList([CreateGraveyardCardEffectUntil(Ref_TargetGraveyardCard, [AddAbility([Flashback(ItsManaCost)])], UntilEndOfTurn)]))",
     "Target {{SpecificCard}} in your graveyard perpetually gains \"{{PerpetualQuotedAbility}}\"": "Targeted([TargetGraveyardCard(And([{{SpecificCard[0]}}, InAPlayersGraveyard(SinglePlayer(You))]))], ActionList([CreatePerpetualGraveyardCardEffect(Ref_TargetGraveyardCard, [AddAbility([{{PerpetualQuotedAbility[0]}}])])]))",
     "The Ring tempts you. Search your library for a card that shares a color with {{a}} {{Permanent}}, reveal it, put it into your hand, then shuffle": "ActionList([TemptWithRing, SearchLibrary([FindACardOfType(SharesAColorWithAPermanent({{Permanent[0]}})), RevealFoundCards, PutFoundCardsIntoHand, Shuffle])])",
@@ -18639,7 +18639,7 @@
     "{{ThisPermanent}} gets {{PTMod}} for every {{Number}} cards in your graveyard":
       "PermanentLayerEffect(ThisPermanent, [AdjustPTForEach({{PTMod[0]}}, DivideRoundedDown(TheNumberOfGraveyardCards(InAPlayersGraveyard(SinglePlayer(You))), {{Number[0]}}))])",
     "Each other creature you control gets {{PTMod}} as long as it's not attacking or blocking":
-      "EachPermanentLayerEffect(And([Other(ThisPermanent), IsCardtype(Creature), Not(Or([IsAttacking, IsBlocking]))]), [AdjustPT({{PTMod[0]}})])",
+      "EachPermanentLayerEffect(And([Other(ThisPermanent), IsCardtype(Creature), ControlledByAPlayer(SinglePlayer(You)), Not(Or([IsAttacking, IsBlocking]))]), [AdjustPT({{PTMod[0]}})])",
     "{{Permanents}} get {{PTMod}} for each other {{Zombie}} you control and can't be blocked by monocolored creatures":
       "EachPermanentLayerEffect({{Permanents[0]}}, [AdjustPTForEach({{PTMod[0]}}, TheNumberOfPermanentsOnTheBattlefield(And([Other(ThisPermanent), IsCreatureType({{Zombie[0]}}), ControlledByAPlayer(SinglePlayer(You))])))]), EachPermanentRuleEffect({{Permanents[0]}}, [CantBeBlockedByDefenders(IsMonocolored)])",
     "Instant and sorcery spells you cast with mana value {{Digits}} or greater cost {{CostReduceX}} less to cast, where X is {{GameNumber(~Permanent)}}":

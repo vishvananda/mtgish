@@ -4667,6 +4667,24 @@ impl Context {
                     }))
                 });
             }
+            S::FaceAVillianousChoice(options) => {
+                let controller = PlayerSet::One(self.player(&source::Player::You)?);
+                let mut programs = Vec::with_capacity(options.len());
+                for option in options {
+                    let mut child = self.clone();
+                    // This frame supplies the chooser to explicit ActionPlayer
+                    // references. Unqualified actions belong to the controller.
+                    let program = child.action_list(option, &controller)?;
+                    self.result = child.result;
+                    self.invalidate_child_bindings(&child);
+                    programs.push(Operand::Program(program));
+                }
+                return Ok(self.effect(Operation::ChooseAction {
+                    actor: actor.clone(),
+                    options: programs,
+                    villainous: true,
+                }));
+            }
             S::EachPlayerCreatesTokens(players, tokens, flags) => {
                 let players = self.players(players)?;
                 let create = |context: &mut Self, players: &PlayerSet| {

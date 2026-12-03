@@ -1,0 +1,664 @@
+{
+  "grammar_050_lowering_reference.jsonl": {
+    "Elesh Norn, Mother of Machines": [
+      {
+        "path": "/abilities/1/args/abilities/args",
+        "before": {
+          "kind": "ControlledBy",
+          "args": {
+            "kind": "One",
+            "args": {
+              "kind": "AbilityController"
+            }
+          }
+        },
+        "after": {
+          "kind": "AllOf",
+          "args": [
+            {
+              "kind": "ControlledBy",
+              "args": {
+                "kind": "One",
+                "args": {
+                  "kind": "AbilityController"
+                }
+              }
+            },
+            {
+              "kind": "InZone",
+              "args": {
+                "Shared": "Battlefield"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "grammar_adoption_expected.jsonl": {
+    "Coin of Fate": [
+      {
+        "path": "/0/1/args/body/instructions/2/args/operation/args/objects/args/objects",
+        "before": {
+          "kind": "CostObjects",
+          "args": {
+            "payment": "Activation",
+            "component": [
+              2
+            ],
+            "view": "Performed",
+            "phase": "After"
+          }
+        },
+        "after": {
+          "kind": "Unselected",
+          "args": 0
+        }
+      }
+    ],
+    "Drivnod, Carnage Dominus": [
+      {
+        "path": "/0/0/args/abilities/args",
+        "before": {
+          "kind": "ControlledBy",
+          "args": {
+            "kind": "One",
+            "args": {
+              "kind": "AbilityController"
+            }
+          }
+        },
+        "after": {
+          "kind": "AllOf",
+          "args": [
+            {
+              "kind": "InZone",
+              "args": {
+                "Shared": "Battlefield"
+              }
+            },
+            {
+              "kind": "ControlledBy",
+              "args": {
+                "kind": "One",
+                "args": {
+                  "kind": "AbilityController"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "coin_policies_v185.jsonl": {
+    "Goblin Artisans": [
+      {
+        "path": "/faces/0/abilities/0/args/announcement/targets/0/filter/args/2/args/args/args",
+        "before": {
+          "kind": "AllOf",
+          "args": [
+            {
+              "kind": "Not",
+              "args": {
+                "kind": "SameObject",
+                "args": {
+                  "kind": "Source"
+                }
+              }
+            },
+            {
+              "kind": "Name",
+              "args": "Goblin Artisans"
+            }
+          ]
+        },
+        "after": {
+          "kind": "AllOf",
+          "args": [
+            {
+              "kind": "AllOf",
+              "args": [
+                {
+                  "kind": "Not",
+                  "args": {
+                    "kind": "SameObject",
+                    "args": {
+                      "kind": "Source"
+                    }
+                  }
+                },
+                {
+                  "kind": "Name",
+                  "args": "Goblin Artisans"
+                }
+              ]
+            },
+            {
+              "kind": "InZone",
+              "args": {
+                "Shared": "Battlefield"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "reference32_expected_20261110.json": {
+    "Damocles Base, Sword of Kang": [
+      {
+        "path": "/2/args/body/instructions/0/args/operation/args/options/1",
+        "before": {
+          "kind": "List",
+          "args": [
+            {
+              "kind": "Program",
+              "args": {
+                "instructions": [
+                  {
+                    "kind": "Effect",
+                    "args": {
+                      "result": 4294967294,
+                      "operation": {
+                        "kind": "LoseLife",
+                        "args": {
+                          "players": {
+                            "kind": "One",
+                            "args": {
+                              "kind": "EventSubject"
+                            }
+                          },
+                          "amount": {
+                            "kind": "Constant",
+                            "args": 2
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "Program",
+              "args": {
+                "instructions": [
+                  {
+                    "kind": "Effect",
+                    "args": {
+                      "result": 4294967293,
+                      "operation": {
+                        "kind": "Draw",
+                        "args": {
+                          "players": {
+                            "kind": "One",
+                            "args": {
+                              "kind": "AbilityController"
+                            }
+                          },
+                          "amount": {
+                            "kind": "Constant",
+                            "args": 2
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "after": {
+          "kind": "Program",
+          "args": {
+            "instructions": [
+              {
+                "kind": "Effect",
+                "args": {
+                  "result": 4294967294,
+                  "operation": {
+                    "kind": "LoseLife",
+                    "args": {
+                      "players": {
+                        "kind": "One",
+                        "args": {
+                          "kind": "EventSubject"
+                        }
+                      },
+                      "amount": {
+                        "kind": "Constant",
+                        "args": 2
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "Effect",
+                "args": {
+                  "result": 4294967293,
+                  "operation": {
+                    "kind": "Draw",
+                    "args": {
+                      "players": {
+                        "kind": "One",
+                        "args": {
+                          "kind": "AbilityController"
+                        }
+                      },
+                      "amount": {
+                        "kind": "Constant",
+                        "args": 2
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "Midnight Crusader Shuttle": [
+      {
+        "path": "/0/args/body/instructions/0/args/result",
+        "before": 4294967291,
+        "after": 4294967292
+      },
+      {
+        "path": "/0/args/body/instructions/0/args/operation/args/options/1",
+        "before": {
+          "kind": "List",
+          "args": [
+            {
+              "kind": "Program",
+              "args": {
+                "instructions": [
+                  {
+                    "kind": "Effect",
+                    "args": {
+                      "result": 0,
+                      "operation": {
+                        "kind": "ChooseObjects",
+                        "args": {
+                          "player": {
+                            "kind": "AbilityController"
+                          },
+                          "objects": {
+                            "kind": "Zone",
+                            "args": {
+                              "scope": {
+                                "Shared": "Battlefield"
+                              },
+                              "kind": "Permanent",
+                              "filter": {
+                                "kind": "AllOf",
+                                "args": [
+                                  {
+                                    "kind": "CardType",
+                                    "args": "Creature"
+                                  },
+                                  {
+                                    "kind": "ControlledBy",
+                                    "args": {
+                                      "kind": "One",
+                                      "args": {
+                                        "kind": "DefendingPlayerOf",
+                                        "args": {
+                                          "kind": "Source"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "count": {
+                            "AsManyAsCan": {
+                              "kind": "Constant",
+                              "args": 1
+                            }
+                          },
+                          "constraints": []
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "kind": "Effect",
+                    "args": {
+                      "result": 4294967294,
+                      "operation": {
+                        "kind": "CreateContinuousEffect",
+                        "args": {
+                          "source": {
+                            "kind": "Source"
+                          },
+                          "affected": {
+                            "Objects": {
+                              "kind": "Selected",
+                              "args": 0
+                            }
+                          },
+                          "changes": [
+                            {
+                              "kind": "SetController",
+                              "args": {
+                                "kind": "AbilityController"
+                              }
+                            }
+                          ],
+                          "duration": "EndOfTurn",
+                          "evaluation": "Snapshot"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "Program",
+              "args": {
+                "instructions": [
+                  {
+                    "kind": "Effect",
+                    "args": {
+                      "result": 4294967293,
+                      "operation": {
+                        "kind": "SetTapped",
+                        "args": {
+                          "objects": {
+                            "kind": "One",
+                            "args": {
+                              "kind": "Earlier",
+                              "args": {
+                                "what": "GainedControl",
+                                "by": null
+                              }
+                            }
+                          },
+                          "tapped": true
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "Program",
+              "args": {
+                "instructions": [
+                  {
+                    "kind": "Effect",
+                    "args": {
+                      "result": 4294967292,
+                      "operation": {
+                        "kind": "ChangeCombat",
+                        "args": {
+                          "change": {
+                            "AssignAttack": {
+                              "objects": {
+                                "kind": "One",
+                                "args": {
+                                  "kind": "Earlier",
+                                  "args": {
+                                    "what": "GainedControl",
+                                    "by": null
+                                  }
+                                }
+                              },
+                              "to": {
+                                "kind": "Term",
+                                "args": {
+                                  "family": "AttackAssignment",
+                                  "form": "Player",
+                                  "operands": [
+                                    {
+                                      "kind": "Player",
+                                      "args": {
+                                        "kind": "DefendingPlayerOf",
+                                        "args": {
+                                          "kind": "Source"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "after": {
+          "kind": "Program",
+          "args": {
+            "instructions": [
+              {
+                "kind": "Effect",
+                "args": {
+                  "result": 0,
+                  "operation": {
+                    "kind": "ChooseObjects",
+                    "args": {
+                      "player": {
+                        "kind": "AbilityController"
+                      },
+                      "objects": {
+                        "kind": "Zone",
+                        "args": {
+                          "scope": {
+                            "Shared": "Battlefield"
+                          },
+                          "kind": "Permanent",
+                          "filter": {
+                            "kind": "AllOf",
+                            "args": [
+                              {
+                                "kind": "CardType",
+                                "args": "Creature"
+                              },
+                              {
+                                "kind": "ControlledBy",
+                                "args": {
+                                  "kind": "One",
+                                  "args": {
+                                    "kind": "DefendingPlayerOf",
+                                    "args": {
+                                      "kind": "Source"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "count": {
+                        "AsManyAsCan": {
+                          "kind": "Constant",
+                          "args": 1
+                        }
+                      },
+                      "constraints": []
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "Effect",
+                "args": {
+                  "result": 1,
+                  "operation": {
+                    "kind": "CreateContinuousEffect",
+                    "args": {
+                      "source": {
+                        "kind": "Source"
+                      },
+                      "affected": {
+                        "Objects": {
+                          "kind": "Selected",
+                          "args": 0
+                        }
+                      },
+                      "changes": [
+                        {
+                          "kind": "SetController",
+                          "args": {
+                            "kind": "AbilityController"
+                          }
+                        }
+                      ],
+                      "duration": "EndOfTurn",
+                      "evaluation": "Snapshot"
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "Effect",
+                "args": {
+                  "result": 4294967294,
+                  "operation": {
+                    "kind": "SetTapped",
+                    "args": {
+                      "objects": {
+                        "kind": "One",
+                        "args": {
+                          "kind": "Recorded",
+                          "args": {
+                            "result": 1,
+                            "by": null
+                          }
+                        }
+                      },
+                      "tapped": true
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "Effect",
+                "args": {
+                  "result": 4294967293,
+                  "operation": {
+                    "kind": "ChangeCombat",
+                    "args": {
+                      "change": {
+                        "AssignAttack": {
+                          "objects": {
+                            "kind": "One",
+                            "args": {
+                              "kind": "Recorded",
+                              "args": {
+                                "result": 1,
+                                "by": null
+                              }
+                            }
+                          },
+                          "to": {
+                            "kind": "Term",
+                            "args": {
+                              "family": "AttackAssignment",
+                              "form": "Player",
+                              "operands": [
+                                {
+                                  "kind": "Player",
+                                  "args": {
+                                    "kind": "DefendingPlayerOf",
+                                    "args": {
+                                      "kind": "Source"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "reference_decisions_20261111_expected.json": {
+    "Maskwood Nexus": [
+      {
+        "path": "/2/args/affected/Objects/args/args",
+        "before": [
+          {
+            "kind": "CardType",
+            "args": "Creature"
+          },
+          {
+            "kind": "Not",
+            "args": {
+              "kind": "InZone",
+              "args": {
+                "Shared": "Battlefield"
+              }
+            }
+          },
+          {
+            "kind": "OwnedBy",
+            "args": {
+              "kind": "One",
+              "args": {
+                "kind": "AbilityController"
+              }
+            }
+          }
+        ],
+        "after": [
+          {
+            "kind": "CardType",
+            "args": "Creature"
+          },
+          {
+            "kind": "Not",
+            "args": {
+              "kind": "InZone",
+              "args": {
+                "Shared": "Battlefield"
+              }
+            }
+          },
+          {
+            "kind": "Not",
+            "args": {
+              "kind": "InZone",
+              "args": {
+                "Shared": "Stack"
+              }
+            }
+          },
+          {
+            "kind": "OwnedBy",
+            "args": {
+              "kind": "One",
+              "args": {
+                "kind": "AbilityController"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

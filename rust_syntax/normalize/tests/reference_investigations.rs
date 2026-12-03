@@ -61,6 +61,24 @@ fn villainous_choice_retains_its_marker_and_option_programs() {
     assert!(find(&c, "ChooseOne").is_none());
 }
 
+#[test]
+fn great_intelligences_plan_keeps_the_chooser_and_caster_distinct() {
+    let card = serde_json::to_value(card("Great Intelligence's Plan")).unwrap();
+    let choice = find(&card, "ChooseAction").unwrap();
+    let chooser = &choice["actor"];
+    assert_eq!(chooser["args"]["kind"], "Target");
+    let discard = find(&choice["options"][0], "Discard").unwrap();
+    assert_eq!(&discard["players"], chooser);
+    let optional = find(&choice["options"][1], "Optional").unwrap();
+    let controller = json!({"kind":"AbilityController"});
+    assert_eq!(optional["decider"], controller);
+    let play = find(optional, "PlayCards").unwrap();
+    assert_eq!(play["actor"], json!({"kind":"One","args":controller}));
+    let hand = &play["cards"]["args"]["scope"]["Players"];
+    assert_eq!(hand["zone"], "Hand");
+    assert_eq!(hand["players"], play["actor"]);
+}
+
 
 #[test]
 fn reflexive_compound_costs_trigger_from_payment_including_replaced_draws() {
