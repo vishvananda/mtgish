@@ -9,7 +9,7 @@ default = ["legacy"]
 legacy = []
 
 [dependencies]
-oracle-ir-contract = { version = "=0.12.1", default-features = false }
+oracle-ir-contract = { git = "https://github.com/vishvananda/oracle-grammar.git", rev = "da3bd5c5d71b6e5f66df039c6d7d51eca9576d98", default-features = false }
 rust_syntax = { path = ".." }
 mtgish-ir = { path = "../ir" }
 serde = { version = "1", features = ["derive"] }
@@ -21,8 +21,8 @@ quote = "1"
 proc-macro2 = "1"
 
 [build-dependencies]
-oracle-ir-contract = { version = "=0.12.1", default-features = false }
-oracle-ir = { version = "=0.12.0", default-features = false }
+oracle-ir-contract = { git = "https://github.com/vishvananda/oracle-grammar.git", rev = "da3bd5c5d71b6e5f66df039c6d7d51eca9576d98", default-features = false }
+oracle-ir = { git = "https://github.com/vishvananda/oracle-grammar.git", rev = "da3bd5c5d71b6e5f66df039c6d7d51eca9576d98", default-features = false }
 quote = "1"
 proc-macro2 = "1"
 serde = { version = "1", features = ["derive"] }

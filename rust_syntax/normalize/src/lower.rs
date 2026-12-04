@@ -2556,10 +2556,31 @@ impl Context {
                         filter: self.card_filter(cards)?,
                     })), test: NumberTest::Compare { comparison: Comparison::GreaterOrEqual, value: Expr::Constant(1) } }
             }
-            S::AnExiledCardPassesFilter(cards, filter) => Condition::Compare { left: Expr::CountObjects(Box::new(ObjectSet::Matching {
-                    objects: Box::new(self.still_exiled(self.exile_cards(cards)?)),
-                    filter: self.exile_filter(filter)?,
-                })), test: NumberTest::Compare { comparison: Comparison::Greater, value: Expr::Constant(0) } },
+            S::AnExiledCardPassesFilter(cards, filter) => {
+                let filter = self.exile_filter(filter)?;
+                let objects = match self.exile_cards(cards)? {
+                    ObjectSet::Zone {
+                        scope: ZoneScope::Shared(EventZone::Exile),
+                        kind,
+                        filter: exiled,
+                    } => ObjectSet::Zone {
+                        scope: ZoneScope::Shared(EventZone::Exile),
+                        kind,
+                        filter: ObjectFilter::AllOf(vec![exiled, filter]),
+                    },
+                    objects => ObjectSet::Matching {
+                        objects: Box::new(self.still_exiled(objects)),
+                        filter,
+                    },
+                };
+                Condition::Compare {
+                    left: Expr::CountObjects(Box::new(objects)),
+                    test: NumberTest::Compare {
+                        comparison: Comparison::Greater,
+                        value: Expr::Constant(0),
+                    },
+                }
+            }
             S::APermanentWasPutOntoTheBattlefieldThisWay(objects) => {
                 let result = self.entered.clone().ok_or_else(|| unsupported(value))?;
                 Condition::Compare { left: Expr::CountObjects(Box::new(ObjectSet::Matching {

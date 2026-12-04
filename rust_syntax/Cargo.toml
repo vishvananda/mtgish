@@ -8,7 +8,7 @@ members = ["normalize", "ir"]
 resolver = "2"
 
 [dependencies]
-oracle-ir = { version = "=0.12.0", default-features = false, features = ["typescript"] }
+oracle-ir = { git = "https://github.com/vishvananda/oracle-grammar.git", rev = "da3bd5c5d71b6e5f66df039c6d7d51eca9576d98", default-features = false, features = ["typescript"] }
 # Serialize/Deserialize, needed for RON
 serde = { version = "1.0.217", features = ["derive"] }
 

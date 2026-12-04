@@ -211,4 +211,30 @@ MTGish emits the printed `Vengeance` subtype. Both the pinned Oracle IR
 and current Oracle Grammar lack that subtype, and Avenger handling
 needs a shared contract for the graveyard-only spell face.
 [Population manifest](https://github.com/vishvananda/oracle-grammar/blob/276c591e/releases/oracle-source.json#L688)
-[Card preview](https://commanderview.app/card/7750d4bb-0463-43fd-bdf3-a14271cace20)
+[Wizards preview announcement](https://magic.wizards.com/en/news/announcements/marvel-darkhold-destiny-emerges-april-2027)
+
+## Shared IR for the two remaining lowering cases
+
+The schema 237 adapter lowers Duplicant's characteristic effects from the
+most recent creature card still in its linked exile. Its condition tests
+whether any linked creature card is in exile. Quarum Trench Gnomes uses
+a mana-production replacement scoped to the targeted Plains and changes
+each white mana it would produce to colorless.
+
+This integration branch pins the shared schema commit for reproducible
+builds while Oracle Grammar's released crates and face bundle are on
+schema 236. Oracle Grammar's branch includes both native parse and print
+changes and retains the older wire descriptors.
+[Shared schema commit](https://github.com/vishvananda/oracle-grammar/commit/da3bd5c5d71b6e5f66df039c6d7d51eca9576d98)
+[Duplicant in the Comprehensive Rules](https://media.wizards.com/2026/downloads/MagicCompRules%2020260417.pdf#page=212)
+[Quarum Trench Gnomes rulings](https://www.mtgsalvation.com/cards/legends/1600-quarum-trench-gnomes)
+
+| Corpus checked with schema 237 | Source decode failures | Lowering failures | IR validation failures |
+| --- | ---: | ---: | ---: |
+| Fork regeneration of all 33,673 records | 1 | 0 | 0 |
+| Exact published `20261203.2` Source | 2 | 15 | 0 |
+| Frozen `20261001.1` Source | 1 | 0 | 0 |
+
+The single decode failure in the fork regeneration is the Hela preview.
+The unchanged raw export also has the Temple of Khonshu decoding failure.
+The frozen export retains the Last Rites positional decoding failure.

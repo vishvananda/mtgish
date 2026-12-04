@@ -1367,6 +1367,7 @@ fn reduce_stack_action(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
         actor: actor.clone(),
         object: object.clone(),
         targets,
+        suppress_triggers: None,
     };
     let take = |object: &ObjectRef, targets| Operation::TakeSpell {
         actor: actor.clone(),

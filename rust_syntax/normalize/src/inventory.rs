@@ -790,10 +790,12 @@ impl Inventory<'_> {
                 actor,
                 object,
                 targets,
+                suppress_triggers,
             } => {
                 self.players(actor);
                 self.object(object);
                 self.new_targets(targets);
+                suppress_triggers.iter().for_each(|filter| self.filter(filter));
             }
             Operation::AbandonScheme { actor } | Operation::BeginOnBattlefield { actor, .. } => {
                 self.players(actor)
@@ -1308,6 +1310,7 @@ impl Inventory<'_> {
                     | EventChange::AddMana(_)
                     | EventChange::ReplaceMana(_)
                     | EventChange::ReplaceColoredMana(_)
+                    | EventChange::ReplaceManaColor { .. }
                     | EventChange::RollExtraDie(_)
                     | EventChange::ReplaceTokens { .. } => {}
                 }
@@ -2542,6 +2545,10 @@ impl Inventory<'_> {
         }
         if let ObjectRef::Query { objects, .. } = r {
             self.objects(objects);
+        }
+        if let ObjectRef::LastLinkedExile { source, filter } = r {
+            self.object(source);
+            self.filter(filter);
         }
         if let ObjectRef::AttachedTo(attachment)
             | ObjectRef::AttachedToCurrentOrLastKnown(attachment)

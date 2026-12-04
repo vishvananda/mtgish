@@ -1271,6 +1271,7 @@ fn reduce_stack_copy(actor: &PlayerSet, name: &str, operands: &[Operand]) -> Opt
         actor: actor.clone(),
         object: object.clone(),
         targets,
+        suppress_triggers: None,
     };
     Some(match (name.strip_prefix("Action::")?, operands) {
         ("CopySpell", [Object(o)]) => copy(o, one(), T::Same, &[])?,
@@ -5546,6 +5547,7 @@ impl Effects {
             ObjectRef::ChosenBy { result, .. } => self.result_library(result, &ObjectPhase::After),
             ObjectRef::Recorded { .. }
             | ObjectRef::Earlier { .. }
+            | ObjectRef::LastLinkedExile { .. }
             | ObjectRef::SourceOf(_)
             | ObjectRef::Scoped
             | ObjectRef::RingBearer(_)
