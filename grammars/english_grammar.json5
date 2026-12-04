@@ -34659,7 +34659,7 @@
     "As long as {{~Card}} isn't on the battlefield, it's {{a}} {{PT}} {{Zombie}} creature in addition to its other types":
       "SelfEffect_NonBattlefield([SetPT({{PT[0]}}), AddCreatureType({{Zombie[0]}}), AddCardtype(Creature)])",
     "As {{ThisPermanent}} enters, choose a color.\n{{~Card}} is the chosen color":
-      "AsPermanentEnters(ThisPermanent, [ChooseAColor(AnyColor)]), PermanentLayerEffect(ThisPermanent, [SetColor(TheChosenColor)])",
+      "AsPermanentEnters(ThisPermanent, [ChooseAColor(AnyColor)]), CDA_Color(TheChosenColor)",
     "As {{ThisPermanent}} enters, choose a color.\n{{~Card}}'s power and toughness are each equal to the number of permanents of the chosen color your opponents control":
       "AsPermanentEnters(ThisPermanent, [ChooseAColor(AnyColor)]), CDA_Power(TheNumberOfPermanentsOnTheBattlefield(And([IsColor(TheChosenColor), ControlledByAPlayer(Opponent)]))), CDA_Toughness(TheNumberOfPermanentsOnTheBattlefield(And([IsColor(TheChosenColor), ControlledByAPlayer(Opponent)])))",
     "As {{ThisPermanent}} enters, choose a player.\n{{~Card}}'s power and toughness are each equal to the number of cards in the chosen player's graveyard.\nWhenever the chosen player casts a spell, that player mills a card":

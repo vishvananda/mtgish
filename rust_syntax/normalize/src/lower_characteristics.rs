@@ -49,10 +49,17 @@ impl Context {
                 if matches!(color, source::SettableColor::Devoid) {
                     keyword = Some(Keyword::Devoid);
                 }
-                vec![Change::Colors {
-                    mode: ChangeMode::Set,
-                    colors: self.fixed_colors(color)?,
-                }]
+                if matches!(
+                    color,
+                    source::SettableColor::TheChosenColor | source::SettableColor::TheChosenColors
+                ) {
+                    vec![Change::ChosenColor { mode: ChangeMode::Set }]
+                } else {
+                    vec![Change::Colors {
+                        mode: ChangeMode::Set,
+                        colors: self.fixed_colors(color)?,
+                    }]
+                }
             }
             S::CDA_Types(source::CDA_Types::HasAllNonbasicLandTypes) => {
                 vec![Change::LandTypes {

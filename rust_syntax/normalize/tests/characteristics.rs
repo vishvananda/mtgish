@@ -78,7 +78,7 @@ fn characteristic_families_roundtrip_and_other_unimplemented_abilities_are_not_d
         }
         complete += 1;
     }
-    assert_eq!(complete, 54);
+    assert_eq!(complete, 55);
 }
 
 #[test]
@@ -216,6 +216,21 @@ fn color_definitions_preserve_keyword_and_color_identity_contribution_without_ch
             ..
         }
     ));
+    let c = card("Alloy Golem");
+    assert!(matches!(
+        c.abilities.as_slice(),
+        [
+            Ability::Replacement { .. },
+            Ability::Static {
+                kind: StaticKind::CharacteristicDefining {
+                    contributes_to_color_identity: true,
+                    ..
+                },
+                affected: EffectSubjects::Objects(ObjectSet::One(ObjectRef::Source)),
+                changes,
+            },
+        ] if matches!(changes.as_slice(), [Change::ChosenColor { mode: ChangeMode::Set }])
+    ));
     let c = card("Darkest Hour");
     assert!(
         matches!(&c.abilities[0],Ability::Static {kind:StaticKind::Ordinary,changes,..} if matches!(changes.as_slice(),[Change::Colors {mode:ChangeMode::Set,colors}] if matches!(colors.as_slice(),[ManaColor::Black])))
@@ -352,7 +367,7 @@ fn legacy_joint_source_form_roundtrips_bincode_on_a_cli_sized_stack() {
                 );
                 total += 1;
             }
-            assert_eq!(total, 54);
+            assert_eq!(total, 55);
         })
         .unwrap()
         .join()

@@ -271,3 +271,28 @@ All 399 focused Rust tests passed. The Go suite retains the same 25
 failing top-level tests as the previous regeneration. The restored Davriel
 rule passes its Source check and the literal audit has a review for the
 symbolic form.
+
+## Filed defects and Alloy Golem
+
+The raw export's eight remaining lowering failures are tracked upstream.
+
+| Card | MTGish issue |
+| --- | --- |
+| Boiling Earth | [#361](https://github.com/i5jb/mtgish/issues/361) |
+| Midnight Crusader Shuttle | [#362](https://github.com/i5jb/mtgish/issues/362) |
+| The Last Ronin | [#363](https://github.com/i5jb/mtgish/issues/363) |
+| Starving Revenant | [#364](https://github.com/i5jb/mtgish/issues/364) |
+| Sylvan Library | [#365](https://github.com/i5jb/mtgish/issues/365) |
+| Thought Dissector | [#366](https://github.com/i5jb/mtgish/issues/366) |
+| The Bloodbile Swarm | [#367](https://github.com/i5jb/mtgish/issues/367) |
+| Kroxa, Titan of Death's Hunger | [#368](https://github.com/i5jb/mtgish/issues/368) |
+
+Oracle Grammar tracks Alloy Golem's color layer and Kroxa's simultaneous
+discard and receipt binding.
+[Alloy Golem #43](https://github.com/vishvananda/oracle-grammar/issues/43) ·
+[Kroxa #44](https://github.com/vishvananda/oracle-grammar/issues/44)
+
+The adapter lowers `CDA_Color(TheChosenColor)` to a characteristic-defining
+`ChosenColor` change. The characteristic test reads the original published
+Alloy Golem row. Restoring the upstream parser template changes only that
+record in regeneration, and the result matches upstream Source exactly.
