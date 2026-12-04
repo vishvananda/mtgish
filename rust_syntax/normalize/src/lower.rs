@@ -4463,6 +4463,27 @@ impl Context {
                     intervening_if: None,
                 }
             }
+            S::PutTopCardOfLibraryOfTypeOnBattlefield(cards, flags)
+                if matches!(cards.as_ref(), source::Cards::IsCardtype(source::CardType::Land))
+                    && matches!((actor, &self.revealed_top),
+                    (PlayerSet::One(player), Some((owner, _)))
+                        if crate::semantics::same_player(player, owner)) =>
+            {
+                let (player, reveal) = self.revealed_top.clone().unwrap();
+                let objects = ObjectSet::Matching {
+                    objects: Box::new(ObjectSet::Observed(reveal)),
+                    filter: self.card_filter(cards)?,
+                };
+                let (destination, entry) = self.move_entry(flags, player)?;
+                crate::movement::move_to(
+                    objects,
+                    destination,
+                    entry,
+                    false,
+                    crate::ir::MovementTerms::default(),
+                )
+                .map_err(|message| invalid(&message))?
+            }
             S::RevealTopCardOfLibrary => {
                 let PlayerSet::One(player) = actor else {
                     return Err(invalid("revealing a library needs one player"));
@@ -6059,6 +6080,55 @@ impl Context {
     }
 
     fn resolving_program(&mut self, value: &source::Actions) -> Result<Program> {
+        // Read these previously exported sequences with the same guards as
+        // the current Source forms.
+        use source::{Action as A, Condition as C, SearchLibraryAction as Search};
+        if let source::Actions::ActionList(actions) = value {
+            if let [A::MayAction(search), A::PutPermanentOnBottomOfOwnersLibrary(permanent), A::Shuffle] =
+                actions.as_slice()
+            {
+                if let A::SearchLibrary(steps) = search.as_ref() {
+                    if let [Search::FindACardOfType(_), Search::PutFoundCardsOntoBattlefield(_), Search::DontShuffle] =
+                        steps.as_slice()
+                    {
+                        let mut steps = steps.clone();
+                        steps.pop();
+                        steps.push(Search::PutPermanentOnBottomOfOwnersLibrary(permanent.clone()));
+                        steps.push(Search::Shuffle);
+                        return self.actions(&source::Actions::ActionList(vec![A::MayAction(
+                            Box::new(A::SearchLibrary(steps)),
+                        )]));
+                    }
+                }
+            }
+            if let [A::Shuffle, A::RevealTopCardOfLibrary, A::IfElse(condition, cast, land)] =
+                actions.as_slice()
+            {
+                if let [A::MayAction(put_land), A::ReturnSpellToOwnersHand(spell)] = land.as_slice() {
+                    if matches!(spell.as_ref(), source::Spell::ThisSpell)
+                        && matches!(put_land.as_ref(), A::PutTopCardOfLibraryOfTypeOnBattlefield(..))
+                        && matches!(condition, C::ACardWasRevealedThisWay(cards)
+                            if matches!(cards.as_ref(), source::Cards::IsNonCardtype(source::CardType::Land)))
+                    {
+                        let land_condition = C::ACardWasRevealedThisWay(Box::new(
+                            source::Cards::IsCardtype(source::CardType::Land),
+                        ));
+                        return self.actions(&source::Actions::ActionList(vec![
+                            A::Shuffle,
+                            A::RevealTopCardOfLibrary,
+                            A::If(condition.clone(), cast.clone()),
+                            A::If(land_condition, vec![
+                                A::MayAction(put_land.clone()),
+                                A::If(
+                                    C::APermanentWasPutOntoBattlefieldThisWay,
+                                    vec![A::ReturnSpellToOwnersHand(spell.clone())],
+                                ),
+                            ]),
+                        ]));
+                    }
+                }
+            }
+        }
         // A limit on the X this ability pays or announces, as in "X can't be 0".
         if let source::Actions::X(allowed, body) | source::Actions::WithX(allowed, body) = value {
             let form = match value {

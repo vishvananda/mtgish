@@ -431,6 +431,11 @@ impl Context {
             | S::APermanentOfTypeWasPutOntoTheBattlefieldThisWay(p) => {
                 any(self.this_way_count(Done::Entered, After, permanents(p)?))
             }
+            S::APermanentWasPutOntoBattlefieldThisWay => any(self.this_way_count(
+                Done::Entered,
+                After,
+                Some(ObjectFilter::InZone(ZoneScope::Shared(EventZone::Battlefield))),
+            )),
             S::PermanentWasDestroyedThisWay => {
                 any(self.this_way_count(Done::Destroyed, Before, None))
             }

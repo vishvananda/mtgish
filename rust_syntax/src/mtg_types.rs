@@ -3233,6 +3233,7 @@ pub enum Condition {
   APermanentWasPutIntoPlayersGraveyardThisTurn(Box<Permanents>, Box<Player>),
   APermanentWasPutOntoTheBattlefieldByPlayerThisWay(Box<Permanents>, Box<Player>),
   APermanentWasPutOntoTheBattlefieldThisWay(Box<Permanents>),
+  APermanentWasPutOntoBattlefieldThisWay,
   APermanentWasReturnedToPlayersHandThisTurn(Box<Permanents>, Box<Player>),
   APermanentWasSacrificedThisWay(Box<Permanents>),
   APermanentWasntSacrificedThisWay(Box<Permanents>),
@@ -3523,6 +3524,7 @@ pub enum SearchLibraryAction {
     SetAsideNonchosenFoundCards,
 
   PutExiledCardsOnTopOfLibraryIgnoreOrder(Box<CardsInExile>),
+  PutPermanentOnBottomOfOwnersLibrary(Box<Permanent>),
 
   DontShuffle,
   Shuffle,

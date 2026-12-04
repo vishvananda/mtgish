@@ -1,7 +1,7 @@
-use mtgish_ast::{corpus, ir::*, lower, mtg_types::OracleCard, validate};
+use mtgish_ast::{corpus, ir::*, lower, mtg_types::OracleCard, unified, validate};
 use serde_json::{json, Value};
-fn card(name: &str) -> Card {
-    let source: OracleCard = include_str!("fixtures/reference_investigations.ronl")
+fn source_card(name: &str) -> OracleCard {
+    include_str!("fixtures/reference_investigations.ronl")
         .lines()
         .map(|l| ron::from_str(l).unwrap())
         .find(|s| {
@@ -11,7 +11,10 @@ fn card(name: &str) -> Card {
                 .iter()
                 .any(|n| n == name)
         })
-        .unwrap();
+        .unwrap()
+}
+fn card(name: &str) -> Card {
+    let source = source_card(name);
     let c = lower::card(&source).unwrap();
     validate::card(&c).unwrap();
     c
@@ -77,6 +80,49 @@ fn great_intelligences_plan_keeps_the_chooser_and_caster_distinct() {
     let hand = &play["cards"]["args"]["scope"]["Players"];
     assert_eq!(hand["zone"], "Hand");
     assert_eq!(hand["players"], play["actor"]);
+}
+
+#[test]
+fn search_and_play_fallbacks_keep_their_original_zone() {
+    let pathmaker = serde_json::to_value(card("Guidelight Pathmaker")).unwrap();
+    let search = find(&pathmaker, "Optional").unwrap();
+    let steps = find(search, "Group").unwrap();
+    let after_place = &steps["instructions"][3]["args"]["operation"]["args"];
+    assert_eq!(after_place["objects"]["kind"], "InZone");
+    assert_eq!(after_place["objects"]["args"]["zone"], "Library");
+    assert!(after_place["destination"].get("OwnersHand").is_some());
+
+    let enigma = unified::lower(&source_card("Enigma Sphinx Avatar"));
+    assert!(enigma.diagnostics.is_empty(), "{:?}", enigma.diagnostics);
+    let enigma = serde_json::to_value(&enigma.card.faces[0]).unwrap();
+    let reorder = find(&enigma, "ReorderLibrary").unwrap();
+    assert_eq!(reorder["objects"]["kind"], "InZone");
+    assert_eq!(reorder["objects"]["args"]["zone"], "Library");
+    assert_eq!(reorder["end"], "Bottom");
+}
+
+#[test]
+fn merchant_follows_a_performed_search_and_results_require_an_entry() {
+    let merchant = serde_json::to_value(card("Unlucky Cabbage Merchant")).unwrap();
+    let optional = find(&merchant, "Optional").unwrap();
+    let guard = find(optional, "If").unwrap();
+    assert_eq!(guard["condition"]["kind"], "Searched");
+    assert_eq!(find(&guard["then"], "Move").unwrap()["destination"]["Library"]["position"], "Bottom");
+    assert!(find(&guard["then"], "Shuffle").is_some());
+    assert_eq!(guard["otherwise"]["instructions"], json!([]));
+
+    let unexpected = serde_json::to_value(card("Unexpected Results")).unwrap();
+    let ability = &unexpected["abilities"][0];
+    let land_branch = &ability["args"]["body"]["instructions"][3]["args"]["then"];
+    let placed_land = &land_branch["instructions"][0]["args"]["body"]["instructions"][0];
+    let guard = &land_branch["instructions"][1]["args"];
+    assert_eq!(placed_land["args"]["operation"]["kind"], "Move");
+    let matched = &guard["condition"]["args"];
+    assert_eq!(matched["filter"], json!({"kind":"InZone","args":{"Shared":"Battlefield"}}));
+    assert_eq!(matched["object"]["args"]["result"], placed_land["args"]["result"]);
+    let returns = find(&guard["then"], "Move").unwrap();
+    assert_eq!(returns["objects"]["args"]["kind"], "Source");
+    assert!(returns["destination"].get("OwnersHand").is_some());
 }
 
 

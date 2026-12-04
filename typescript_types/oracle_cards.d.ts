@@ -2300,6 +2300,7 @@ type Condition =
 | { "_Condition": "APermanentWasPutIntoPlayersGraveyardThisTurn", "args": [Permanents, Player] }
 | { "_Condition": "APermanentWasPutOntoTheBattlefieldByPlayerThisWay", "args": [Permanents, Player] }
 | { "_Condition": "APermanentWasPutOntoTheBattlefieldThisWay", "args": Permanents }
+| { "_Condition": "APermanentWasPutOntoBattlefieldThisWay" }
 | { "_Condition": "APermanentWasReturnedToPlayersHandThisTurn", "args": [Permanents, Player] }
 | { "_Condition": "APermanentWasSacrificedThisWay", "args": Permanents }
 | { "_Condition": "APermanentWasntSacrificedThisWay", "args": Permanents }
@@ -7568,6 +7569,7 @@ type SearchLibraryAction =
 | { "_SearchLibraryAction": "PutChosenFoundCardsIntoHand" }
 | { "_SearchLibraryAction": "SetAsideNonchosenFoundCards" }
 | { "_SearchLibraryAction": "PutExiledCardsOnTopOfLibraryIgnoreOrder", "args": CardsInExile }
+| { "_SearchLibraryAction": "PutPermanentOnBottomOfOwnersLibrary", "args": Permanent }
 | { "_SearchLibraryAction": "DontShuffle" }
 | { "_SearchLibraryAction": "Shuffle" }
 | { "_SearchLibraryAction": "ShuffleLibraryIfSearched" }
