@@ -2167,7 +2167,8 @@ fn reduce_single_change(name: String, operands: Vec<Operand>) -> Change {
         ) => gain_abilities(ObjectSet::One(object.clone()), kinds),
         (
             "LayerEffect::AddAbilityFromEachPermanentHasable"
-            | "StaticLayerEffect::AddAbilityFromAnExiledHasable",
+            | "StaticLayerEffect::AddAbilityFromAnExiledHasable"
+            | "StaticLayerEffect::AddAbilityFromEachExiledHasable",
             [Operand::Objects(objects), kinds],
         ) => gain_abilities(objects.clone(), kinds),
         (

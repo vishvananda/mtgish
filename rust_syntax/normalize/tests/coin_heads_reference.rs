@@ -5,7 +5,9 @@ fn both_heads_and_both_tails_read_the_flip_receipt_without_winner_aliases() {
     corpus::on_large_stack(|| {
         let source: mtg_types::OracleCard =
             ron::from_str(include_str!("fixtures/coin_heads_reference.ronl").trim()).unwrap();
-        let card = unified::lower(&source).card;
+        let lowered = unified::lower(&source);
+        assert!(lowered.diagnostics.is_empty(), "{:?}", lowered.diagnostics);
+        let card = lowered.card;
         validate::unified(&card).unwrap();
         let face = &card.faces[0];
         validate::card(face).unwrap();
@@ -15,13 +17,16 @@ fn both_heads_and_both_tails_read_the_flip_receipt_without_winner_aliases() {
         let Instruction::Effect { result, .. } = &body.instructions[0] else {
             panic!("flip")
         };
-        for (index, expected, keyword) in [(1, 2, Keyword::DoubleStrike), (2, 0, Keyword::Menace)] {
+        for (index, expected_outcome, keyword) in [
+            (1, CoinOutcome::Heads, Keyword::DoubleStrike),
+            (2, CoinOutcome::Tails, Keyword::Menace),
+        ] {
             let Instruction::If {
                 condition:
                     Condition::Compare { left:
                             Expr::CountCoinOutcomes {
                                 source: CoinCountSource::Receipt(receipt),
-                                outcome: CoinOutcome::Heads,
+                                outcome,
                             }, test: NumberTest::Compare { comparison: Comparison::Equal, value: Expr::Constant(n) } },
                 then,
                 ..
@@ -30,7 +35,8 @@ fn both_heads_and_both_tails_read_the_flip_receipt_without_winner_aliases() {
                 panic!("{:?}", body.instructions[index])
             };
             assert_eq!(receipt.0, result.0);
-            assert_eq!(*n, expected);
+            assert_eq!(*n, 2);
+            assert_eq!(std::mem::discriminant(outcome), std::mem::discriminant(&expected_outcome));
             let Instruction::Effect {
                 operation: Operation::CreateContinuousEffect { changes, .. },
                 ..

@@ -3,6 +3,12 @@ impl Context {
         use source::CardsInLibrary as S;
         match value {
             S::AnyCardInLibrary => return Ok(ObjectFilter::Any),
+            S::InAPlayersLibrary(players) => {
+                return Ok(ObjectFilter::InZone(ZoneScope::Players {
+                    zone: EventZone::Library,
+                    players: self.players(players)?,
+                }));
+            }
             S::SharesANameWithPermanent(p) => {
                 return Ok(ObjectFilter::SharesNameWith(self.object(p)?))
             }

@@ -66,6 +66,14 @@ fn base_forms(name: &str, args: &serde_json::Value) -> Option<Vec<Base>> {
     }
     if let (Some((first, rest)), serde_json::Value::Array(items)) = (name.split_once('_'), args) {
         if let [one, two] = items.as_slice() {
+            if name == "PayMana_PayLife" {
+                use crate::pipeline::source_tree::decode;
+                // Both parts are needed to pay this cost and produce its receipt.
+                return Some(vec![Base::Cost(source::Cost::And(vec![
+                    source::Cost::PayMana(decode(one).ok()?),
+                    source::Cost::PayLife(decode(two).ok()?),
+                ]))]);
+            }
             let mut bases = base_forms(first, one)?;
             bases.extend(base_forms(rest, two)?);
             return Some(bases);

@@ -55,6 +55,7 @@ pub enum Bounds {
     UpTo { count: i64 },
     UpToSource { argument: usize },
     RepeatSource { argument: usize },
+    UpToRepeatSource { argument: usize },
     OneOrBothIf { argument: usize },
     BothIf { argument: usize },
     OneOrMoreIf { argument: usize },
@@ -161,6 +162,7 @@ impl Bounds {
         match self {
             Self::UpToSource { argument }
             | Self::RepeatSource { argument }
+            | Self::UpToRepeatSource { argument }
             | Self::OneOrBothIf { argument }
             | Self::BothIf { argument }
             | Self::OneOrMoreIf { argument }
@@ -185,6 +187,9 @@ impl Bounds {
             }
             Self::RepeatSource { argument } => {
                 format!("ModeBounds::RepeatSource(number_tree(a{argument}))")
+            }
+            Self::UpToRepeatSource { argument } => {
+                format!("ModeBounds::UpToRepeatSource(number_tree(a{argument}))")
             }
             Self::OneOrBothIf { argument } => {
                 format!("ModeBounds::OneOrBothIf(source::Condition::clone(a{argument}))")

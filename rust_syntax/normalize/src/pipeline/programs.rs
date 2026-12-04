@@ -65,6 +65,7 @@ pub enum ModeBounds {
     UpTo(i64),
     UpToSource(Quantity),
     RepeatSource(Quantity),
+    UpToRepeatSource(Quantity),
     OneOrBothIf(source::Condition),
     BothIf(source::Condition),
     Unchosen(bool),

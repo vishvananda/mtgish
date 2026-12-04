@@ -112,3 +112,63 @@ tests, failed nine and ignored ten. The nine are corpus-wide coverage checks
 and older producer snapshot comparisons. A separate doc-test run passes.
 The latest snapshot stays on this integration branch while these gates
 remain open.
+
+## Continued validation
+
+The next pass supports explicit tails counts, repeated modes with a zero
+minimum, distinct scalar damage targets, compound payments, linked exile
+ability grants, and additional damage and zone references. Danse Macabre
+reads the pre-sacrifice toughness of the controller's own creature from
+the multiplayer receipt. Taii Wakeen checks the damaged creature's
+toughness at the damage event. Moment of Reckoning keeps repeatable modes
+and a range of zero to four. Zoraline pays mana and life in one transaction
+and ties the reflexive trigger to that payment.
+
+Six records change in regenerated Source. The checked-in upstream snapshot
+continues to provide the original Source for comparison.
+
+| Card | Published Source | Fork correction |
+| --- | --- | --- |
+| Boiling Earth | The awaken branch declares one permanent target and reads `Ref_TargetPermanent2`. | Read `Ref_TargetPermanent` in the damage-and-awaken template. |
+| Judgment of Alexander | The reflexive prevention body uses a generic permanent reference. | Use `WouldDealDamage_DamageSourceAsPermanent` for the creature that would have dealt the prevented damage. |
+| Kroxa, Titan of Death's Hunger | The resolution instruction encodes the required discard as a cost. | Batch the discard as an effect and apply the life loss according to each opponent's actual discard receipt. An opponent with no nonland discard still loses life. |
+| Starving Revenant | The draw and life loss both count a scry result. The preceding action is surveil. | Use `TheNumberOfCardsSurveilledOnTopOfLibraryThisWay` for both amounts. |
+| Stronghold Gambit | The producer uses an ordinary hand choice followed by reveal. | Use the existing secret hand choice and then reveal the collected choices. This keeps the selections private until the reveal step. |
+| Transcendent Archaic | The discard condition treats a draw receipt as an ordinary move with a player argument. | Check that the optional draw actually produced one or more cards before discarding two. |
+
+The released Oracle Grammar 0.15.0 face for Danse Macabre indexes the
+unfiltered multiplayer sacrifice result. It needs the controller's share
+of that result. Its Zoraline face emits separate mandatory mana and life
+payments after the optional decision. The fork uses one composite cost.
+The Baki's Curse face and the fork both lower to one instruction per
+recipient. An exact shared representation needs a simultaneous damage
+batch with a recipient-dependent amount. Quarum Trench Gnomes likewise
+needs a transformation of only the white components of a mana event.
+Preserve a nonwhite component when a Plains produces both white and
+nonwhite mana in one event.
+[Oracle Grammar 0.15.0 face bundle](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s236-g0.15.0-r3)
+
+Kharasha Foothills still needs to collect tokens from each optional
+creation into one delayed exile trigger. Moving the trigger into the
+player loop would create separate delayed triggers. The producer's
+scope is preserved while that receipt support remains open.
+
+| Corpus | Decoding failures | Lowering failures |
+| --- | ---: | ---: |
+| Exact published `20261203.2` Source | 2 | 33 |
+| Fork regeneration of all 33,673 records | 1 | 21 |
+| Frozen `20261001.1` Source | 1 | 0 |
+
+Every record without a lowering diagnostic passed IR validation. Hela
+still needs the shared `Vengeance` subtype. Last Rites still needs a
+compatibility reader for the frozen positional form. The other remaining
+regenerated records are Banescale Serpent, Bribe Taker, Duplicant,
+Enter the Eternities, Etali, Primal Garden, Jhoira, Weatherlight Corsair,
+Kharasha Foothills, Nihiloor, Prophet of the Planeswalker, Quarum Trench
+Gnomes, Remnants of Beleren, Salvaged Imitations, Signal the Clans,
+Spirit of Resilience, Sylvan Library, Szat's Will, The Mimeoplasm,
+Thunderous Debut, Treacherous Urge, Turf War, and Zara, Renegade Recruiter.
+
+The three current modal forms have coverage in the corpus fixture, and
+the affected Rust fixture tests pass. The remaining full-suite failures
+come from the published corpus and historical Source comparisons.

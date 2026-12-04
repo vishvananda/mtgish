@@ -1938,6 +1938,14 @@ impl Context {
     }
 
     fn number(&self, value: &source::GameNumber) -> Result<Expr> {
+        if let source::GameNumber::TheTotalNumberOfCardsInAmongPlayersStartingDecks(players) = value {
+            if let PlayerSet::One(player) = self.players(players)? {
+                return Ok(Expr::PlayerNumber {
+                    player,
+                    number: PlayerNumber::StartingDeckSize,
+                });
+            }
+        }
         if let source::GameNumber::ManaValueOfTheCardRevealedByPlayerThisWay(owner) = value {
             let owner = self.player(owner)?;
             if let Some((_, result)) = self.library_reveals.iter().rev().find(|(player, _)| {
@@ -2215,14 +2223,18 @@ impl Context {
                 property: DistinctProperty::Names,
             },
             S::TheDiceResult => self.die_result()?,
-            S::TheNumberOfCoinsThatCameUpHeads => Expr::CountCoinOutcomes {
-                source: CoinCountSource::Receipt(
-                    self.flipped
-                        .clone()
-                        .ok_or_else(|| invalid("no coins were flipped in this scope"))?,
-                ),
-                outcome: CoinOutcome::Heads,
-            },
+            S::TheNumberOfCoinsThatCameUpHeads | S::TheNumberOfCoinsThatCameUpTails => {
+                Expr::CountCoinOutcomes {
+                    source: CoinCountSource::Receipt(self.flipped.clone().ok_or_else(|| {
+                        invalid("no coins were flipped in this scope")
+                    })?),
+                    outcome: if matches!(value, S::TheNumberOfCoinsThatCameUpHeads) {
+                        CoinOutcome::Heads
+                    } else {
+                        CoinOutcome::Tails
+                    },
+                }
+            }
             S::TheFirstDiceResult | S::TheSecondDiceResult => {
                 let Expr::DieResult(result) = self.die_result()? else {
                     unreachable!()
@@ -3218,7 +3230,42 @@ impl Context {
                 return Ok(self.effect(movement));
             }
         }
-        if let source::Action::CreatePerpetualTriggeredCardEffect(_) = value {
+        use source::Action as S;
+        if let S::Reflexive_MayPayManaAndLife_WhenYouDo(mana, life, body) = value {
+            return self.action(
+                &S::MayAction(Box::new(S::Reflexive_PayMana_PayLife_WhenYouDo(
+                    mana.clone(),
+                    life.clone(),
+                    body.clone(),
+                ))),
+                actor,
+            );
+        }
+        if let S::Conjure(actions) = value {
+            use source::{Conjurable::NamedCard, ConjureAction};
+            let actions = actions
+                .iter()
+                .map(|action| match action {
+                    ConjureAction::CardOntoBattlefield(card, flags) => {
+                        let NamedCard(name) = card.as_ref();
+                        S::ConjureCardOntoBattlefield(name.clone(), flags.clone())
+                    }
+                    ConjureAction::NumberCardsOntoBattlefield(count, card, flags) => {
+                        let NamedCard(name) = card.as_ref();
+                        S::ConjureNumberCardsOntoBattlefield(count.clone(), name.clone(), flags.clone())
+                    }
+                })
+                .collect::<Vec<_>>();
+            return self.action_list(&actions, actor).map(Instruction::Group);
+        }
+        if let S::CreatePerpetualEffect(subject, effects) = value {
+            let source::PerpetualEffected::Trigger_ThatSacrificedCard = subject.as_ref();
+            if !self.event.moved {
+                return Err(invalid("a sacrificed-card effect requires an event destination"));
+            }
+            return self.action(&S::CreatePerpetualTriggeredCardEffect(effects.clone()), actor);
+        }
+        if let S::CreatePerpetualTriggeredCardEffect(_) = value {
             let operation = self.perpetual(value, None).ok_or_else(|| {
                 invalid("a perpetual triggered-card effect requires a moved card")
             })?;
@@ -3734,6 +3781,22 @@ impl Context {
                     return Err(invalid("a battlefield placement requires one actor"));
                 };
                 let (mut destination, entry) = self.move_entry(flags, player.clone())?;
+                if !items.is_empty() && items.iter().all(|item| matches!(item, Item::ACardInHand(_))) {
+                    let filters = items
+                        .iter()
+                        .map(|item| match item {
+                            Item::ACardInHand(cards) => self.hand_filter(cards),
+                            _ => unreachable!(),
+                        })
+                        .collect::<Result<Vec<_>>>()?;
+                    return self.move_selected_types(
+                        self.private_cards(EventZone::Hand, actor.clone(), ObjectFilter::Any),
+                        filters,
+                        actor,
+                        destination,
+                        entry,
+                    );
+                }
                 let (cards, group, count) = match items.as_slice() {
                     [Item::AnyNumberOfGroupCardsInGraveyards(cards, group)] => {
                         (cards, group, Count::AnyNumber)
@@ -5103,12 +5166,20 @@ impl Context {
                 }
             }
             S::CreateFuturePreventDamage(event, actions) => {
+                let duration = if matches!(
+                    event,
+                    source::FutureEventPreventDamage::NextTimeCombatDamageWouldBeDealtThisCombatByCreatureToAnyNumberOfRecipients(..)
+                ) {
+                    Duration::EndOfCombat
+                } else {
+                    Duration::EndOfTurn
+                };
                 let (event, limit) = self.future_prevention(event)?;
                 let body = self.prevention_body(&event, actions)?;
                 Operation::CreateReplacement {
                     event,
                     limit,
-                    duration: Duration::EndOfTurn,
+                    duration,
                     body,
                 }
             }
@@ -5412,6 +5483,24 @@ impl Context {
                 self.performer = self.payment.clone();
                 return Ok(payment);
             }
+            S::PutACardOfTypeAndOrACardOfTypeMilledThisWayIntoHand(first, second) => {
+                let cards = self.this_way_set(
+                    Done::Milled,
+                    ObjectPhase::After,
+                    Some(ObjectFilter::InZone(ZoneScope::Players {
+                        zone: EventZone::Graveyard,
+                        players: actor.clone(),
+                    })),
+                )?;
+                let filters = vec![self.card_filter(first)?, self.card_filter(second)?];
+                return self.move_selected_types(
+                    cards,
+                    filters,
+                    actor,
+                    Destination::OwnersHand,
+                    EntrySpec::default(),
+                );
+            }
             S::PutACardOfTypeMilledThisWayIntoHand(cards) => {
                 return self.put_from_graveyard_into_hand(
                     &source::CardsInGraveyards::CardsOfTypeMilledThisWay(cards.clone()),
@@ -5484,9 +5573,12 @@ impl Context {
                 ]),
                 restriction: Some(self.mana_use(modifier)?),
             },
-            S::PermanentDealsDamage(p, n, r) | S::HavePermanentDealDamage(p, n, r) => {
+            S::PermanentDealsDamage(p, n, r)
+            | S::PermanentDealsDamageCantBePrevented(p, n, r)
+            | S::HavePermanentDealDamage(p, n, r) => {
                 let source = self.object(p)?;
-                return self.damage_each_recipient(source, n, r, true);
+                let preventable = !matches!(value, S::PermanentDealsDamageCantBePrevented(..));
+                return self.damage_each_recipient(source, n, r, preventable);
             }
             S::SpellDealsDamage(spell, n, r) | S::SpellDealsDamageCantBePrevented(spell, n, r) => {
                 if !matches!(spell.as_ref(), source::Spell::ThisSpell) {
@@ -5521,6 +5613,16 @@ impl Context {
                 parts: self.damage_parts(parts)?,
                 preventable: true,
             },
+            S::SpellDealsDamageForEach(spell, amount, recipients, each) => {
+                return self.action(
+                    &S::SpellDealsDamage(
+                        spell.clone(),
+                        Box::new(source::GameNumber::Multiply(amount.clone(), each.clone())),
+                        recipients.clone(),
+                    ),
+                    actor,
+                );
+            }
             S::SpellDealsMultipleDamage(spell, parts) => {
                 if !matches!(spell.as_ref(), source::Spell::ThisSpell) {
                     return Err(unsupported(spell));
@@ -5597,6 +5699,23 @@ impl Context {
                         S::CreatePlayerEffectUntil(_, _, duration) => self.duration(duration)?,
                         _ => Duration::Indefinite,
                     },
+                    evaluation: EffectEvaluation::LiveObjects,
+                }
+            }
+            S::OnlyAllowedAttackingPlayersUntil(players, duration)
+            | S::OnlyAllowedCastingPlayersUntil(players, duration) => {
+                let affected = self.players(&source::Players::Not(players.clone()))?;
+                let rule = match value {
+                    S::OnlyAllowedAttackingPlayersUntil(..) => source::PlayerEffect::CantAttackWithCreatures(
+                        Box::new(source::Permanents::IsCardtype(source::CardType::Creature)),
+                    ),
+                    _ => source::PlayerEffect::CantCastSpells(Box::new(source::Spells::AnySpell)),
+                };
+                Operation::CreateContinuousEffect {
+                    source: ObjectRef::Source,
+                    affected: EffectSubjects::Players(affected),
+                    changes: self.player_changes(&[rule])?,
+                    duration: self.duration(duration)?,
                     evaluation: EffectEvaluation::LiveObjects,
                 }
             }
@@ -6017,6 +6136,17 @@ impl Context {
                 S::TargetPermanentOfPlayersChoice(p, chooser) => {
                     target.filter = self.filter(p)?;
                     target.chooser = Some(self.player(chooser)?);
+                }
+                S::AnotherTargetPlayerOrPermanent(previous, players, objects) => {
+                    use source::PlayerOrPermanent as P;
+                    let (P::Ref_AnyTarget | P::Ref_TargetPlayerOrPermanent | P::Ref_TargetPlayerOrPermanent1) =
+                        previous.as_ref();
+                    target.kind = TargetKind::DamageRecipient;
+                    target.filter = self.filter(objects)?;
+                    target.players = Some(self.players(players)?);
+                    target.constraints = vec![SelectionConstraint::DifferentFromTarget(
+                        self.target(TargetKind::DamageRecipient, 0, 0)?,
+                    )];
                 }
                 S::TargetPlayerOrPermanent(players, objects)
                 | S::UptoOneTargetPlayerOrPermanent(players, objects)
@@ -6501,7 +6631,37 @@ impl Context {
         }
     }
 
-    /// A cost with the same form as an action is that action, done by the payer.
+    /// Choose distinct cards, with at most one card assigned to each filter.
+    fn move_selected_types(
+        &mut self,
+        objects: ObjectSet,
+        filters: Vec<ObjectFilter>,
+        actor: &PlayerSet,
+        destination: Destination,
+        entry: EntrySpec,
+    ) -> Result<Instruction> {
+        let binding = SelectionId(0);
+        let amount = Expr::Constant(filters.len() as i64);
+        let action = crate::movement::move_to(
+            ObjectSet::Prepared(binding.clone()),
+            destination,
+            entry,
+            false,
+            MovementTerms::default(),
+        )
+        .map_err(|message| invalid(&message))?;
+        Ok(self.effect(Operation::WithSelections {
+            steps: vec![SelectionStep {
+                binding,
+                chooser: SelectionChooser::Players(actor.clone()),
+                objects,
+                count: Count::UpTo(amount),
+                constraints: vec![SelectionConstraint::OneForEach(filters)],
+            }],
+            action: Box::new(action),
+        }))
+    }
+
     /// One card from `objects` goes onto the battlefield.
     fn choose_and_enter(
         &mut self,
@@ -6813,6 +6973,18 @@ impl Context {
                     actions,
                 )
             }
+            S::ReplaceDamageWouldResultInAllLoyaltyCountersBeingRemoved(event, actions) => {
+                use source::{
+                    ReplacableEventDamageWouldResultInAllLoyaltyCountersBeingRemoved as Event,
+                    ReplacementActionDamageWouldResultInAllLoyaltyCountersBeingRemoved as Step,
+                    ReplacementActionWouldDealDamage as DamageStep,
+                };
+                let Event::DamageDealtToPermanentWouldResultInAllLoyaltyCountersBeingRemoved(objects) = event;
+                self.ability(&S::ReplaceWouldDealDamage(
+                    source::ReplacableEventWouldDealDamage::LethalLoyaltyDamageWouldBeDealtToAPlaneswalker(objects.clone()),
+                    actions.iter().map(|Step::LeaveLoyaltyCounters(n)| DamageStep::LeaveLoyaltyCounters(n.clone())).collect(),
+                ))
+            }
             S::PreventDamage(event, actions) => {
                 let event = self.prevented_event(event)?;
                 let body = self.prevention_body(&event, actions)?;
@@ -6965,6 +7137,17 @@ impl Context {
                 kind: StaticKind::Ordinary,
                 affected: EffectSubjects::Objects(self.objects(objects)?),
                 changes: self.static_changes(changes)?,
+            }),
+            S::Infinity(rule) => Ok(Ability::Conditional {
+                condition: self.condition(&source::Condition::And(vec![
+                    source::Condition::ThisCardIsOnTheBattlefield,
+                    source::Condition::PermanentPassesFilter(
+                        Box::new(source::Permanent::ThisPermanent),
+                        Box::new(source::Permanents::IsHarnessed),
+                    ),
+                ]))?,
+                then: vec![self.fresh().ability(rule)?],
+                otherwise: vec![],
             }),
             S::If(condition, then) | S::Unless(condition, then) | S::IfElse(condition, then, _) => {
                 let mut condition = self.condition(condition)?;

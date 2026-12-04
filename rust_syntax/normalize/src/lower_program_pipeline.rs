@@ -565,6 +565,11 @@ impl Context {
                         self.proposal().pipeline_quantity(n)?,
                         false,
                     ),
+                    B::UpToRepeatSource(n) => (
+                        Expr::Constant(0),
+                        self.proposal().pipeline_quantity(n)?,
+                        true,
+                    ),
                     B::RepeatSource(n) => {
                         let amount = self.proposal().pipeline_quantity(n)?;
                         (amount.clone(), amount, true)

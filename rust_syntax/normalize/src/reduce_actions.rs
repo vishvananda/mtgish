@@ -1375,14 +1375,27 @@ fn reduce_stack_action(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
     };
     let except = |term: &Operand| T::Random(Some(Box::new(term.clone())));
     Some(match (form, operands) {
-        ("CopyEachSpellAndMayChooseNewTargets", [Filter(spells)]) => Operation::CopyEach {
-            actor: actor.clone(),
-            objects: ObjectFilter::AllOf(vec![
-                ObjectFilter::OnStack(StackTrait::Spell),
-                spells.clone(),
-            ]),
-            targets: T::May,
-        },
+        (
+            "CopyEachSpellAndMayChooseNewTargets" | "CopyEachSpellNumberTimesAndMayChooseNewTargets",
+            [Filter(spells), rest @ ..],
+        ) => {
+            let body = Operation::CopyEach {
+                actor: actor.clone(),
+                objects: ObjectFilter::AllOf(vec![
+                    ObjectFilter::OnStack(StackTrait::Spell),
+                    spells.clone(),
+                ]),
+                targets: T::May,
+            };
+            match rest {
+                [] => body,
+                [Number(times)] => Operation::Repeat {
+                    times: times.clone(),
+                    body: Box::new(body),
+                },
+                _ => return None,
+            }
+        }
         ("CopyEachAbilityAndMayChooseNewTargets", [term]) => Operation::CopyEach {
             actor: actor.clone(),
             objects: stack_filter(term)?,
@@ -1402,7 +1415,8 @@ fn reduce_stack_action(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
             [Object(o)],
         ) => copy(o, once(), T::EachLegal),
         (
-            "CopySpellForEachPlayerAndMustChooseThemOrAPermanentTheyControlAsNewTarget",
+            "CopySpellForEachPlayerAndMustChooseThemOrAPermanentTheyControlAsNewTarget"
+            | "CopySpellForEachPlayerAndMustChooseThemOrPermanentTheyControlAsNewTarget",
             [Object(o), Players(players)],
         ) => copy(o, once(), T::EachPlayer(players.clone())),
         ("GainControlOfSpellAndMayChooseNewTargets", [Object(o)]) => take(o, T::May),

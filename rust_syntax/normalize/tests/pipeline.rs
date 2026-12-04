@@ -3414,3 +3414,34 @@ fn trigger_rows_bind_what_their_bodies_read() {
     let spell = ability_json("TriggerA(WhenAPermanentBecomesTheTargetOfASpell(SinglePermanent(ThisPermanent),AnySpell),ActionList([PermanentDealsDamage(ThisPermanent,Integer(2),Player(ControllerOfSpell(Trigger_ThatSpell)))]))");
     assert!(spell.contains("EventStackObject"), "{spell}");
 }
+
+#[test]
+fn reflexive_mana_and_life_are_parts_of_one_payment() {
+    let source = custom("SpellActions(ActionList([Reflexive_MayPayManaAndLife_WhenYouDo([ManaCostW, ManaCostB], Integer(2), ActionList([DrawACard]))]))");
+    let lowered = mtgish_ast::unified::lower(&source);
+    assert!(lowered.diagnostics.is_empty(), "{:?}", lowered.diagnostics);
+    validate::unified(&lowered.card).unwrap();
+    let Ability::Spell { body, .. } = &lowered.card.faces[0].abilities[0] else {
+        panic!("expected a spell");
+    };
+    let [Instruction::Optional { body, .. }] = body.instructions.as_slice() else {
+        panic!("expected one optional payment");
+    };
+    let [Instruction::Group(body)] = body.instructions.as_slice() else {
+        panic!("expected payment and its reflexive trigger");
+    };
+    let [
+        Instruction::Effect { result, operation: Operation::PayCost { cost, .. } },
+        Instruction::Effect {
+            operation: Operation::ReflexiveTrigger { performed: Some(performed), .. },
+            ..
+        },
+    ] = body.instructions.as_slice() else {
+        panic!("expected one payment followed by one trigger");
+    };
+    assert!(matches!(
+        cost.parts.as_slice(),
+        [CostPart::Mana(_), CostPart::Life(Expr::Constant(2))]
+    ));
+    assert_eq!(result.0, performed.0);
+}

@@ -170,7 +170,11 @@ fn reduce_layer(form: &str, operands: &[Operand]) -> Option<Change> {
         ("SetLandTypes", kinds) if !kinds.is_empty() => {
             Change::SetLandType(Box::new(Operand::List(kinds.to_vec())))
         }
-        ("ReplaceCreatureTypeVariableWithNewCreatureType", [from, to]) => Change::ReplaceWord {
+        (
+            "ReplaceCreatureTypeVariableWithNewCreatureType"
+            | "ReplaceCreatureTypeVariableWithNewCreatureTypeVariable",
+            [from, to],
+        ) => Change::ReplaceWord {
             from: Box::new(from.clone()),
             to: Box::new(to.clone()),
         },

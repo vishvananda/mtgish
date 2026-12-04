@@ -533,6 +533,20 @@
       }
     },
     {
+      "id": "program.Actions.Modal_ChooseUptoNumberMayChooseSameModeMoreThanOnce",
+      "domain": "Actions",
+      "source": "Modal_ChooseUptoNumberMayChooseSameModeMoreThanOnce",
+      "arity": 2,
+      "recipe": {
+        "kind": "Modal",
+        "bounds": {
+          "kind": "UpToRepeatSource",
+          "argument": 0
+        },
+        "modes": 1
+      }
+    },
+    {
       "id": "program.Action.PlayerMayActions",
       "domain": "Action",
       "source": "PlayerMayActions",

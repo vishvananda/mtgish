@@ -512,6 +512,7 @@ impl Context {
         use source::LookAtTopOfLibraryAction as S;
         match action {
             S::ExileAGenericCardFaceDownWithACounter(_)
+            | S::Exile(..)
             | S::ForEachCardPutIntoGraveyardUnlessCost(_)
             | S::RepeatableActions(_)
             | S::LookAtTheNextNumberCardsOnTopOfLibrary(_) => {}
@@ -530,6 +531,19 @@ impl Context {
     ) -> Result<()> {
         use source::LookAtTopOfLibraryAction as S;
         match action {
+            S::Exile(cards, flags) => {
+                use source::{Exilable, ExileFlag};
+                let ([Exilable::AGenericCardInLibraryLookedAtThisWay], [ExileFlag::ExilesFaceDown, ExileFlag::ExilesWithACounter(kind)]) =
+                    (cards.as_slice(), flags.as_slice())
+                else {
+                    return Err(unsupported(action));
+                };
+                self.lower_inspection_step(
+                    player, library, state,
+                    &S::ExileAGenericCardFaceDownWithACounter(kind.as_ref().clone()),
+                    instructions,
+                )
+            }
             S::ExileAGenericCardFaceDownWithACounter(kind) => {
                 let entry = EntrySpec {
                     counters: vec![(crate::counter::lower(kind)?, Expr::Constant(1))],

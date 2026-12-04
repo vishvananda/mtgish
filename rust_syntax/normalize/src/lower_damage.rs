@@ -273,13 +273,20 @@ impl Context {
             }
             S::WhenASourceDealsDamageToAPermanent(s, p)
             | S::WhenASourceDealsNoncombatDamageToAPermanent(s, p)
-            | S::WhenASourceDealsAnAmountOfDamageToAPermanent(s, _, p) => {
+            | S::WhenASourceDealsAnAmountOfDamageToAPermanent(s, _, p)
+            | S::WhenASourceDealsAnAmountOfNoncombatDamageToAPermanent(s, _, p) => {
                 event.sources = self.damage_sources(s)?;
                 event.recipients = DamageRecipients::Objects(self.filter(p)?);
-                if matches!(value, S::WhenASourceDealsNoncombatDamageToAPermanent(..)) {
+                if matches!(
+                    value,
+                    S::WhenASourceDealsNoncombatDamageToAPermanent(..)
+                        | S::WhenASourceDealsAnAmountOfNoncombatDamageToAPermanent(..)
+                ) {
                     event.kind = DamageKind::Noncombat;
                 }
-                if let S::WhenASourceDealsAnAmountOfDamageToAPermanent(_, c, _) = value {
+                if let S::WhenASourceDealsAnAmountOfDamageToAPermanent(_, c, _)
+                | S::WhenASourceDealsAnAmountOfNoncombatDamageToAPermanent(_, c, _) = value
+                {
                     amount = Some(c.as_ref());
                 }
             }
@@ -336,7 +343,14 @@ impl Context {
         }
         let event = EventSpec::Damage(event);
         Ok(if let Some(c) = amount {
-            let test = self.number_test(c)?;
+            let mut context = self.clone();
+            context.event = crate::semantics::event_bindings(&event);
+            context.damage_permanent_recipient = matches!(
+                value,
+                S::WhenASourceDealsAnAmountOfDamageToAPermanent(..)
+                    | S::WhenASourceDealsAnAmountOfNoncombatDamageToAPermanent(..)
+            );
+            let test = context.number_test(c)?;
             EventSpec::Filtered {
                 event: Box::new(event),
                 condition: Condition::Compare { left: Expr::EventAmount, test },
@@ -395,6 +409,7 @@ fn legacy_damage_recipient_alias(trigger: &source::Trigger, actions: &source::Ac
     if matches!(
         trigger,
         source::Trigger::WhenASourceDealsNoncombatDamageToAPermanent(..)
+            | source::Trigger::WhenASourceDealsAnAmountOfNoncombatDamageToAPermanent(..)
     ) {
         return true;
     }
@@ -514,6 +529,11 @@ impl Context {
         let operation = match value {
             S::PermanentDealsDamageForEach(permanent, amount, recipients, each) => {
                 self.deal(self.object(permanent), self.per_each(amount, each), recipients)
+            }
+            S::SpellDealsDamageForEach(_, _, recipients, _)
+                if matches!(recipients.as_ref(), source::DamageRecipient::EachPermanent(_)) =>
+            {
+                return None;
             }
             S::SpellDealsDamageForEach(spell, amount, recipients, each) => self.deal(
                 self.spell_source(spell),

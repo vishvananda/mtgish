@@ -143,3 +143,21 @@ fn strict_legacy_modes_refuse_unknown_fields_and_ambiguous_mechanisms() {
     let error = human::read(&bad).unwrap_err();
     assert!(error.contains("unbound target"), "{error}");
 }
+
+#[test]
+fn source_up_to_modes_may_repeat_without_requiring_any() {
+    let source: mtg_types::OracleCard = ron::from_str(
+        r#"Card(Name: "Repeated modes", Typeline: (Supertypes: [], Cardtypes: [Sorcery], Subtypes: []), Rules: [SpellActions(Modal_ChooseUptoNumberMayChooseSameModeMoreThanOnce(Integer(4), [ActionList([DrawACard]), ActionList([GainLife(Integer(1))])]))])"#,
+    ).unwrap();
+    let lowered = unified::lower(&source);
+    assert!(lowered.diagnostics.is_empty(), "{:?}", lowered.diagnostics);
+    mtgish_ast::validate::unified(&lowered.card).unwrap();
+    let Ability::Spell { announcement, .. } = &lowered.card.faces[0].abilities[0] else {
+        panic!("expected a spell");
+    };
+    let modes = announcement.modes.as_ref().unwrap();
+    assert!(matches!(modes.count.minimum, Expr::Constant(0)));
+    assert!(matches!(modes.count.maximum, Expr::Constant(4)));
+    assert_eq!(modes.rules.repetition, ModeRepetition::MayRepeat);
+    assert_eq!(modes.options.len(), 2);
+}

@@ -208,6 +208,26 @@ impl Context {
                     self.card_filter(cards)?,
                 )),
             },
+            S::SharesACreatureTypeWithAPermanent(objects) => ObjectFilter::SharesWithAny {
+                property: DistinctProperty::CreatureTypes,
+                with: Box::new(self.objects(objects)?),
+            },
+            S::SharesACreatureTypeWithACardInLibraries(cards) => ObjectFilter::SharesWithAny {
+                property: DistinctProperty::CreatureTypes,
+                with: Box::new(self.private_cards(
+                    EventZone::Library,
+                    PlayerSet::All,
+                    self.library_filter(cards)?,
+                )),
+            },
+            S::SharesACreatureTypeWithACardInGraveyards(cards) => ObjectFilter::SharesWithAny {
+                property: DistinctProperty::CreatureTypes,
+                with: Box::new(self.private_cards(
+                    EventZone::Graveyard,
+                    PlayerSet::All,
+                    self.grave_filter(cards)?,
+                )),
+            },
             S::SharesANameWithTheCardRevealedThisWay => {
                 ObjectFilter::SharesNameWithAny(Box::new(self.revealed_objects()?))
             }

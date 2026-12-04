@@ -95,6 +95,25 @@ impl Context {
                 denominator: Box::new(self.pipeline_quantity(denominator)?),
                 rounding: rounding.clone(),
             },
+            Q::Property {
+                object: crate::pipeline::NumberObject::Permanent(
+                    source::Permanent::ThePermanentSacrificedByPlayerThisWay(player),
+                ),
+                property,
+            } => {
+                // Each player sacrifices at most one. Read their own pre-move
+                // view, even when another zone replaces the destination.
+                Expr::Aggregate {
+                    objects: Box::new(self.moved_by(
+                        Done::Sacrificed,
+                        ObjectPhase::Before,
+                        &self.player(player)?,
+                        None,
+                    )?),
+                    property: property.clone(),
+                    aggregation: Aggregation::Sum,
+                }
+            }
             Q::Property { object, property } => Expr::ObjectProperty {
                 object: self.pipeline_number_object(object)?,
                 property: property.clone(),

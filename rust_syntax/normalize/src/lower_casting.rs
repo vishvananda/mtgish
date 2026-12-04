@@ -110,9 +110,9 @@ impl Context {
             S::ReduceCastingCostForEach(reduction, n) => {
                 CastingRule::ReduceCost(self.mana_reduction(reduction, self.number(n)?)?)
             }
-            S::ReduceCastingCostX(reduction, n) => {
+            S::ReduceCastingCostX(reduction, n) | S::ReduceCastingCostXIf(reduction, n, _) => {
                 let amount = self.number(n)?;
-                CastingRule::ReduceCost(
+                let rule = CastingRule::ReduceCost(
                     reduction
                         .iter()
                         .map(|symbol| match symbol {
@@ -122,7 +122,13 @@ impl Context {
                             },
                         })
                         .collect(),
-                )
+                );
+                match value {
+                    S::ReduceCastingCostXIf(_, _, condition) => {
+                        conditional(self.condition(condition)?, rule)
+                    }
+                    _ => rule,
+                }
             }
             S::ReduceCastingCostIf(reduction, condition) => conditional(
                 self.condition(condition)?,

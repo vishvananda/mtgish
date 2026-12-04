@@ -173,6 +173,10 @@ impl Context {
                     W::ThisTurn,
                 ))
             }
+            S::APermanentEnteredTheBattlefieldThisTurn(objects) => Ok(Self::happened(
+                Self::entered_event(self.filter(objects)?),
+                W::ThisTurn,
+            )),
             S::APermanentEnteredTheBattlefieldUnderAPlayersControlThisTurn(objects, players) => {
                 Ok(Self::happened(
                     Self::entered_event(ObjectFilter::AllOf(vec![

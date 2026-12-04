@@ -108,6 +108,17 @@ impl Context {
         })
     }
 
+    fn numbered_damage_target(&self, position: usize) -> Result<(TargetSlot, u16)> {
+        let kind = TargetKind::DamageRecipient;
+        let ordinal = self.slot_of_arity(&kind, false, position);
+        if let Ok(slot) = self.target(kind.clone(), ordinal, 0) {
+            return Ok((slot, 0));
+        }
+        let element = position as u16;
+        let ordinal = self.slot_of_arity(&kind, true, 0);
+        Ok((self.target(kind, ordinal, element)?, element))
+    }
+
     fn single_recipient(&self, value: &source::SingleDamageRecipient) -> Result<DamageRecipients> {
         use source::SingleDamageRecipient as S;
         let any_target = |index: u16| -> Result<DamageRecipients> {
@@ -124,8 +135,12 @@ impl Context {
             S::Ref_AnyTarget | S::Ref_AnyTargets_1 | S::Ref_TargetPlayerOrPermanent => {
                 any_target(0)
             }
-            S::Ref_TargetPlayerOrPermanent1 => any_target(0),
-            S::Ref_AnyTargets_2 | S::Ref_TargetPlayerOrPermanent2 => any_target(1),
+            S::Ref_TargetPlayerOrPermanent1 | S::Ref_TargetPlayerOrPermanent2 => {
+                let position = usize::from(matches!(value, S::Ref_TargetPlayerOrPermanent2));
+                let (slot, index) = self.numbered_damage_target(position)?;
+                Ok(DamageRecipients::Target { slot, index })
+            }
+            S::Ref_AnyTargets_2 => any_target(1),
             S::DistributedAnyTarget => Err(unsupported(value)),
         }
     }
@@ -306,7 +321,8 @@ impl Context {
             S::NextTimeCombatDamageWouldBeDealtThisTurnByCreature(..)
             | S::NextAmountOfCombatDamageThatWouldBeDealtThisTurnToRecipient(..)
             | S::NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToRecipient(..)
-            | S::NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToAnyNumberOfRecipients(..) => {
+            | S::NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToAnyNumberOfRecipients(..)
+            | S::NextTimeCombatDamageWouldBeDealtThisCombatByCreatureToAnyNumberOfRecipients(..) => {
                 DamageKind::Combat
             }
             _ => DamageKind::Any,
@@ -319,7 +335,8 @@ impl Context {
             | S::NextTimeDamageWouldBeDealtThisTurnByPermanentToRecipient(p, r) => {
                 (F::Permanent(p), T::One(r))
             }
-            S::NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToAnyNumberOfRecipients(p, r) => {
+            S::NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToAnyNumberOfRecipients(p, r)
+            | S::NextTimeCombatDamageWouldBeDealtThisCombatByCreatureToAnyNumberOfRecipients(p, r) => {
                 (F::Permanent(p), T::List(r))
             }
             S::NextTimeDamageWouldBeDealtThisTurnByAPermanentToRecipient(p, r) => {

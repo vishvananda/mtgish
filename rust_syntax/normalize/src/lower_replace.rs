@@ -61,6 +61,7 @@ const EVENT_FORMS: &[&str] = &[
     "DealToPlayerInstead",
     "DealToCreatureOrPlaneswalkerInstead",
     "DealToAnyTargetInstead",
+    "DealToPlayerOrPermanentInstead",
     "ExileItInstead",
     "ExileSpell",
     "CreateTokensUnderPlayersControlInstead",
@@ -492,7 +493,7 @@ impl Context {
                     ObjectSet::One(self.object(&decode_step::<source::Permanent>(args)?)?),
                 ))]
             }
-            "DealToAnyTargetInstead" => {
+            "DealToAnyTargetInstead" | "DealToPlayerOrPermanentInstead" => {
                 use source::SingleDamageRecipient as S;
                 let recipient = decode_step::<S>(args)?;
                 vec![EventChange::RedirectDamage(match &recipient {
@@ -500,6 +501,11 @@ impl Context {
                     S::Permanent(p) => Recipients::Objects(ObjectSet::One(self.object(p)?)),
                     S::Ref_AnyTarget | S::Ref_TargetPlayerOrPermanent => {
                         Recipients::Targets(self.target(TargetKind::DamageRecipient, 0, 0)?)
+                    }
+                    S::Ref_TargetPlayerOrPermanent1 | S::Ref_TargetPlayerOrPermanent2 => {
+                        let position = usize::from(matches!(recipient, S::Ref_TargetPlayerOrPermanent2));
+                        let (slot, index) = self.numbered_damage_target(position)?;
+                        Recipients::Target { slot, index }
                     }
                     S::Ref_AnyTargets_2 => Recipients::Target {
                         slot: self.target(TargetKind::DamageRecipient, 0, 1)?,
@@ -988,6 +994,10 @@ impl Context {
                 )),
                 _ => None,
             };
+            if let Some(S::NextTimeCombatDamageWouldBeDealtThisTurnByPermanentToARecipient(permanent, to)) = &own {
+                let shape = self.damage_shape(F::Permanent(permanent), T::List(to), DamageKind::Combat)?;
+                return Ok((ReplacementEvent::Damage(shape), ReplacementLimit::NextOccurrence));
+            }
             if let Some((from, to, limit)) = shape {
                 let shape = self.damage_shape(from, to, DamageKind::Any)?;
                 return Ok((ReplacementEvent::Damage(shape), limit));
