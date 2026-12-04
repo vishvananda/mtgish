@@ -1244,7 +1244,7 @@ Transforming(
         Targeted_Modal([
           Targeted(
             [
-              TargetPermanent(And([
+              UptoOneTargetPermanent(And([
                 Other(ThisPermanent),
                 IsCardtype(Creature),
               ])),
@@ -1255,7 +1255,7 @@ Transforming(
           ),
           Targeted(
             [
-              TargetSpell(AnySpell),
+              UptoOneTargetSpell(AnySpell),
             ],
             ActionList([
               AirbendSpell(Ref_TargetSpell),
@@ -1765,7 +1765,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        NumberTargetPermanents(
+        UptoNumberTargetPermanents(
           Integer(2),
           IsCardtype(Creature),
         ),
@@ -1809,7 +1809,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        NumberTargetPermanents(
+        UptoNumberTargetPermanents(
           Integer(2),
           IsCardtype(Creature),
         ),
@@ -3354,7 +3354,7 @@ Card(
       ]),
       Targeted(
         [
-          TargetPermanent(And([
+          UptoOneTargetPermanent(And([
             IsCardtype(Creature),
             ControlledByAPlayer(Opponent),
           ])),
@@ -7525,7 +7525,7 @@ Card(
           ],
           Targeted(
             [
-              TargetPermanent(And([
+              UptoOneTargetPermanent(And([
                 IsCardtype(Creature),
                 ControlledByPlayer(Trigger_DefendingPlayer),
               ])),
@@ -12098,7 +12098,10 @@ Card(
                 Indestructible,
               ]),
             ],
-            UntilPermanentLeavesBattlefield(ThisPermanent),
+            ForAsLongAsPlayerControlsPermanent(
+              You,
+              ThisPermanent,
+            ),
           ),
         ]),
       ),
@@ -17876,13 +17879,20 @@ Card(
         ]))),
       ],
     ),
-    PermanentLayerEffect(
-      ThisPermanent,
+    EachPermanentLayerEffect(
+      And([
+        IsCardtype(Creature),
+        ControlledByAPlayer(SinglePlayer(You)),
+        HasACounterOfType(PTCounter(
+          1,
+          1,
+        )),
+      ]),
       [
         AddAbilityFromAnExiledHasable(
           And([
             IsCardtype(Creature),
-            WasExiledWithPermanent(ThisPermanent),
+            TheExiledCards,
           ]),
           [
             ActivatedAbility,
@@ -22210,7 +22220,7 @@ Card(
       Loyalty(1),
       Targeted(
         [
-          TargetPermanent(IsCardtype(Creature)),
+          UptoOneTargetPermanent(IsCardtype(Creature)),
         ],
         ActionList([
           CreatePermanentLayerEffectUntil(
@@ -22570,7 +22580,10 @@ Card(
       ActionList([
         ChooseAPermanent(IsCardtype(Creature)),
         CreatePreventDamageUntil(
-          CombatDamageWouldBeDealtByCreature(TheChosenPermanent),
+          CombatDamageWouldBeDealtByCreature(CheckedPermanent(
+            TheChosenPermanent,
+            IsCardtype(Creature),
+          )),
           [
             PreventThatDamage,
           ],
@@ -26698,7 +26711,14 @@ Card(
       ]),
       ActionList([
         CreatePreventDamageUntil(
-          DamageWouldBeDealtToRecipient(Player(You)),
+          DamageWouldBeDealtByAPermanentToRecipient(
+            And([
+              IsAttacking,
+              IsCardtype(Creature),
+              DoesntHaveAbility(Flying),
+            ]),
+            Player(You),
+          ),
           [
             PreventThatDamage,
           ],
@@ -31048,7 +31068,7 @@ Card(
         ),
         TargetPermanent(And([
           IsCardtype(Creature),
-          ControlledByAPlayer(SinglePlayer(You)),
+          ControlledByAPlayer(Opponent),
         ])),
       ],
       ActionList([
@@ -36593,7 +36613,7 @@ Card(
       ActionList([
         GetEnergy(Integer(2)),
         If(
-          EnteringPermanentPassesFilter(WasCastFromTheirHand),
+          EnteringPermanentPassesFilter(WasCastFromPlayersHand(You)),
           [
             Exile(
               [
@@ -37442,7 +37462,7 @@ Planar(
         CreateExiledCardEffect(
           TheSpecificCardExiledThisWay,
           [
-            AddAbility([
+            AddAbilityIfItDoesntHaveIt([
               BasicSuspend,
             ]),
           ],
@@ -42882,8 +42902,8 @@ Card(
         SacrificeAnyNumberOfPermanents(And([
           IsCardtype(Creature),
           Or([
-            PowerIs(LessThanOrEqualTo(Integer(1))),
-            ToughnessIs(LessThanOrEqualTo(Integer(1))),
+            BasePowerIs(LessThanOrEqualTo(Integer(1))),
+            BaseToughnessIs(LessThanOrEqualTo(Integer(1))),
           ]),
         ])),
         CreateTokens(
@@ -45673,7 +45693,10 @@ Card(
         CreatePermanentLayerEffect(
           ThisPermanent,
           [
-            LosesAbility(Enchant(IsCardtype(Creature))),
+            LosesAbility(EnchantGraveyardCard(
+              IsCardtype(Creature),
+              AnyPlayer,
+            )),
             AddAbility([
               EnchantPermanent(And([
                 IsCardtype(Creature),
@@ -48997,7 +49020,7 @@ Card(
     If(
       APlayerPassesFilter(
         Opponent,
-        LifeTotalIs(LessThan(HalfRoundedUp(LifeTotalOfPlayer(Condition_ThatPlayer)))),
+        LifeTotalIs(LessThan(HalfRoundedUp(StartingLifeTotalOfPlayer(Condition_ThatPlayer)))),
       ),
       [
         PermanentLayerEffect(
@@ -49223,7 +49246,7 @@ Card(
       ],
     ),
     TriggerA(
-      AtTheBeginningOfAPlayersEndStepRememberingPermanent(
+      AtTheBeginningOfAPlayersUpkeepRememberingPermanent(
         SinglePlayer(ControllerOfPermanent(HostPermanent)),
         HostPermanent,
       ),
@@ -61738,34 +61761,19 @@ Card(
   Rules: [
     Haste,
     TriggerA(
-      WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)),
-      ActionList([
-        CreatePermanentLayerEffectUntil(
-          ThatEnteringPermanent,
-          [
-            AdjustPT(
-              2,
-              0,
-            ),
-          ],
-          UntilEndOfTurn,
-        ),
-      ]),
-    ),
-    TriggerA(
-      WhenAPermanentEntersTheBattlefieldUnderAPlayersControl(
-        And([
+      Or([
+        WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)),
+        WhenAPermanentEntersTheBattlefield(And([
           Other(ThisPermanent),
           And([
             IsCardtype(Creature),
             ControlledByAPlayer(SinglePlayer(You)),
           ]),
-        ]),
-        SinglePlayer(You),
-      ),
+        ])),
+      ]),
       ActionList([
         CreatePermanentLayerEffectUntil(
-          ThatEnteringPermanent,
+          Trigger_ThatPermanent,
           [
             AdjustPT(
               2,
@@ -67261,7 +67269,7 @@ Card(
         ],
         Targeted(
           [
-            TargetPermanent(And([
+            UptoOneTargetPermanent(And([
               IsCardtype(Creature),
               ControlledByAPlayer(SinglePlayer(You)),
             ])),
@@ -69491,7 +69499,7 @@ Card(
           You,
           [
             MayLookAtFaceDownExiledCards(TheCardsExiledThisWay),
-            MayCastSpellsFromAmongExiled(
+            MayCastSpellsFromAmongExiledAndMaySpendManaAsThoughAnyColorToCast(
               IsPermanent,
               TheCardsExiledThisWay,
             ),
@@ -86697,7 +86705,10 @@ Card(
     )),
     SpellActions(ActionList([
       DestroyEachPermanent(IsCardtype(Creature)),
-      GainLife(NumPermanentsDestroyedThisWay(IsCardtype(Creature))),
+      GainLifeForEach(
+        Integer(1),
+        NumPermanentsDestroyedThisWay(IsCardtype(Creature)),
+      ),
     ])),
   ],
 )
@@ -91985,7 +91996,7 @@ Card(
           ],
           Targeted(
             [
-              TargetPermanent(And([
+              UptoOneTargetPermanent(And([
                 IsCardtype(Creature),
                 ControlledByAPlayer(Other(You)),
               ])),
@@ -92035,8 +92046,13 @@ Card(
             WasBargained,
           ),
           [
-            MayAction(PutAGraveyardCardOntoBattlefield(
-              Ref_TargetGraveyardCards,
+            MayAction(PutOnBattlefield(
+              [
+                ACardInGraveyards(And([
+                  Ref_TargetGraveyardCards,
+                  ManaValueIs(LessThanOrEqualTo(Integer(4))),
+                ])),
+              ],
               [
                 EntersNormally,
               ],
@@ -93783,13 +93799,14 @@ Card(
   ],
   Rules: [
     SpellActions(ActionList([
-      SpellDealsDamage(
+      SpellDealsDamageForEach(
         ThisSpell,
+        Integer(2),
+        EachPermanent(IsCardtype(Creature)),
         TheNumberOfPermanentsOnTheBattlefield(And([
           IsEnchantmentType(Aura),
           AttachedToPermanent(DealsDamage_ThatPermanent),
         ])),
-        EachPermanent(IsCardtype(Creature)),
       ),
     ])),
   ],
@@ -103231,7 +103248,7 @@ Card(
         ])),
         TargetPermanent(And([
           IsCardtype(Creature),
-          ControlledByPlayer(OpponentToTheLeftOfYou),
+          ControlledByAPlayer(SinglePlayer(OpponentToTheLeftOfYou)),
         ])),
       ],
       ActionList([
@@ -103240,7 +103257,7 @@ Card(
           Ref_TargetPermanent2,
         ),
         PlayerMayAction(
-          ControllerOfTargetPermanent2,
+          OpponentToTheLeftOfYou,
           CopySpellAndMayChooseNewTargets(ThisSpell),
         ),
       ]),
@@ -114963,7 +114980,7 @@ Adventurer(
     Rules: [
       SpellActions(Targeted(
         [
-          NumberTargetPermanents(
+          UptoNumberTargetPermanents(
             Integer(2),
             IsCardtype(Creature),
           ),
@@ -116757,9 +116774,12 @@ Card(
         AddAbility([
           ProtectionAndDoesntRemovePermanents(
             FromColor(TheChosenColor),
-            Or([
-              IsEnchantmentType(Aura),
-              IsArtifactType(Equipment),
+            And([
+              Or([
+                IsEnchantmentType(Aura),
+                IsArtifactType(Equipment),
+              ]),
+              ControlledByAPlayer(SinglePlayer(You)),
             ]),
           ),
         ]),
@@ -117566,7 +117586,7 @@ Card(
               ),
             ),
             [
-              DrawACard,
+              DrawNumberCards(Integer(2)),
             ],
           ),
         ]),
@@ -118094,7 +118114,7 @@ Card(
               CreatePlayerEffectUntil(
                 You,
                 [
-                  ChoosesHowCreaturesBlock(IsCardtype(Creature)),
+                  ChoosesWhichCreaturesBlockAndHowTheyBlock,
                 ],
                 UntilEndOfTurn,
               ),
@@ -131956,7 +131976,10 @@ ModalDFC(
             PutTheRemainingCardsIntoGraveyard,
           ],
         ),
-        LoseLife(TheNumberOfCardsPutIntoHandThisWay),
+        LoseLifeForEach(
+          Integer(3),
+          TheNumberOfCardsPutIntoHandThisWay,
+        ),
       ])),
     ],
   ),
@@ -132878,10 +132901,13 @@ Card(
           ),
         ]),
       ),
-      XCantBeGreaterThan(TheGreatestToughnessAmongPermanents(And([
-        IsCardtype(Creature),
-        ControlledByAPlayer(SinglePlayer(You)),
-      ]))),
+      And([
+        XCantBeGreaterThan(TheGreatestToughnessAmongPermanents(And([
+          IsCardtype(Creature),
+          ControlledByAPlayer(SinglePlayer(You)),
+        ]))),
+        ActivateOnlyAsASorcery,
+      ]),
     ),
   ],
 )
@@ -134607,7 +134633,7 @@ Card(
   ],
   Rules: [
     TriggerI(
-      AtTheBeginningOfAPlayersFirstMainPhase(SinglePlayer(You)),
+      AtTheBeginningOfAPlayersFirstMainPhase(AnyPlayer),
       PermanentPassesFilter(
         ThisPermanent,
         IsUntapped,
@@ -136374,7 +136400,10 @@ Card(
         Unless(
           CostWasPaid,
           [
-            PutAPermanentIntoItsOwnersHand(ControlledByAPlayer(SinglePlayer(Trigger_ThatPlayer))),
+            PlayerAction(
+              Trigger_ThatPlayer,
+              PutAPermanentIntoItsOwnersHand(ControlledByAPlayer(SinglePlayer(Trigger_ThatPlayer))),
+            ),
           ],
         ),
       ]),
@@ -153656,8 +153685,8 @@ Card(
       AtTheBeginningOfCombatDuringAPlayersTurn(AnyPlayer),
       Targeted(
         [
-          TargetPermanent(IsCardtype(Creature)),
-          TargetPermanent(IsCardtype(Creature)),
+          UptoOneTargetPermanent(IsCardtype(Creature)),
+          UptoOneTargetPermanent(IsCardtype(Creature)),
         ],
         ActionList([
           CreatePermanentRuleEffectUntil(
@@ -163405,7 +163434,13 @@ Card(
             If(
               ACardWasRevealedThisWay(IsCardtype(Creature)),
               [
-                DiscardTheCardDrawnThisWay,
+                MayCost(PayLife(Integer(3))),
+                If(
+                  CostWasPaid,
+                  [
+                    DiscardTheCardDrawnThisWay,
+                  ],
+                ),
               ],
             ),
           ],
@@ -163602,22 +163637,27 @@ Card(
       ),
       ActionList([
         MayCost(SacrificeAPermanent(IsCardtype(Artifact))),
-        Reflexive_FlipACoin_WhenYouWin_WhenYouLose(
-          ActionList([
-            CopySpellAndMayChooseNewTargets(Trigger_ThatSpell),
-          ]),
-          Targeted(
-            [
-              AnyTarget,
-            ],
-            ActionList([
-              PermanentDealsDamage(
-                ThisPermanent,
-                ManaValueOfSpell(Trigger_ThatSpell),
-                Ref_AnyTarget,
+        If(
+          CostWasPaid,
+          [
+            Reflexive_FlipACoin_WhenYouWin_WhenYouLose(
+              ActionList([
+                CopySpellAndMayChooseNewTargets(Trigger_ThatSpell),
+              ]),
+              Targeted(
+                [
+                  AnyTarget,
+                ],
+                ActionList([
+                  PermanentDealsDamage(
+                    ThisPermanent,
+                    ManaValueOfSpell(Trigger_ThatSpell),
+                    Ref_AnyTarget,
+                  ),
+                ]),
               ),
-            ]),
-          ),
+            ),
+          ],
         ),
       ]),
     ),
@@ -176099,7 +176139,10 @@ Card(
       ActionList([
         SpellDealsDamage(
           ThisSpell,
-          TheNumberOfPermanentsTappedThisWay,
+          Multiply(
+            Integer(3),
+            TheNumberOfPermanentsTappedThisWay,
+          ),
           Ref_AnyTarget,
         ),
       ]),
@@ -176951,7 +176994,7 @@ Card(
     Convoke,
     SpellActions(Targeted(
       [
-        NumberTargetPermanents(
+        UptoNumberTargetPermanents(
           Integer(2),
           IsCardtype(Creature),
         ),
@@ -177710,7 +177753,10 @@ Card(
       ActionList([
         ChooseADamageSource(IsColor(Red)),
         CreatePreventDamageUntil(
-          DamageWouldBeDealtBySource(TheChosenDamageSource),
+          DamageWouldBeDealtBySource(CheckedDamageSource(
+            TheChosenDamageSource,
+            IsColor(Red),
+          )),
           [
             PreventThatDamage,
           ],
@@ -177831,7 +177877,7 @@ Card(
           IsCardtype(Creature),
           ControlledByAPlayer(SinglePlayer(You)),
         ])),
-        TargetPermanent(And([
+        UptoOneTargetPermanent(And([
           IsCardtype(Creature),
           ControlledByAPlayer(Opponent),
         ])),
@@ -185767,8 +185813,10 @@ Card(
             ThisPermanent,
             [
               LosesAbility(ThisAbility),
-              AddEnchantmentType(Aura),
-              AddCardtype(Enchantment),
+              SetEnchantmentTypes([
+                Aura,
+              ]),
+              SetCardtype(Enchantment),
               AddAbility([
                 EnchantPermanent(IsCardtype(Creature)),
               ]),
@@ -188745,16 +188793,22 @@ Card(
   ],
   Rules: [
     TriggerA(
-      Or([
-        WhenACreatureSaddlesAMount(
-          SinglePermanent(ThisPermanent),
-          IsCreatureType(Mount),
-        ),
-        WhenACreatureCrewsAVehicle(
-          SinglePermanent(ThisPermanent),
-          IsArtifactType(Vehicle),
-        ),
-      ]),
+      If(
+        And([
+          IsPlayersTurn(You),
+          IsDuringAMainPhase,
+        ]),
+        Or([
+          WhenACreatureSaddlesAMount(
+            SinglePermanent(ThisPermanent),
+            IsCreatureType(Mount),
+          ),
+          WhenACreatureCrewsAVehicle(
+            SinglePermanent(ThisPermanent),
+            IsArtifactType(Vehicle),
+          ),
+        ]),
+      ),
       ActionList([
         CreatePermanentLayerEffectUntil(
           Trigger_ThatOtherPermanent,
@@ -197172,7 +197226,7 @@ Card(
           ReturnAnyNumberOfCardsFromGraveyardToBattlefield(
             And([
               IsEnchantmentType(Aura),
-              WasAttachedToDeadPermanent,
+              WasAttachedToPermanent(Trigger_ThatPermanent),
             ]),
             You,
             [
@@ -197182,7 +197236,7 @@ Card(
           AttachAnyNumberOfPermanentsToPermanent(
             And([
               IsArtifactType(Equipment),
-              WasAttachedToDeadPermanent,
+              WasAttachedToPermanent(Trigger_ThatPermanent),
             ]),
             Ref_TargetPermanent,
           ),
@@ -200042,6 +200096,15 @@ Card(
           UntilEndOfTurn,
         ),
         UntapPermanent(Ref_TargetPermanent),
+        CreatePermanentLayerEffectUntil(
+          Ref_TargetPermanent,
+          [
+            AddAbility([
+              Haste,
+            ]),
+          ],
+          UntilEndOfTurn,
+        ),
         SuspectPermanent(Ref_TargetPermanent),
       ]),
     )),
@@ -211700,7 +211763,7 @@ Card(
             IsCardtype(Planeswalker),
             ControlledByAPlayer(SinglePlayer(You)),
           ]),
-          AnyPlayer,
+          Opponent,
         ),
       ]),
       ActionList([
@@ -213150,7 +213213,7 @@ Card(
       LoyaltyMinusX,
       Targeted(
         [
-          NumberAnyTargets(Integer(2)),
+          UptoNumberAnyTargets(Integer(2)),
         ],
         ActionList([
           PermanentDealsDamage(
@@ -213456,7 +213519,13 @@ Card(
           [],
         ),
         CopyAnExiledCardNumberTimes(
-          TheCardsExiledThisWay,
+          And([
+            Or([
+              IsCardtype(Instant),
+              IsCardtype(Sorcery),
+            ]),
+            TheCardsExiledThisWay,
+          ]),
           Integer(3),
         ),
         MayAction(CastAnyNumberOfCopiedCardsWithoutPaying),
@@ -213732,7 +213801,7 @@ Card(
       Loyalty(-6),
       Targeted(
         [
-          NumberAnyTargets(Integer(6)),
+          UptoNumberAnyTargets(Integer(6)),
         ],
         ActionList([
           PermanentDealsDamage(
@@ -218811,9 +218880,12 @@ Card(
         If(
           CostWasPaid,
           [
-            AddManaRepeated(
-              ManaProduceC,
-              TheTotalNumberOfCountersAmongPermanents(SinglePermanent(ThisPermanent)),
+            PlayerAction(
+              Trigger_ThatPlayer,
+              AddManaRepeated(
+                ManaProduceC,
+                TheTotalNumberOfCountersAmongPermanents(SinglePermanent(ThisPermanent)),
+              ),
             ),
           ],
         ),
@@ -226972,7 +227044,10 @@ Card(
         ChooseADamageSource(IsCardtype(Artifact)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsCardtype(Artifact),
+            ),
             Player(You),
           ),
           [
@@ -227006,7 +227081,10 @@ Card(
         ChooseADamageSource(IsColor(Black)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsColor(Black),
+            ),
             Player(You),
           ),
           [
@@ -227040,7 +227118,10 @@ Card(
         ChooseADamageSource(IsColor(Blue)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsColor(Blue),
+            ),
             Player(You),
           ),
           [
@@ -227074,7 +227155,10 @@ Card(
         ChooseADamageSource(IsColor(Green)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsColor(Green),
+            ),
             Player(You),
           ),
           [
@@ -227108,7 +227192,10 @@ Card(
         ChooseADamageSource(IsColor(Red)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsColor(Red),
+            ),
             Player(You),
           ),
           [
@@ -227145,7 +227232,13 @@ Card(
         ])),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnByPermanentToRecipient(
-            TheChosenPermanent,
+            CheckedPermanent(
+              TheChosenPermanent,
+              And([
+                IsCardtype(Creature),
+                HasAbility(Shadow),
+              ]),
+            ),
             Player(You),
           ),
           [
@@ -227179,7 +227272,10 @@ Card(
         ChooseADamageSource(IsColor(White)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsColor(White),
+            ),
             Player(You),
           ),
           [
@@ -231883,7 +231979,18 @@ Card(
           ],
           UntilEndOfTurn,
         ),
-        MayAction(PutGraveyardCardIntoHand(Ref_TargetGraveyardCard)),
+        If(
+          PlayerPassesFilter(
+            You,
+            ControlsA(And([
+              IsCardtype(Creature),
+              PowerIs(GreaterThanOrEqualTo(Integer(4))),
+            ])),
+          ),
+          [
+            MayAction(PutGraveyardCardIntoHand(Ref_TargetGraveyardCard)),
+          ],
+        ),
       ]),
     )),
   ],
@@ -238416,6 +238523,7 @@ Card(
       ActionList([
         CreatePerpetualEachPermanentEffect(
           And([
+            Other(ThisPermanent),
             IsCardtype(Creature),
             ControlledByAPlayer(SinglePlayer(You)),
             IsCreatureTypeVariable(TheChosenCreatureType),
@@ -256317,8 +256425,10 @@ Card(
             ThisPermanent,
             [
               LosesAbility(ThisAbility),
-              AddEnchantmentType(Aura),
-              AddCardtype(Enchantment),
+              SetEnchantmentTypes([
+                Aura,
+              ]),
+              SetCardtype(Enchantment),
               AddAbility([
                 EnchantPermanent(IsCardtype(Creature)),
               ]),
@@ -256568,7 +256678,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        NumberTargetPermanents(
+        UptoNumberTargetPermanents(
           Integer(2),
           IsCardtype(Creature),
         ),
@@ -260385,8 +260495,10 @@ Card(
             ThisPermanent,
             [
               LosesAbility(ThisAbility),
-              AddEnchantmentType(Aura),
-              AddCardtype(Enchantment),
+              SetEnchantmentTypes([
+                Aura,
+              ]),
+              SetCardtype(Enchantment),
               AddAbility([
                 EnchantPermanent(IsCardtype(Creature)),
               ]),
@@ -264073,7 +264185,9 @@ Card(
                 [
                   IsACopyOfPermanent(
                     Ref_TargetPermanent,
-                    NoCopyEffects,
+                    CopyEffects([
+                      AddAbilityVariable(ThisAbility),
+                    ]),
                   ),
                 ],
               )),
@@ -264475,9 +264589,10 @@ Card(
       WhenACreatureAttacks(SinglePermanent(ThisPermanent)),
       Targeted(
         [
-          TargetPermanent(Or([
+          TargetPermanent(And([
+            IsPermanent,
             OwnedByAPlayer(SinglePlayer(You)),
-            ControlledByAPlayer(Other(You)),
+            Not(ControlledByAPlayer(SinglePlayer(You))),
           ])),
         ],
         ActionList([
@@ -266630,7 +266745,7 @@ Card(
           ],
           Targeted(
             [
-              TargetPermanent(IsCardtype(Creature)),
+              UptoOneTargetPermanent(IsCardtype(Creature)),
             ],
             ActionList([
               PlayerMayCost(
@@ -274456,7 +274571,10 @@ Card(
         Unless(
           CostWasPaid,
           [
-            LoseLife(Integer(5)),
+            PlayerAction(
+              Trigger_ThatPlayer,
+              LoseLife(Integer(5)),
+            ),
           ],
         ),
       ]),
@@ -285176,7 +285294,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        NumberTargetPermanents(
+        UptoNumberTargetPermanents(
           Integer(2),
           IsCardtype(Creature),
         ),
@@ -285698,13 +285816,23 @@ Card(
         AnyPlayer,
       ),
       ActionList([
-        PutTheTopNumberCardsOfPlayersLibraryOntoBattlefieldAsFaceDownArtifactCreatures(
-          Integer(2),
-          PT(
-            2,
-            2,
-          ),
-          Cyberman,
+        PutOnBattlefield(
+          [
+            TheTopNumberCardsOfPlayersLibrary(
+              Integer(2),
+              Trigger_ThatPlayer,
+            ),
+          ],
+          [
+            EntersAsFaceDownArtifactCreature(
+              PT(
+                2,
+                2,
+              ),
+              Cyberman,
+            ),
+            EntersUnderPlayersControl(You),
+          ],
         ),
       ]),
     ),
@@ -289750,7 +289878,10 @@ Card(
         CreatePermanentLayerEffect(
           ThisPermanent,
           [
-            LosesAbility(Enchant(IsCardtype(Creature))),
+            LosesAbility(EnchantGraveyardCard(
+              IsCardtype(Creature),
+              AnyPlayer,
+            )),
             AddAbility([
               EnchantPermanent(And([
                 IsCardtype(Creature),
@@ -289797,7 +289928,7 @@ Card(
       ],
     ),
     TriggerA(
-      AtTheBeginningOfAPlayersEndStepRememberingPermanent(
+      AtTheBeginningOfAPlayersUpkeepRememberingPermanent(
         SinglePlayer(ControllerOfPermanent(HostPermanent)),
         HostPermanent,
       ),
@@ -291782,7 +291913,16 @@ Card(
     TriggerA(
       AtTheBeginningOfAPlayersEndStep(SinglePlayer(You)),
       ActionList([
-        ConjureARandomCardFromSpellBookIntoExileFaceDown("Darigaaz, Shivan Champion"),
+        ConjureARandomCardFromSpellBookIntoExile(
+          "Darigaaz, Shivan Champion",
+          [
+            ExilesFaceDown,
+            ExilesWithNumberCounters(
+              Integer(3),
+              EggCounter,
+            ),
+          ],
+        ),
         CreateExiledCardEffect(
           TheCardConjuredIntoExileThisWay,
           [
@@ -292048,7 +292188,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        NumberTargetPermanents(
+        UptoNumberTargetPermanents(
           Integer(3),
           IsCardtype(Creature),
         ),
@@ -292826,7 +292966,10 @@ Card(
       ),
       EachPlayerAction(
         AnyPlayer,
-        DrawNumberCards(TheNumberOfCardsDiscardedByPlayerThisWay(EachablePlayer)),
+        DrawNumberCards(Minus(
+          TheNumberOfCardsDiscardedByPlayerThisWay(EachablePlayer),
+          Integer(1),
+        )),
       ),
     ])),
   ],
@@ -296788,7 +296931,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        NumberTargetPermanents(
+        UptoNumberTargetPermanents(
           Integer(2),
           IsCardtype(Creature),
         ),
@@ -300608,7 +300751,10 @@ Card(
         AnyPlayer,
       ),
       ActionList([
-        ConjureARandomCardFromSpellBookIntoExile("Dazzling Flameweaver"),
+        ConjureARandomCardFromSpellBookIntoExile(
+          "Dazzling Flameweaver",
+          [],
+        ),
         CreatePlayerEffectUntil(
           You,
           [
@@ -304082,16 +304228,23 @@ Card(
           3,
         ],
         ActionList([
-          PutEachExiledCardOntoTheBattlefieldFaceDownAsAnArtifactCreature(
-            And([
-              IsCardtype(Creature),
-              WasExiledWithPermanent(ThisPermanent),
-            ]),
-            PT(
-              2,
-              2,
-            ),
-            Cyberman,
+          PutOnBattlefield(
+            [
+              EachCardInExile(And([
+                IsCardtype(Creature),
+                TheExiledCards,
+              ])),
+            ],
+            [
+              EntersAsFaceDownArtifactCreature(
+                PT(
+                  2,
+                  2,
+                ),
+                Cyberman,
+              ),
+              EntersUnderPlayersControl(You),
+            ],
           ),
         ]),
       ),
@@ -307172,7 +307325,9 @@ Adventurer(
                 Ref_TargetPlayer,
               ),
             ],
-            [],
+            [
+              ExilesFaceDown,
+            ],
           ),
           CreatePlayerEffectUntil(
             You,
@@ -308531,7 +308686,7 @@ Card(
     SpellActions(ActionList([
       Exile(
         [
-          EachPermanent(And([
+          EachPermanent(Or([
             IsCardtype(Artifact),
             IsCardtype(Creature),
             IsCardtype(Land),
@@ -313768,7 +313923,7 @@ Card(
           Integer(3),
           TimeCounter,
           [
-            AddAbility([
+            AddAbilityIfItDoesntHaveIt([
               BasicSuspend,
             ]),
           ],
@@ -316577,7 +316732,7 @@ Card(
       WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)),
       Targeted(
         [
-          TargetPermanentEachPlayerControls(
+          UptoOneTargetPermanentEachPlayerControls(
             IsCardtype(Creature),
             AnyPlayer,
           ),
@@ -320475,6 +320630,14 @@ Card(
           ],
           [],
         ),
+        CreateEachPermanentLayerEffect(
+          TheTokensCreatedThisWay,
+          [
+            AddAbility([
+              Haste,
+            ]),
+          ],
+        ),
       ]),
     ),
   ],
@@ -321682,7 +321845,10 @@ Card(
       FlipACoin_OnWinAndLose(
         [
           CreateFutureReplaceWouldDealDamage(
-            NextTimeDamageWouldBeDealtThisTurnBySource(TheChosenDamageSource),
+            NextTimeDamageWouldBeDealtThisTurnBySource(CheckedDamageSource(
+              TheChosenDamageSource,
+              ControlledByAPlayer(SinglePlayer(You)),
+            )),
             [
               DealDamageInstead(Twice(WouldDealDamage_ThatMuchDamage)),
             ],
@@ -321690,7 +321856,10 @@ Card(
         ],
         [
           CreateFuturePreventDamage(
-            NextTimeDamageWouldBeDealtThisTurnBySource(TheChosenDamageSource),
+            NextTimeDamageWouldBeDealtThisTurnBySource(CheckedDamageSource(
+              TheChosenDamageSource,
+              ControlledByAPlayer(SinglePlayer(You)),
+            )),
             [
               PreventThatDamage,
             ],
@@ -322725,7 +322894,8 @@ Card(
     SpellActions(ActionList([
       PutEachPermanentIntoItsOwnersHand(And([
         IsNonCardtype(Land),
-        IsHistoric,
+        IsPermanent,
+        Not(IsHistoric),
       ])),
     ])),
   ],
@@ -331266,7 +331436,10 @@ Card(
   Rules: [
     TriggerA(
       WhenACardIsPutIntoAGraveyardFromAnywhereOtherThanTheBattlefield(
-        AnyCard,
+        And([
+          IsCreatureType(Lhurgoyf),
+          IsPermanent,
+        ]),
         SinglePlayer(You),
       ),
       ActionList([
@@ -332781,10 +332954,15 @@ Split(
         SpellActions(ActionList([
           EachPlayerAction(
             Opponent,
-            PutAPermanentIntoItsOwnersHand(APermanentWithTheHighestManaValue(And([
+            PutAPermanentIntoItsOwnersHand(And([
               IsNonCardtype(Land),
-              ControlledByAPlayer(SinglePlayer(ActionPlayer)),
-            ]))),
+              IsPermanent,
+              ControlledByAPlayer(SinglePlayer(EachablePlayer)),
+              ManaValueIs(EqualTo(TheGreatestManaValueAmongPermanents(And([
+                IsPermanent,
+                ControlledByAPlayer(SinglePlayer(EachablePlayer)),
+              ])))),
+            ])),
           ),
           EachPlayerAction(
             Opponent,
@@ -333782,7 +333960,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        TargetPermanentEachPlayerControls(
+        UptoOneTargetPermanentEachPlayerControls(
           Or([
             IsCardtype(Artifact),
             IsCardtype(Enchantment),
@@ -333869,7 +334047,8 @@ Card(
         TargetPermanent(IsCardtype(Creature)),
       ],
       ActionList([
-        IfElse(
+        TapPermanent(Ref_TargetPermanent),
+        If(
           PlayerPassesFilter(
             You,
             ControlsNum(
@@ -333884,9 +334063,6 @@ Card(
               ],
               [],
             ),
-          ],
-          [
-            TapPermanent(Ref_TargetPermanent),
           ],
         ),
       ]),
@@ -334721,7 +334897,7 @@ Card(
           TriggerA(
             AtTheBeginningOfAPlayersUpkeep(SinglePlayer(You)),
             ActionList([
-              MayCost(PayManaCostOfPermanent(HostPermanent)),
+              MayCost(PayManaCostOfPermanent(ThisPermanent)),
               Unless(
                 CostWasPaid,
                 [
@@ -340873,8 +341049,10 @@ Card(
             ThisPermanent,
             [
               LosesAbility(ThisAbility),
-              AddEnchantmentType(Aura),
-              AddCardtype(Enchantment),
+              SetEnchantmentTypes([
+                Aura,
+              ]),
+              SetCardtype(Enchantment),
               AddAbility([
                 EnchantPermanent(IsCardtype(Creature)),
               ]),
@@ -343034,7 +343212,7 @@ Card(
               CreateExiledCardEffect(
                 TheCardExiledThisWay,
                 [
-                  AddAbility([
+                  AddAbilityIfItDoesntHaveIt([
                     BasicSuspend,
                   ]),
                 ],
@@ -350988,10 +351166,11 @@ Card(
         CreateFutureTrigger(
           AtTheBeginningOfPlayersNextEndStep(You),
           ActionList([
-            PermanentDealsDamage(
+            PermanentDealsDamageForEach(
               ThisPermanent,
-              NumCardsInExile(TheCardsExiledThisWay),
+              Integer(2),
               EachPlayer(Opponent),
+              NumCardsInExile(TheCardsExiledThisWay),
             ),
           ]),
         ),
@@ -352098,7 +352277,7 @@ Card(
       Targeted(
         [
           TargetPlayer(AnyPlayer),
-          TargetPermanent(IsCardtype(Creature)),
+          UptoOneTargetPermanent(IsCardtype(Creature)),
         ],
         ActionList([
           PermanentDealsDamage(
@@ -372583,7 +372762,7 @@ Card(
           Integer(2),
           Targeted(
             [
-              TargetPermanent(And([
+              UptoOneTargetPermanent(And([
                 IsCardtype(Creature),
                 ControlledByAPlayer(SinglePlayer(You)),
               ])),
@@ -381273,7 +381452,7 @@ Card(
           You,
           [
             MayPlayLandsFromAmongExiled(TheCardsExiledThisWay),
-            MayCastSpellsFromAmongExiledWithoutPaying(
+            MayCastSpellsFromAmongExiledAndMaySpendManaAsThoughAnyColorToCast(
               AnySpell,
               TheCardsExiledThisWay,
             ),
@@ -396478,7 +396657,10 @@ Card(
               Ref_TargetSpellOrAbility,
               And([
                 ControlledByAPlayer(SinglePlayer(TheChosenPlayer)),
-                TargetsAPermanent(ControlledByAPlayer(SinglePlayer(You))),
+                Or([
+                  TargetsAPlayer(SinglePlayer(You)),
+                  TargetsAPermanent(ControlledByAPlayer(SinglePlayer(You))),
+                ]),
               ]),
             ),
             [
@@ -398064,7 +398246,7 @@ Card(
       ),
       ActionList([
         PlayerAction(
-          OwnerOfGraveyrdCard(Trigger_ThatGraveyardCard),
+          OwnerOfCardInGraveyards(Trigger_ThatGraveyardCard),
           ShuffleGraveyardIntoLibrary,
         ),
       ]),
@@ -399646,7 +399828,10 @@ Card(
           TargetSpell(AnySpell),
         ],
         ActionList([
-          ReturnSpellToTopOrBottomOfLibrary(Ref_TargetSpell),
+          PlayerAction(
+            OwnerOfSpell(Ref_TargetSpell),
+            ReturnSpellToTopOrBottomOfLibrary(Ref_TargetSpell),
+          ),
         ]),
       ),
       Targeted(
@@ -399654,15 +399839,21 @@ Card(
           TargetPermanent(IsNonCardtype(Land)),
         ],
         ActionList([
-          ReturnPermanentToTopOrBottomOfLibrary(Ref_TargetPermanent),
+          PlayerAction(
+            OwnerOfPermanent(Ref_TargetPermanent),
+            ReturnPermanentToTopOrBottomOfLibrary(Ref_TargetPermanent),
+          ),
         ]),
       ),
       Targeted(
         [
-          TargetGraveyardCard(InAPlayersGraveyard(SinglePlayer(You))),
+          TargetGraveyardCard(AnyCardInAnyGraveyard),
         ],
         ActionList([
-          ReturnGraveyardCardToTopOrBottomOfLibrary(Ref_TargetGraveyardCard),
+          PlayerAction(
+            OwnerOfCardInGraveyards(Ref_TargetGraveyardCard),
+            ReturnGraveyardCardToTopOrBottomOfLibrary(Ref_TargetGraveyardCard),
+          ),
         ]),
       ),
     ])),
@@ -403340,8 +403531,10 @@ Card(
             ThisPermanent,
             [
               LosesAbility(ThisAbility),
-              AddEnchantmentType(Aura),
-              AddCardtype(Enchantment),
+              SetEnchantmentTypes([
+                Aura,
+              ]),
+              SetCardtype(Enchantment),
               AddAbility([
                 EnchantPermanent(IsCardtype(Creature)),
               ]),
@@ -403854,7 +404047,7 @@ Card(
           ],
         ),
         CreatePermanentLayerEffectUntil(
-          Ref_TargetPermanent2,
+          Ref_TargetPermanent1,
           [
             AdjustPT(
               1,
@@ -408924,7 +409117,7 @@ Card(
           ActionList([
             DestroyPermanent(Ref_TargetPermanent),
             PlayerAction(
-              ControllerOfDestroyedPermanent,
+              ControllerOfPermanent(Ref_TargetPermanent),
               DrawACard,
             ),
           ]),
@@ -411835,7 +412028,7 @@ Card(
               TriggerA(
                 AtTheBeginningOfAPlayersUpkeep(SinglePlayer(You)),
                 ActionList([
-                  MayCost(PayManaCostOfPermanent(HostPermanent)),
+                  MayCost(PayManaCostOfPermanent(ThisPermanent)),
                   Unless(
                     CostWasPaid,
                     [
@@ -417488,7 +417681,7 @@ Card(
         [
           TargetPlayer(AnyPlayer),
           AnyTarget,
-          TargetPermanent(IsCardtype(Creature)),
+          UptoOneTargetPermanent(IsCardtype(Creature)),
         ],
         ActionList([
           PlayerAction(
@@ -418669,7 +418862,7 @@ Card(
         Trigger_ThatPermanent,
         Or([
           PowerIs(GreaterThan(PowerOfPermanent(ThisPermanent))),
-          ToughnessIs(GreaterThan(PowerOfPermanent(ThisPermanent))),
+          ToughnessIs(GreaterThan(ToughnessOfPermanent(ThisPermanent))),
         ]),
       ),
       ActionList([
@@ -421361,7 +421554,7 @@ Card(
     TriggerA(
       WhenAPermanentIsDealtDamage(IsCardtype(Creature)),
       ActionList([
-        PlayerAction(
+        PlayerMayAction(
           ControllerOfPermanent(Trigger_ThatCreatureOrPlaneswalker),
           Exile(
             [
@@ -423726,7 +423919,7 @@ Card(
       ActionList([
         Exile(
           [
-            EachPermanent(And([
+            AnyNumberOfPermanents(And([
               IsFaceUp,
               IsCardtype(Creature),
               ControlledByAPlayer(SinglePlayer(You)),
@@ -424575,7 +424768,7 @@ Card(
       ],
       ActionList([
         SearchPlayersLibraryAndGraveyardAndHand(
-          OwnerOfGraveyrdCard(Ref_TargetGraveyardCard),
+          OwnerOfCardInGraveyards(Ref_TargetGraveyardCard),
           [
             FindAllCardsOfType(SharesANameWithGraveyardCard(Ref_TargetGraveyardCard)),
             ExileFoundCards,
@@ -430899,6 +431092,13 @@ Card(
             LifeTotalIs(LessThanOrEqualTo(Integer(5))),
           ),
           [
+            CreatePlayerEffectUntil(
+              You,
+              [
+                Protection(FromColor(TheChosenColor)),
+              ],
+              UntilEndOfTurn,
+            ),
             CreateEachPermanentLayerEffectUntil(
               ControlledByAPlayer(SinglePlayer(You)),
               [
@@ -439790,7 +439990,10 @@ Card(
   ],
   Rules: [
     EachPermanentLayerEffect(
-      APermanentWithTheHighestManaValue(IsCardtype(Creature)),
+      And([
+        IsCardtype(Creature),
+        ManaValueIs(EqualTo(TheHighestManaValueAmongPermanents(IsCardtype(Creature)))),
+      ]),
       [
         AddAbility([
           Protection(FromColor(AnyColor)),
@@ -440824,7 +441027,7 @@ Card(
       WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)),
       Targeted(
         [
-          TargetPermanent(IsCardtype(Creature)),
+          UptoOneTargetPermanent(IsCardtype(Creature)),
         ],
         ActionList([
           TapPermanent(Ref_TargetPermanent),
@@ -445034,6 +445237,9 @@ Card(
               2,
               0,
             ),
+            AddAbility([
+              Haste,
+            ]),
           ],
           UntilEndOfTurn,
         ),
@@ -471791,7 +471997,7 @@ Card(
         CreateValueX(Plus(
           Integer(2),
           TheNumberOfPermanentsOnTheBattlefield(And([
-            And([
+            Or([
               IsCardtype(Creature),
               IsArtifactType(Spacecraft),
             ]),
@@ -475652,7 +475858,13 @@ Card(
         ])),
         CreateFuturePreventDamage(
           NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToRecipient(
-            TheChosenPermanent,
+            CheckedPermanent(
+              TheChosenPermanent,
+              And([
+                IsUnblocked,
+                IsCardtype(Creature),
+              ]),
+            ),
             Player(You),
           ),
           [
@@ -479598,10 +479810,18 @@ Card(
           ManaCostU,
         ],
         [
-          PlayerEffect(
-            You,
+          If(
+            PlayerPassesFilter(
+              You,
+              CastASpellThisTurn(AnySpell),
+            ),
             [
-              MayPlayCardsFromTopOfLibrary,
+              PlayerEffect(
+                You,
+                [
+                  MayPlayCardsFromTopOfLibrary,
+                ],
+              ),
             ],
           ),
         ],
@@ -482385,7 +482605,10 @@ Card(
         IsCardtype(Artifact),
         IsCardtype(Enchantment),
       ])),
-      GainLife(NumPermanentsDestroyedThisWay(AnyPermanent)),
+      GainLifeForEach(
+        Integer(2),
+        NumPermanentsDestroyedThisWay(AnyPermanent),
+      ),
     ])),
   ],
 )
@@ -482938,15 +483161,18 @@ Card(
         IfElse(
           CostWasPaid,
           [
-            PutCounters([
-              ACounterOfTypeOnAPermanent(
-                RopeCounter,
-                And([
-                  IsCardtype(Creature),
-                  ControlledByAPlayer(SinglePlayer(Trigger_ThatPlayer)),
-                ]),
-              ),
-            ]),
+            PlayerAction(
+              Trigger_ThatPlayer,
+              PutCounters([
+                ACounterOfTypeOnAPermanent(
+                  RopeCounter,
+                  And([
+                    IsCardtype(Creature),
+                    ControlledByAPlayer(SinglePlayer(Trigger_ThatPlayer)),
+                  ]),
+                ),
+              ]),
+            ),
           ],
           [
             Exile(
@@ -489645,7 +489871,7 @@ Card(
             IsEnchantmentType(Aura),
             IsArtifactType(Equipment),
           ]),
-          AttachedToPermanent(Ref_TargetPermanent),
+          WasAttachedToPermanent(Ref_TargetPermanent),
         ])),
         AttachEachPermanentToAPermanent(
           ThePermanentsGainedControlOfThisWay,
@@ -489715,7 +489941,10 @@ Card(
   Rules: [
     SpellActions(ActionList([
       DestroyEachPermanent(IsCardtype(Creature)),
-      GainLife(NumPermanentsDestroyedThisWay(IsCardtype(Creature))),
+      GainLifeForEach(
+        Integer(1),
+        NumPermanentsDestroyedThisWay(IsCardtype(Creature)),
+      ),
     ])),
   ],
 )
@@ -490022,7 +490251,7 @@ Card(
           [],
         ),
         PlayerAction(
-          OwnerOfGraveyrdCard(Ref_TargetGraveyardCard),
+          OwnerOfCardInGraveyards(Ref_TargetGraveyardCard),
           CreateTokens(
             [
               TokenWithPT(
@@ -490834,7 +491063,7 @@ Card(
         IfElse(
           PlayerPassesFilter(
             You,
-            ControlsNo(IsCardtype(Land)),
+            ControlsNo(IsCreatureType(Leech)),
           ),
           [
             ConjureCardOntoBattlefield(
@@ -498186,7 +498415,7 @@ Card(
                 Integer(3),
                 TimeCounter,
                 [
-                  AddAbility([
+                  AddAbilityIfItDoesntHaveIt([
                     BasicSuspend,
                   ]),
                 ],
@@ -499613,7 +499842,7 @@ Card(
       ),
       Targeted(
         [
-          TargetPermanent(And([
+          UptoOneTargetPermanent(And([
             IsCardtype(Creature),
             ControlledByAPlayer(Other(You)),
           ])),
@@ -510915,7 +511144,7 @@ Card(
             ],
           ),
           PlayerAction(
-            OwnerOfGraveyrdCard(Ref_TargetGraveyardCard),
+            OwnerOfCardInGraveyards(Ref_TargetGraveyardCard),
             MillNumberCards(ValueX),
           ),
         ]),
@@ -513925,7 +514154,7 @@ Card(
       ),
       Targeted(
         [
-          TargetGraveyardCard(Or([
+          UptoOneTargetGraveyardCard(Or([
             WasDiscardedIntoGraveyardThisTurn,
             WasPutIntoGraveyardFromLibraryThisTurn,
           ])),
@@ -514633,7 +514862,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        NumberTargetPermanents(
+        UptoNumberTargetPermanents(
           Integer(2),
           IsCardtype(Creature),
         ),
@@ -514939,7 +515168,7 @@ Card(
       ),
       Targeted(
         [
-          TargetPermanent(And([
+          UptoOneTargetPermanent(And([
             IsEnchantmentType(Room),
             ControlledByAPlayer(SinglePlayer(You)),
           ])),
@@ -520888,32 +521117,37 @@ Card(
             APermanent(And([
               Other(Trigger_ThatCreature),
               IsNonCardtype(Land),
+              IsPermanent,
             ])),
           ],
           ActionList([
-            EachPlayerAction(
+            ActionForEachPlayer(
               Opponent,
-              Exile(
-                [
-                  APermanent(And([
-                    And([
-                      IsNonCardtype(Land),
-                      IsNonToken,
-                    ]),
-                    ControlledByAPlayer(SinglePlayer(EachablePlayer)),
-                  ])),
-                  ACardOfTypeFromPlayersLibraryAtRandom(
-                    IsNonCardtype(Land),
-                    EachablePlayer,
+              [
+                PlayerAction(
+                  EachablePlayer,
+                  Exile(
+                    [
+                      APermanent(And([
+                        IsNonCardtype(Land),
+                        IsNonToken,
+                        IsPermanent,
+                        ControlledByAPlayer(SinglePlayer(EachablePlayer)),
+                      ])),
+                      ACardOfTypeFromPlayersLibraryAtRandom(
+                        IsNonCardtype(Land),
+                        EachablePlayer,
+                      ),
+                    ],
+                    [],
                   ),
-                ],
-                [],
-              ),
-            ),
-            PermanentDealsDamage(
-              ThisPermanent,
-              TotalManaValueOfExiledCards(TheCardsExiledThisWay),
-              Player(EachablePlayer),
+                ),
+                PermanentDealsDamage(
+                  ThisPermanent,
+                  TotalManaValueOfExiledCards(TheCardsExiledByPlayerThisWay(EachablePlayer)),
+                  Player(EachablePlayer),
+                ),
+              ],
             ),
           ]),
         )),
@@ -527067,7 +527301,7 @@ Planar(
           ])),
           TargetPermanent(And([
             IsCardtype(Creature),
-            ControlledByAPlayer(WasDealtDamageByPermanentThisCombat(Ref_TargetPermanent1)),
+            ControlledByAPlayer(SinglePlayer(ControllerOfPermanent(Ref_TargetPermanent1))),
           ])),
         ],
         ActionList([
@@ -527498,8 +527732,10 @@ Card(
             ThisPermanent,
             [
               LosesAbility(ThisAbility),
-              AddEnchantmentType(Aura),
-              AddCardtype(Enchantment),
+              SetEnchantmentTypes([
+                Aura,
+              ]),
+              SetCardtype(Enchantment),
               AddAbility([
                 EnchantPermanent(IsCardtype(Creature)),
               ]),
@@ -528094,7 +528330,10 @@ Planar(
         ]),
       ),
       ActionList([
-        CopySpellForEachSpellPermanentCardAndOrPlayerItCouldTarget(Trigger_ThatSpell),
+        PlayerAction(
+          Trigger_ThatPlayer,
+          CopySpellForEachSpellPermanentCardAndOrPlayerItCouldTarget(Trigger_ThatSpell),
+        ),
       ]),
     ),
     TriggerA(
@@ -535279,6 +535518,7 @@ Card(
             ControlledByAPlayer(SinglePlayer(You)),
             IsntTheTargetOfAnAbility(AbilityOfAPermanent(And([
               Other(ThisPermanent),
+              IsCardtype(Creature),
               IsNamed(NamedCard("Goblin Artisans")),
             ]))),
           ])),
@@ -544306,7 +544546,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        TargetPermanent(IsCardtype(Creature)),
+        UptoOneTargetPermanent(IsCardtype(Creature)),
       ],
       ActionList([
         CreateTokens(
@@ -552369,19 +552609,29 @@ Planar(
       WhenAPermanentDies(IsCardtype(Creature)),
       TargetedDistributed(
         [
-          UptoNumberTargetPermanents(
-            PowerOfDeadPermanent,
-            IsCardtype(Creature),
+          UptoNumberTargetPermanentsOfPlayersChoice(
+            PowerOfPermanent(Trigger_ThatPermanent),
+            And([
+              IsCardtype(Creature),
+              ControlledByAPlayer(SinglePlayer(ControllerOfPermanent(Trigger_ThatPermanent))),
+            ]),
+            ControllerOfPermanent(Trigger_ThatPermanent),
           ),
         ],
-        DistributeNumberAmongTargets(PowerOfDeadPermanent),
+        DistributeNumberAmongTargetsOfPlayersChoice(
+          PowerOfPermanent(Trigger_ThatPermanent),
+          ControllerOfPermanent(Trigger_ThatPermanent),
+        ),
         ActionList([
-          PutCounters([
-            DistributedCounters(PTCounter(
-              1,
-              1,
-            )),
-          ]),
+          PlayerAction(
+            ControllerOfPermanent(Trigger_ThatPermanent),
+            PutCounters([
+              DistributedCounters(PTCounter(
+                1,
+                1,
+              )),
+            ]),
+          ),
         ]),
       ),
     ),
@@ -558784,7 +559034,13 @@ Card(
         ])),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              Or([
+                IsColor(Black),
+                IsColor(Red),
+              ]),
+            ),
             Player(You),
           ),
           [
@@ -569942,7 +570198,10 @@ Card(
           TargetPermanent(IsCardtype(Creature)),
         ],
         ActionList([
-          ChooseAPermanent(ControlledByAPlayer(SinglePlayer(You))),
+          ChooseAPermanent(And([
+            IsPermanent,
+            ControlledByAPlayer(SinglePlayer(You)),
+          ])),
           If(
             PermanentPassesFilter(
               Ref_TargetPermanent,
@@ -572627,6 +572886,7 @@ Card(
         TapAnyNumberOfPermanents(And([
           IsUntapped,
           IsLandType(Gate),
+          ControlledByAPlayer(SinglePlayer(You)),
         ])),
         DrawNumberCards(TheNumberOfPermanentsTappedThisWay),
       ]),
@@ -576611,7 +576871,7 @@ Card(
         [
           TargetGraveyardCard(And([
             IsCardtype(Creature),
-            PowerIs(LessThanOrEqualTo(PowerOfPermanent(Trigger_ThatCreature))),
+            PowerIs(LessThan(PowerOfPermanent(Trigger_ThatCreature))),
             InAPlayersGraveyard(SinglePlayer(You)),
           ])),
         ],
@@ -579041,7 +579301,7 @@ Card(
       ThisPermanent,
       [
         AddAbility([
-          Protection(FromManaValue(EqualTo(TheChosenNumber))),
+          Protection(FromManaValue(NotEqualTo(TheChosenNumber))),
         ]),
       ],
     ),
@@ -581479,10 +581739,8 @@ Card(
           Exile(
             [
               UptoOneCardInGraveyards(And([
-                Or([
-                  IsNonCardtype(Creature),
-                  IsNonCardtype(Land),
-                ]),
+                IsNonCardtype(Creature),
+                IsNonCardtype(Land),
                 InAPlayersGraveyard(SinglePlayer(Ref_TargetPlayer)),
               ])),
             ],
@@ -592245,13 +592503,16 @@ Card(
         ]),
       ),
     ),
-    PermanentLayerEffect(
-      ThisPermanent,
+    EachPermanentLayerEffect(
+      And([
+        IsArtifactType(Food),
+        ControlledByAPlayer(SinglePlayer(You)),
+      ]),
       [
         AddAbilityFromAnExiledHasable(
           And([
             IsCardtype(Creature),
-            WasExiledWithPermanent(ThisPermanent),
+            TheExiledCards,
           ]),
           [
             ActivatedAbility,
@@ -607288,20 +607549,20 @@ Card(
                 ),
               ],
             ),
-            If(
-              PermanentPassesFilter(
-                ThisPermanent,
-                OnTheBattlefield,
-              ),
+          ],
+        ),
+        If(
+          PermanentPassesFilter(
+            ThisPermanent,
+            OnTheBattlefield,
+          ),
+          [
+            Exile(
               [
-                Exile(
-                  [
-                    Permanent(ThisPermanent),
-                  ],
-                  [
-                    ExilesWithACounter(FetchCounter),
-                  ],
-                ),
+                Permanent(ThisPermanent),
+              ],
+              [
+                ExilesWithACounter(FetchCounter),
               ],
             ),
           ],
@@ -610599,7 +610860,10 @@ Card(
         If(
           PlayerPassesFilter(
             You,
-            ControlsA(PowerIs(EqualTo(TheGreatestPowerAmongPermanents(IsCardtype(Creature))))),
+            ControlsA(And([
+              IsCardtype(Creature),
+              PowerIs(EqualTo(TheGreatestPowerAmongPermanents(IsCardtype(Creature)))),
+            ])),
           ),
           [
             DrawACard,
@@ -611042,10 +611306,13 @@ Card(
         ActionForEachPlayer(
           Opponent,
           [
-            ChooseAPermanent(PowerIs(EqualTo(TheGreatestPowerAmongPermanents(And([
+            ChooseAPermanent(And([
               IsCardtype(Creature),
-              ControlledByAPlayer(SinglePlayer(EachablePlayer)),
-            ]))))),
+              PowerIs(EqualTo(TheGreatestPowerAmongPermanents(And([
+                IsCardtype(Creature),
+                ControlledByAPlayer(SinglePlayer(EachablePlayer)),
+              ])))),
+            ])),
           ],
         ),
         DestroyEachPermanent(TheChosenPermanents),
@@ -615533,7 +615800,10 @@ Card(
                 ControllerOfPermanent(ThePermanentThatGrantedThisAbility),
                 SacrificePermanent(ThePermanentThatGrantedThisAbility),
               ),
-              DrawACard,
+              PlayerAction(
+                ControllerOfPermanent(ThePermanentThatGrantedThisAbility),
+                DrawACard,
+              ),
             ]),
             ActivateOnlyAsASorcery,
           ),
@@ -619930,7 +620200,12 @@ Card(
               ManaCostGeneric(1),
             ]),
           ),
-          CounterSpell(Ref_TargetSpell),
+          Unless(
+            CostWasPaid,
+            [
+              CounterSpell(Ref_TargetSpell),
+            ],
+          ),
         ]),
       ),
     )),
@@ -630945,7 +631220,7 @@ Transforming(
               Opponent,
               IsCardtype(Planeswalker),
             ),
-            TargetPermanent(And([
+            UptoOneTargetPermanent(And([
               IsCardtype(Creature),
               ControlledByPlayer(PlayerOrControllerOfPermanent(Ref_TargetPlayerOrPermanent)),
             ])),
@@ -651220,31 +651495,37 @@ Card(
     TriggerA(
       AtTheBeginningOfAPlayersUpkeep(AnyPlayer),
       ActionList([
-        MillACard,
-        CreateTokens(
-          [
-            NumberTokens(
-              ManaValueOfTheCardMilledThisWay,
-              TokenWithPT(
-                PT(
-                  1,
-                  1,
+        PlayerAction(
+          Trigger_ThatPlayer,
+          MillACard,
+        ),
+        PlayerAction(
+          Trigger_ThatPlayer,
+          CreateTokens(
+            [
+              NumberTokens(
+                ManaValueOfTheCardMilledThisWay,
+                TokenWithPT(
+                  PT(
+                    1,
+                    1,
+                  ),
+                  Colors([
+                    Black,
+                  ]),
+                  [],
+                  [
+                    Creature,
+                  ],
+                  SubtypesList([
+                    Minion,
+                  ]),
+                  [],
                 ),
-                Colors([
-                  Black,
-                ]),
-                [],
-                [
-                  Creature,
-                ],
-                SubtypesList([
-                  Minion,
-                ]),
-                [],
               ),
-            ),
-          ],
-          [],
+            ],
+            [],
+          ),
         ),
       ]),
     ),
@@ -665242,6 +665523,7 @@ Transforming(
                 1,
               ),
               And([
+                Other(Trigger_ThatCreature),
                 IsCardtype(Creature),
                 ControlledByAPlayer(SinglePlayer(You)),
                 SharesACreatureTypeWithPermanent(Trigger_ThatCreature),
@@ -665629,7 +665911,10 @@ Transforming(
       Prowess,
       ReplaceWouldDealDamage(
         DamageWouldBeDealtByASourceToARecipient(
-          IsNonCardtype(Creature),
+          And([
+            IsNonCardtype(Creature),
+            ControlledByAPlayer(SinglePlayer(You)),
+          ]),
           APlayerOrAPermanent(
             Opponent,
             Or([
@@ -669464,7 +669749,7 @@ Card(
     SpellActions(ActionList([
       DestroyEachPermanent(And([
         IsCardtype(Creature),
-        IsAllColors,
+        Not(IsAllColors),
       ])),
     ])),
   ],
@@ -678975,7 +679260,7 @@ Card(
           TargetGraveyardCard(And([
             Other(Trigger_ThatGraveyardCard),
             IsCardtype(Creature),
-            ManaValueIs(LessThanOrEqualTo(ManaValueOfPermanent(Trigger_ThatPermanent))),
+            ManaValueIs(LessThan(ManaValueOfPermanent(Trigger_ThatPermanent))),
             InAPlayersGraveyard(SinglePlayer(You)),
           ])),
         ],
@@ -682185,7 +682470,6 @@ Card(
       [
         CantBeBlockedByDefenders(And([
           IsCardtype(Creature),
-          ControlledByAPlayer(SinglePlayer(You)),
           HasAbilities,
         ])),
       ],
@@ -684869,7 +685153,7 @@ Card(
       LoyaltyMinusX,
       Targeted(
         [
-          NumberAnyTargets(Integer(3)),
+          UptoNumberAnyTargets(Integer(3)),
         ],
         ActionList([
           PermanentDealsDamage(
@@ -686788,7 +687072,10 @@ Card(
         If(
           CostWasPaid,
           [
-            PutEachCardFromAnteInGraveyard(OwnedByAPlayer(SinglePlayer(You))),
+            PutEachCardFromAnteInGraveyard(And([
+              Other(ThisAnteCard),
+              OwnedByAPlayer(SinglePlayer(You)),
+            ])),
             DrawACard,
           ],
         ),
@@ -687138,7 +687425,7 @@ Card(
         CreateExiledCardEffect(
           TheCardExiledThisWay,
           [
-            AddAbility([
+            AddAbilityIfItDoesntHaveIt([
               BasicSuspend,
             ]),
           ],
@@ -687494,19 +687781,25 @@ Card(
         ActionList([
           PlayerAction(
             Ref_TargetPlayer,
-            RevealCardsFromTheTopOfLibraryUntilACardOfTypeIsRevealed(
-              And([
-                IsHistoric,
-                IsPermanent,
-              ]),
-              [
-                PutTheCardFoundThisWayOntoTheBattlefield([
-                  EntersUnderPlayersControl(You),
-                ]),
-                LoseLife(ManaValueOfTheFoundCard),
-                PutTheRemainingCardsOnTheBottomOfLibraryInARandomOrder,
-              ],
-            ),
+            RevealCardsFromTheTopOfLibraryUntilACardOfTypeIsRevealedNEW(And([
+              IsHistoric,
+              IsPermanent,
+            ])),
+          ),
+          PutOnBattlefield(
+            [
+              TheSpecificCardFromTheTopOfLibraryRevealedThisWay,
+            ],
+            [
+              EntersUnderPlayersControl(You),
+            ],
+          ),
+          LoseLife(ManaValueOfTheFoundCard),
+          PlayerAction(
+            Ref_TargetPlayer,
+            PutOnBottomOfLibraryInARandomOrder([
+              TheCardsFromTheTopOfLibraryRevealedThisWay,
+            ]),
           ),
         ]),
       ),
@@ -688161,8 +688454,8 @@ Card(
         ],
         ActionList([
           PutPermanentIntoItsOwnersHand(Ref_TargetPermanent1),
-          PermanentDealsDamage(
-            Ref_TargetPermanent1,
+          SpellDealsDamage(
+            ThisSpell,
             Integer(2),
             Permanent(Ref_TargetPermanent2),
           ),
@@ -690674,7 +690967,7 @@ Card(
       Targeted(
         [
           TargetPlayer(Opponent),
-          TargetPermanent(And([
+          UptoOneTargetPermanent(And([
             IsCardtype(Creature),
             ControlledByAPlayer(SinglePlayer(You)),
           ])),
@@ -701627,7 +701920,7 @@ Card(
         CreateExiledCardEffect(
           TheSpecificCardExiledThisWay,
           [
-            AddAbility([
+            AddAbilityIfItDoesntHaveIt([
               BasicSuspend,
             ]),
           ],
@@ -702385,7 +702678,7 @@ Card(
     If(
       PermanentPassesFilter(
         ThisPermanent,
-        HasDealtDamageThisGame,
+        HasntDealtDamageThisGame,
       ),
       [
         PermanentLayerEffect(
@@ -706655,7 +706948,13 @@ Card(
           UntilEndOfTurn,
         ),
       ]),
-      XCantBeZero,
+      And([
+        XCantBeZero,
+        ActivateOnlyIf(PlayerPassesFilter(
+          You,
+          IsTheirTurn,
+        )),
+      ]),
     ),
   ],
   CardPT: (
@@ -707319,7 +707618,7 @@ Card(
           If(
             PermanentPassesFilter(
               Ref_TargetPermanent,
-              IsArtifactType(Vehicle),
+              Not(IsArtifactType(Vehicle)),
             ),
             [
               CreatePermanentLayerEffectUntil(
@@ -732260,6 +732559,7 @@ Card(
     EachPermanentLayerEffect(
       And([
         IsEquipped,
+        IsCreatureType(Warrior),
         ControlledByAPlayer(SinglePlayer(You)),
       ]),
       [
@@ -734881,7 +735181,7 @@ Card(
       ),
       ActionList([
         PlayerAction(
-          OwnerOfGraveyrdCard(Trigger_ThatGraveyardCard),
+          OwnerOfCardInGraveyards(Trigger_ThatGraveyardCard),
           ShuffleGraveyardIntoLibrary,
         ),
       ]),
@@ -741614,7 +741914,10 @@ Card(
           ),
         ),
         EachPlayerAction(
-          DidntTakeAction,
+          And([
+            Opponent,
+            DidntTakeAction,
+          ]),
           DrawACard,
         ),
       ]),
@@ -741664,7 +741967,10 @@ Card(
                 Indestructible,
               ]),
             ],
-            UntilPermanentLeavesBattlefield(ThisPermanent),
+            ForAsLongAsPlayerControlsPermanent(
+              You,
+              ThisPermanent,
+            ),
           ),
         ]),
       ),
@@ -751542,6 +751848,9 @@ Card(
                 AddSupertypes([
                   Legendary,
                 ]),
+                AddAbility([
+                  Hexproof,
+                ]),
                 AddAbilityVariable(ThisAbility),
               ]),
             ),
@@ -754201,8 +754510,10 @@ Card(
             ThisPermanent,
             [
               LosesAbility(ThisAbility),
-              AddEnchantmentType(Aura),
-              AddCardtype(Enchantment),
+              SetEnchantmentTypes([
+                Aura,
+              ]),
+              SetCardtype(Enchantment),
               AddAbility([
                 EnchantPermanent(IsCardtype(Creature)),
               ]),
@@ -755432,6 +755743,7 @@ Card(
               Other(Ref_TargetPermanent),
               IsCardtype(Creature),
               ControlledByPlayer(ControllerOfPermanent(Ref_TargetPermanent)),
+              SharesANameWithPermanent(Ref_TargetPermanent),
             ])),
           ],
           [],
@@ -758321,7 +758633,7 @@ Card(
     SpellActions(Targeted(
       [
         TargetPermanent(IsCardtype(Creature)),
-        TargetGraveyardCard(And([
+        UptoOneTargetGraveyardCard(And([
           IsCardtype(Creature),
           InAPlayersGraveyard(SinglePlayer(You)),
         ])),
@@ -758417,7 +758729,10 @@ Card(
   Rules: [
     SpellActions_AdditionalCostOptions([
       AdditionalCost(
-        SacrificeAPermanent(IsCardtype(Creature)),
+        SacrificeAPermanent(And([
+          IsModified,
+          IsCardtype(Creature),
+        ])),
         Targeted(
           [
             TargetPermanent(Or([
@@ -766533,6 +766848,7 @@ Card(
           ManaCostGeneric(1),
         ]),
         TapPermanent(ThisPermanent),
+        DiscardACard,
       ]),
       Targeted(
         [
@@ -772743,7 +773059,7 @@ Card(
                 Green,
               ])),
               SetCreatureType(Lizard),
-              AddCardtype(Creature),
+              SetCardtype(Creature),
               SetPT(PT(
                 4,
                 4,
@@ -785412,7 +785728,10 @@ Card(
             ),
           )),
           If(
-            CostWasPaid,
+            APlayerPassesFilter(
+              Opponent,
+              CreatedATokenThisWay,
+            ),
             [
               DrawACard,
             ],
@@ -785667,7 +785986,10 @@ Transforming(
             ]),
           ),
           TransformsWithNumberCounters(
-            NumCardsInExile(TheExiledCards),
+            NumCardsInExile(And([
+              IsCardtype(Creature),
+              TheExiledCards,
+            ])),
             PTCounter(
               1,
               1,
@@ -786226,7 +786548,10 @@ Card(
           [],
         ),
         CreateEachExiledCardEffect(
-          TheCardsExiledThisWay,
+          And([
+            IsCardtype(Creature),
+            TheCardsExiledThisWay,
+          ]),
           [
             AddAbility([
               FromExileIf(
@@ -802778,7 +803103,10 @@ Card(
               SinglePlayer(You),
               SinglePlayer(Ref_TargetPlayer),
             ]),
-            SecretlyChooseAPermanent(ControlledByAPlayer(SinglePlayer(Ref_TargetPlayer))),
+            SecretlyChooseAPermanent(And([
+              IsCardtype(Creature),
+              ControlledByAPlayer(SinglePlayer(Ref_TargetPlayer)),
+            ])),
           ),
           RevealSecretlyChosenPermanents,
           PlayerAction(
@@ -810997,7 +811325,7 @@ Card(
       AtTheBeginningOfAPlayersEndStep(AnyPlayer),
       PlayerPassesFilter(
         You,
-        ControlsNo(IsCardtype(Land)),
+        ControlsNo(IsCreatureType(Demon)),
       ),
       ActionList([
         SacrificePermanent(ThisPermanent),
@@ -811507,7 +811835,7 @@ Card(
       WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)),
       Targeted(
         [
-          TargetPermanent(And([
+          UptoOneTargetPermanent(And([
             IsCardtype(Creature),
             ControlledByAPlayer(Opponent),
           ])),
@@ -811530,7 +811858,7 @@ Card(
       ])),
       Targeted(
         [
-          TargetPermanent(And([
+          UptoOneTargetPermanent(And([
             IsCardtype(Creature),
             ControlledByAPlayer(Opponent),
           ])),
@@ -825176,7 +825504,7 @@ Card(
       WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)),
       Targeted(
         [
-          TargetPermanent(And([
+          UptoOneTargetPermanent(And([
             IsCardtype(Creature),
             ControlledByAPlayer(Opponent),
           ])),
@@ -826391,7 +826719,7 @@ Card(
           [
             PutCounters([
               NumberCountersOfTypeOnPermanent(
-                PlayersChosenNumber(You),
+                Integer(2),
                 PTCounter(
                   1,
                   1,
@@ -826441,7 +826769,10 @@ Card(
         SinglePlayer(You),
         And([
           IsCardtype(Creature),
-          DoesntShareANameWithACardInPlayersLibrary(You),
+          Not(SharesACreatureTypeWithACardInLibraries(And([
+            IsCardtype(Creature),
+            InAPlayersLibrary(SinglePlayer(You)),
+          ]))),
         ]),
       ),
       ActionList([
@@ -827013,7 +827344,7 @@ Card(
         If(
           PlayerPassesFilter(
             You,
-            And([
+            Or([
               ControlsA(IsCardtype(Planeswalker)),
               ControlsA(IsCreatureType(Cleric)),
               ControlsA(IsCreatureType(Druid)),
@@ -835095,7 +835426,10 @@ Card(
       AtTheBeginningOfCombatDuringAPlayersTurn(SinglePlayer(You)),
       PlayerPassesFilter(
         You,
-        ControlsAll(PowerIs(EqualTo(TheGreatestPowerAmongPermanents(IsCardtype(Creature))))),
+        ControlsAll(And([
+          IsCardtype(Creature),
+          PowerIs(EqualTo(TheGreatestPowerAmongPermanents(IsCardtype(Creature)))),
+        ])),
       ),
       Targeted(
         [
@@ -838239,6 +838573,7 @@ Card(
         TapAnyNumberOfPermanents(And([
           IsUntapped,
           IsCreatureType(Human),
+          ControlledByAPlayer(SinglePlayer(You)),
         ])),
         DrawNumberCards(TheNumberOfPermanentsTappedThisWay),
       ]),
@@ -846605,6 +846940,7 @@ Card(
         [
           TargetPermanent(And([
             IsCardtype(Creature),
+            ControlledByAPlayer(SinglePlayer(You)),
             IsCreatureTypeVariable(TheChosenCreatureType),
           ])),
         ],
@@ -847561,7 +847897,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        NumberTargetPermanents(
+        UptoNumberTargetPermanents(
           Integer(2),
           IsCardtype(Creature),
         ),
@@ -857702,9 +858038,12 @@ Card(
   Rules: [
     Prowess,
     TriggerOnceEachTurn(
-      WhenASourceDealsNoncombatDamageToAPlayer(
-        ControlledByAPlayer(SinglePlayer(You)),
-        Opponent,
+      If(
+        IsPlayersTurn(You),
+        WhenASourceDealsNoncombatDamageToAPlayer(
+          ControlledByAPlayer(SinglePlayer(You)),
+          Opponent,
+        ),
       ),
       ActionList([
         CreateTokens(
@@ -861746,7 +862085,7 @@ Card(
               Phyrexian,
               Construct,
             ]),
-            SetCardtypes([
+            AddCardtypes([
               Artifact,
               Creature,
             ]),
@@ -861765,6 +862104,7 @@ Card(
         ControlsNumWithDifferentNames(
           GreaterThanOrEqualTo(Integer(9)),
           And([
+            IsCardtype(Land),
             Or([
               IsSupertype(Basic),
               IsLandType(Sphere),
@@ -864784,7 +865124,10 @@ Card(
       ),
       Targeted(
         [
-          TargetPermanent(IsCardtype(Creature)),
+          TargetPermanent(And([
+            IsCardtype(Creature),
+            ControlledByAPlayer(SinglePlayer(Trigger_ThatPlayer)),
+          ])),
         ],
         ActionList([
           MayAction(HavePermanentDealDamage(
@@ -868884,7 +869227,10 @@ Card(
       ActionList([
         ChooseADamageSource(SharesAColorWithExiledCard(TheExiledCard)),
         CreatePreventDamageUntil(
-          DamageWouldBeDealtBySource(TheChosenDamageSource),
+          DamageWouldBeDealtBySource(CheckedDamageSource(
+            TheChosenDamageSource,
+            SharesAColorWithExiledCard(TheExiledCard),
+          )),
           [
             PreventThatDamage,
           ],
@@ -871819,7 +872165,10 @@ Card(
   Rules: [
     SpellActions(ActionList([
       DestroyEachPermanent(IsCardtype(Enchantment)),
-      GainLife(NumPermanentsDestroyedThisWay(IsCardtype(Enchantment))),
+      GainLifeForEach(
+        Integer(2),
+        NumPermanentsDestroyedThisWay(IsCardtype(Enchantment)),
+      ),
     ])),
   ],
 )
@@ -873521,7 +873870,7 @@ Card(
         DestroyPermanentNoRegen(Ref_TargetPermanent),
         GainControlOfEachPermanent(And([
           IsArtifactType(Equipment),
-          AttachedToPermanent(Ref_TargetPermanent),
+          WasAttachedToPermanent(Ref_TargetPermanent),
         ])),
       ]),
     )),
@@ -882981,7 +883330,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        NumberTargetPermanents(
+        UptoNumberTargetPermanents(
           Integer(2),
           IsCardtype(Creature),
         ),
@@ -894559,7 +894908,7 @@ Card(
           1,
           1,
           TheNumberOfPermanentsOnTheBattlefield(And([
-            Other(ThisPermanent),
+            Other(EachablePermanent),
             IsCreatureType(Nephilim),
             ControlledByAPlayer(SinglePlayer(You)),
           ])),
@@ -899182,7 +899531,7 @@ Flip(
             ),
             If(
               PlayerPassesFilter(
-                OwnerOfGraveyrdCard(Ref_TargetGraveyardCard),
+                OwnerOfCardInGraveyards(Ref_TargetGraveyardCard),
                 NumCardsInGraveyardIs(EqualTo(Integer(0))),
               ),
               [
@@ -900447,7 +900796,10 @@ Card(
       ThisPermanent,
       [
         AddAbilityFromEachPermanentHasable(
-          IsCardtype(Planeswalker),
+          And([
+            Other(ThisPermanent),
+            IsCardtype(Planeswalker),
+          ]),
           [
             LoyaltyAbility,
           ],
@@ -901713,7 +902065,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        NumberTargetPermanents(
+        UptoNumberTargetPermanents(
           Integer(2),
           IsCardtype(Creature),
         ),
@@ -904485,7 +904837,9 @@ Card(
         SinglePlayer(You),
       ),
       ActionList([
-        MayCost(SacrificePermanent(ThisPermanent)),
+        MayCost(PayMana([
+          ManaCostGeneric(4),
+        ])),
         If(
           CostWasPaid,
           [
@@ -907036,7 +907390,7 @@ Card(
           Integer(2),
           IsCardtype(Creature),
         ),
-        TargetPermanent(And([
+        UptoOneTargetPermanent(And([
           IsCardtype(Creature),
           ControlledByAPlayer(Opponent),
         ])),
@@ -909657,6 +910011,7 @@ Card(
             SinglePermanent(ThisPermanent),
             And([
               IsCardtype(Creature),
+              ControlledByAPlayer(SinglePlayer(You)),
               IsNamed(TheNamePlayerNotedForCardDuringDraft(
                 You,
                 "Noble Banneret",
@@ -912325,7 +912680,12 @@ Card(
         CreatePlayerEffectUntil(
           You,
           [
-            MayActionOnce(CastASpellAndMaySpendManaAsThoughAnyTypeToCast(AnySpell)),
+            MayAddCastEffectToASpellOnce(
+              AnySpell,
+              [
+                MaySpendManaAsThoughAnyTypeToCast,
+              ],
+            ),
           ],
           UntilEndOfTurn,
         ),
@@ -913568,7 +913928,7 @@ Card(
             ),
             Targeted(
               [
-                TargetPermanent(And([
+                UptoOneTargetPermanent(And([
                   IsCardtype(Creature),
                   ControlledByAPlayer(Opponent),
                 ])),
@@ -915689,7 +916049,7 @@ Card(
         ),
         Exile(
           [
-            EachCardInGraveyards(InAPlayersGraveyard(SinglePlayer(OwnerOfGraveyrdCard(Ref_TargetGraveyardCard)))),
+            EachCardInGraveyards(InAPlayersGraveyard(SinglePlayer(OwnerOfCardInGraveyards(Ref_TargetGraveyardCard)))),
           ],
           [],
         ),
@@ -915892,8 +916252,10 @@ Card(
             ThisPermanent,
             [
               LosesAbility(ThisAbility),
-              AddEnchantmentType(Aura),
-              AddCardtype(Enchantment),
+              SetEnchantmentTypes([
+                Aura,
+              ]),
+              SetCardtype(Enchantment),
               AddAbility([
                 EnchantPermanent(IsCardtype(Creature)),
               ]),
@@ -922716,7 +923078,7 @@ Card(
       AtTheBeginningOfCombatDuringAPlayersTurn(SinglePlayer(You)),
       Targeted(
         [
-          TargetPermanent(And([
+          UptoOneTargetPermanent(And([
             IsCardtype(Land),
             ControlledByAPlayer(SinglePlayer(You)),
           ])),
@@ -925168,8 +925530,8 @@ Card(
             UntilEndOfTurn,
           ),
           AttachPermanentToPermanent(
-            ThisPermanent,
             Ref_TargetPermanent,
+            ThisPermanent,
           ),
           CreateFutureTrigger(
             WhenPlayerLosesControlOfPermanent(
@@ -926890,7 +927252,7 @@ Card(
       ]),
     ),
     TriggerA(
-      WhenAPlayerWinsACoinFlip(SinglePlayer(You)),
+      WhenAPlayerWinsACoinFlip(AnyPlayer),
       ActionList([
         DoubleCreaturesPowerAndToughnessUntilEndOfTurn(ThisPermanent),
       ]),
@@ -927672,7 +928034,7 @@ Transforming(
         Loyalty(2),
         Targeted(
           [
-            TargetPermanent(IsCardtype(Creature)),
+            UptoOneTargetPermanent(IsCardtype(Creature)),
           ],
           ActionList([
             CreatePermanentLayerEffect(
@@ -928074,7 +928436,7 @@ Card(
             UntilEndOfTurn,
           ),
           CreatePreventDamageUntil(
-            DamageWouldBeDealtToRecipient(Permanent(Ref_TargetPermanent)),
+            DamageWouldBeDealtToRecipient(Permanent(ThisPermanent)),
             [
               PreventThatDamage,
             ],
@@ -935402,10 +935764,10 @@ Card(
       TapPermanent(ThisPermanent),
       ActionList([
         ChooseADamageSource(AnyDamageSource),
-        CreateFuturePreventDamage(
+        CreateFutureReplaceWouldDealDamage(
           NextTimeDamageWouldBeDealtThisTurnBySource(TheChosenDamageSource),
           [
-            PreventThatDamage,
+            DealToCreatureOrPlaneswalkerInstead(ThisPermanent),
           ],
         ),
       ]),
@@ -936078,7 +936440,7 @@ Card(
       AtTheBeginningOfAPlayersUpkeep(AnyPlayer),
       PlayerPassesFilter(
         You,
-        ControlsNo(IsCardtype(Land)),
+        ControlsNo(IsCreatureType(Snake)),
       ),
       ActionList([
         CreateTokens(
@@ -939013,7 +939375,7 @@ Card(
         PermanentDealsDamage(
           ThisPermanent,
           Integer(2),
-          Player(ControllerOfDestroyedPermanent),
+          Player(ControllerOfPermanent(HostPermanent)),
         ),
       ]),
     ),
@@ -942410,8 +942772,8 @@ Card(
         ],
         ActionList([
           DestroyPermanent(Ref_TargetPermanent1),
-          PermanentDealsDamage(
-            Ref_TargetPermanent1,
+          SpellDealsDamage(
+            ThisSpell,
             ManaValueOfPermanent(Ref_TargetPermanent1),
             Permanent(Ref_TargetPermanent2),
           ),
@@ -944057,7 +944419,10 @@ Card(
                 1,
                 1,
               ),
-              IsCardtype(Creature),
+              And([
+                IsCardtype(Creature),
+                ControlledByAPlayer(SinglePlayer(EachablePlayer)),
+              ]),
             ),
           ]),
         ),
@@ -945495,12 +945860,12 @@ Planar(
     ],
   ),
   Rules: [
-    EachCardInGraveyardEffect(
+    EachCardInAGraveyardEffect(
       Or([
         IsCardtype(Instant),
         IsCardtype(Sorcery),
       ]),
-      You,
+      AnyPlayer,
       [
         AddAbility([
           Flashback(ItsManaCost),
@@ -948091,7 +948456,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        TargetPermanent(AnyPermanent),
+        TargetPermanent(IsPermanent),
       ],
       ActionList([
         CreateReplaceWouldDealDamageUntil(
@@ -951553,7 +951918,7 @@ Card(
     If(
       PermanentPassesFilter(
         ThisPermanent,
-        HasDealtDamageThisGame,
+        HasntDealtDamageThisGame,
       ),
       [
         PermanentLayerEffect(
@@ -952336,6 +952701,15 @@ Card(
           UntilEndOfTurn,
         ),
         UntapPermanent(Ref_TargetPermanent),
+        CreatePermanentLayerEffectUntil(
+          Ref_TargetPermanent,
+          [
+            AddAbility([
+              Haste,
+            ]),
+          ],
+          UntilEndOfTurn,
+        ),
         If(
           PlayerPassesFilter(
             You,
@@ -952752,7 +953126,10 @@ Card(
       AtTheBeginningOfAPlayersUpkeep(SinglePlayer(You)),
       PlayerPassesFilter(
         You,
-        ControlsA(APermanentWithTheHighestManaValue(IsCardtype(Artifact))),
+        ControlsA(And([
+          IsCardtype(Artifact),
+          ManaValueIs(EqualTo(TheHighestManaValueAmongPermanents(IsCardtype(Artifact)))),
+        ])),
       ),
       ActionList([
         DrawACard,
@@ -955260,7 +955637,7 @@ Card(
     If(
       PermanentPassesFilter(
         ThisPermanent,
-        HasDealtDamageThisGame,
+        HasntDealtDamageThisGame,
       ),
       [
         PermanentLayerEffect(
@@ -955824,7 +956201,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        NumberTargetPermanents(
+        UptoNumberTargetPermanents(
           Integer(3),
           IsCardtype(Creature),
         ),
@@ -957905,7 +958282,7 @@ Card(
       ],
     ),
     TriggerA(
-      AtTheBeginningOfAPlayersEndStepRememberingPermanent(
+      AtTheBeginningOfAPlayersUpkeepRememberingPermanent(
         SinglePlayer(ControllerOfPermanent(HostPermanent)),
         HostPermanent,
       ),
@@ -958277,7 +958654,10 @@ Card(
   Rules: [
     SpellActions(ActionList([
       DestroyEachPermanent(IsCardtype(Enchantment)),
-      GainLife(NumPermanentsDestroyedThisWay(IsCardtype(Enchantment))),
+      GainLifeForEach(
+        Integer(1),
+        NumPermanentsDestroyedThisWay(IsCardtype(Enchantment)),
+      ),
     ])),
   ],
 )
@@ -959408,7 +959788,7 @@ Card(
   Rules: [
     EnchantPermanent(IsCardtype(Creature)),
     TriggerA(
-      AtTheBeginningOfAPlayersEndStepRememberingPermanent(
+      AtTheBeginningOfAPlayersUpkeepRememberingPermanent(
         SinglePlayer(ControllerOfPermanent(HostPermanent)),
         HostPermanent,
       ),
@@ -964673,7 +965053,7 @@ Card(
         PlayerPassesFilter(
           You,
           ControlsMorePermanentsThanEachPlayer(
-            Other(You),
+            AnyPlayer,
             And([
               IsCardtype(Creature),
               IsCreatureTypeVariable(TheChosenCreatureType),
@@ -965589,7 +965969,13 @@ Card(
           IsColor(Red),
         ])),
         CreateFuturePreventDamage(
-          NextTimeDamageWouldBeDealtThisTurnBySource(TheChosenDamageSource),
+          NextTimeDamageWouldBeDealtThisTurnBySource(CheckedDamageSource(
+            TheChosenDamageSource,
+            Or([
+              IsColor(Black),
+              IsColor(Red),
+            ]),
+          )),
           [
             PreventThatDamage,
           ],
@@ -965964,10 +966350,14 @@ Card(
     TriggerA(
       AtTheBeginningOfAPlayersEndStep(SinglePlayer(You)),
       ActionList([
-        ChooseAPermanent(ToughnessIs(EqualTo(TheLeastToughnessAmongPermanents(And([
+        ChooseAPermanent(And([
           IsCardtype(Creature),
           ControlledByAPlayer(Opponent),
-        ]))))),
+          ToughnessIs(EqualTo(TheLeastToughnessAmongPermanents(And([
+            IsCardtype(Creature),
+            ControlledByAPlayer(Opponent),
+          ])))),
+        ])),
         CreatePermanentLayerEffect(
           ThePermanentChosenThisWay,
           [
@@ -973348,7 +973738,7 @@ Card(
             [],
           ),
           PlayerAction(
-            OwnerOfGraveyrdCard(Ref_TargetGraveyardCard),
+            OwnerOfCardInGraveyards(Ref_TargetGraveyardCard),
             CreateTokens(
               [
                 TokenWithPT(
@@ -977118,18 +977508,26 @@ Card(
           TargetPlayer(Opponent),
         ],
         ActionList([
-          PlayerAction(
-            Ref_TargetPlayer,
-            LookAtTheTopNumberCardsOfPlayersLibrary(
+          If(
+            PlayerPassesFilter(
               You,
-              Integer(10),
-              [
-                SeparateIntoTwoFaceDownPiles,
-                PlayerExilesAPile(You),
-                PlayerLooksAtRemainingCardsAndPutsAGenericCardIntoHand(You),
-                PutTheRemainingCardsBackIntoLibraryAndShuffle,
-              ],
+              NumCardsInLibraryIs(GreaterThanOrEqualTo(Integer(10))),
             ),
+            [
+              PlayerAction(
+                Ref_TargetPlayer,
+                LookAtTheTopNumberCardsOfPlayersLibrary(
+                  You,
+                  Integer(10),
+                  [
+                    SeparateIntoTwoFaceDownPiles,
+                    PlayerExilesAPile(You),
+                    PlayerLooksAtRemainingCardsAndPutsAGenericCardIntoHand(You),
+                    PutTheRemainingCardsBackIntoLibraryAndShuffle,
+                  ],
+                ),
+              ),
+            ],
           ),
         ]),
       ),
@@ -978488,7 +978886,7 @@ Card(
       WhenAPermanentDies(SinglePermanent(ThisPermanent)),
       ActionList([
         CreateFutureTrigger(
-          AtTheBeginningOfPlayersNextUpkeep(OwnerOfGraveyrdCard(Trigger_ThatGraveyardCard)),
+          AtTheBeginningOfPlayersNextUpkeep(OwnerOfCardInGraveyards(Trigger_ThatGraveyardCard)),
           ActionList([
             ReturnDeadGraveyardCardToBattlefield([
               EntersTapped,
@@ -980332,7 +980730,10 @@ Card(
       ActionList([
         ChooseADamageSource(IsColor(Red)),
         CreateFuturePreventDamage(
-          NextTimeDamageWouldBeDealtThisTurnBySource(TheChosenDamageSource),
+          NextTimeDamageWouldBeDealtThisTurnBySource(CheckedDamageSource(
+            TheChosenDamageSource,
+            IsColor(Red),
+          )),
           [
             PreventThatDamage,
           ],
@@ -980376,7 +980777,10 @@ Card(
       ActionList([
         ChooseADamageSource(IsColor(Black)),
         CreateFuturePreventDamage(
-          NextTimeDamageWouldBeDealtThisTurnBySource(TheChosenDamageSource),
+          NextTimeDamageWouldBeDealtThisTurnBySource(CheckedDamageSource(
+            TheChosenDamageSource,
+            IsColor(Black),
+          )),
           [
             PreventThatDamage,
           ],
@@ -983934,7 +984338,7 @@ Card(
       WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)),
       Targeted(
         [
-          TargetPermanent(And([
+          UptoOneTargetPermanent(And([
             IsCardtype(Creature),
             ControlledByAPlayer(Opponent),
           ])),
@@ -992892,6 +993296,15 @@ Card(
           UntilEndOfTurn,
         ),
         UntapPermanent(Ref_TargetPermanent),
+        CreatePermanentLayerEffectUntil(
+          Ref_TargetPermanent,
+          [
+            AddAbility([
+              Haste,
+            ]),
+          ],
+          UntilEndOfTurn,
+        ),
         Scry(Integer(1)),
       ]),
     )),
@@ -998296,6 +998709,15 @@ Card(
           UntilEndOfTurn,
         ),
         UntapPermanent(Ref_TargetPermanent),
+        CreatePermanentLayerEffectUntil(
+          Ref_TargetPermanent,
+          [
+            AddAbility([
+              Haste,
+            ]),
+          ],
+          UntilEndOfTurn,
+        ),
       ]),
     )),
   ],
@@ -998318,7 +998740,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        NumberTargetPermanents(
+        UptoNumberTargetPermanents(
           Integer(2),
           IsCardtype(Creature),
         ),
@@ -1001061,7 +1001483,10 @@ Card(
         IfElse(
           PlayerPassesFilter(
             You,
-            ControlsA(PowerIs(EqualTo(TheGreatestPowerAmongPermanents(IsCardtype(Creature))))),
+            ControlsA(And([
+              IsCardtype(Creature),
+              PowerIs(EqualTo(TheGreatestPowerAmongPermanents(IsCardtype(Creature)))),
+            ])),
           ),
           [
             DrawACard,
@@ -1001249,7 +1001674,7 @@ Card(
           IsCardtype(Creature),
           ControlledByAPlayer(SinglePlayer(You)),
         ])),
-        TargetPermanent(And([
+        UptoOneTargetPermanent(And([
           IsCardtype(Creature),
           ControlledByAPlayer(Other(You)),
         ])),
@@ -1003942,7 +1004367,10 @@ Card(
         ChooseADamageSource(IsColor(TheChosenColor)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsColor(TheChosenColor),
+            ),
             Player(You),
           ),
           [
@@ -1009741,7 +1010169,10 @@ Card(
         ChooseADamageSource(SharesAColorWithAColorOfManaSpendOnActivationCost),
         CreatePreventDamageUntil(
           DamageWouldBeDealtBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              SharesAColorWithAColorOfManaSpendOnActivationCost,
+            ),
             Player(You),
           ),
           [
@@ -1010441,10 +1010872,7 @@ Card(
     TriggerA(
       WhenAPlayerCastsASpell(
         SinglePlayer(You),
-        And([
-          IsMulticolored,
-          HasHybridManaInCost,
-        ]),
+        HasHybridManaInCost,
       ),
       ActionList([
         CopySpellAndMayChooseNewTargets(Trigger_ThatSpell),
@@ -1015589,6 +1016017,14 @@ Card(
               EntersUnderPlayersControl(You),
             ],
           ),
+          CreatePermanentLayerEffect(
+            ThePermanentPutOnTheBattlefieldThisWay,
+            [
+              AddAbility([
+                Haste,
+              ]),
+            ],
+          ),
           CreateFutureTrigger(
             AtTheBeginningOfTheNextEndStep,
             ActionList([
@@ -1016111,7 +1016547,10 @@ Card(
     TriggerA(
       AtTheBeginningOfAPlayersUpkeep(SinglePlayer(You)),
       ActionList([
-        ChooseAPermanent(ToughnessIs(EqualTo(TheLeastToughnessAmongPermanents(IsCardtype(Creature))))),
+        ChooseAPermanent(And([
+          IsCardtype(Creature),
+          ToughnessIs(EqualTo(TheLeastToughnessAmongPermanents(IsCardtype(Creature)))),
+        ])),
         PermanentDealsDamage(
           ThisPermanent,
           Integer(2),
@@ -1024369,8 +1024808,10 @@ Card(
             ThisPermanent,
             [
               LosesAbility(ThisAbility),
-              AddEnchantmentType(Aura),
-              AddCardtype(Enchantment),
+              SetEnchantmentTypes([
+                Aura,
+              ]),
+              SetCardtype(Enchantment),
               AddAbility([
                 EnchantPermanent(IsCardtype(Creature)),
               ]),
@@ -1024693,7 +1025134,10 @@ Card(
             [
               ChangeTheTargetOfSpellToAPermanent(
                 Ref_TargetSpell,
-                Other(ThisPermanent),
+                And([
+                  Other(ThisPermanent),
+                  IsCardtype(Creature),
+                ]),
               ),
             ],
           ),
@@ -1027374,8 +1027818,11 @@ Card(
         TapPermanent(ThisPermanent),
       ]),
       ActionList([
-        CreatePermanentLayerEffectUntil(
-          ThisPermanent,
+        CreateEachPermanentLayerEffectUntil(
+          And([
+            IsAttacking,
+            IsCardtype(Creature),
+          ]),
           [
             AdjustPTX(
               PlusX,
@@ -1028117,45 +1028564,27 @@ Card(
   ],
   Rules: [
     TriggerA(
-      WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)),
-      ActionList([
-        LookAtTheTopNumberCardsOfLibrary(
-          ManaValueOfPermanent(ThatEnteringPermanent),
-          [
-            MayRevealACardOfTypeAndPutIntoHand(And([
-              IsCardtype(Creature),
-              SharesACreatureTypeWithPermanents(And([
-                IsCardtype(Creature),
-                ControlledByAPlayer(SinglePlayer(You)),
-              ])),
-            ])),
-            PutTheRemainingCardsOnTheBottomOfLibraryInARandomOrder,
-          ],
-        ),
-      ]),
-    ),
-    TriggerA(
-      WhenAPermanentEntersTheBattlefieldUnderAPlayersControl(
-        And([
+      Or([
+        WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)),
+        WhenAPermanentEntersTheBattlefield(And([
           Other(ThisPermanent),
           And([
             IsNonToken,
             IsCardtype(Creature),
             ControlledByAPlayer(SinglePlayer(You)),
           ]),
-        ]),
-        SinglePlayer(You),
-      ),
+        ])),
+      ]),
       ActionList([
         LookAtTheTopNumberCardsOfLibrary(
-          ManaValueOfPermanent(ThatEnteringPermanent),
+          ManaValueOfPermanent(Trigger_ThatPermanent),
           [
             MayRevealACardOfTypeAndPutIntoHand(And([
               IsCardtype(Creature),
-              SharesACreatureTypeWithPermanents(And([
+              Not(SharesACreatureTypeWithPermanents(And([
                 IsCardtype(Creature),
                 ControlledByAPlayer(SinglePlayer(You)),
-              ])),
+              ]))),
             ])),
             PutTheRemainingCardsOnTheBottomOfLibraryInARandomOrder,
           ],
@@ -1037088,7 +1037517,7 @@ Card(
       ]),
       Targeted(
         [
-          NumberTargetPermanents(
+          UptoNumberTargetPermanents(
             Integer(2),
             And([
               IsCardtype(Creature),
@@ -1050084,7 +1050513,7 @@ Card(
         ),
         PlayerAction(
           ControllerOfPermanent(Ref_TargetPermanent),
-          ManifestTheTopCardOfPlayersLibrary(You),
+          ManifestTheTopCardOfPlayersLibrary(ControllerOfPermanent(Ref_TargetPermanent)),
         ),
       ]),
     )),
@@ -1051759,7 +1052188,7 @@ Card(
     SpellActions(Targeted(
       [
         TargetSpell(AnySpell),
-        TargetPermanent(IsCardtype(Creature)),
+        UptoOneTargetPermanent(IsCardtype(Creature)),
       ],
       ActionList([
         PlayerMayCost(
@@ -1053993,16 +1054422,22 @@ Card(
   ],
   Rules: [
     TriggerA(
-      Or([
-        WhenACreatureSaddlesAMount(
-          SinglePermanent(ThisPermanent),
-          IsCreatureType(Mount),
-        ),
-        WhenACreatureCrewsAVehicle(
-          SinglePermanent(ThisPermanent),
-          IsArtifactType(Vehicle),
-        ),
-      ]),
+      If(
+        And([
+          IsPlayersTurn(You),
+          IsDuringAMainPhase,
+        ]),
+        Or([
+          WhenACreatureSaddlesAMount(
+            SinglePermanent(ThisPermanent),
+            IsCreatureType(Mount),
+          ),
+          WhenACreatureCrewsAVehicle(
+            SinglePermanent(ThisPermanent),
+            IsArtifactType(Vehicle),
+          ),
+        ]),
+      ),
       ActionList([
         CreatePermanentLayerEffectUntil(
           Trigger_ThatOtherPermanent,
@@ -1075323,7 +1075758,10 @@ Card(
           EntersNormally,
         ],
       ),
-      LoseLife(TheNumberOfCardsReturnedToTheBattlefieldThisWay),
+      LoseLifeForEach(
+        Integer(3),
+        TheNumberOfCardsReturnedToTheBattlefieldThisWay,
+      ),
       Exile(
         [
           Spell(ThisSpell),
@@ -1078113,7 +1078551,7 @@ Card(
         ],
         ActionList([
           CreateFuturePreventDamage(
-            NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToAnyNumberOfRecipients(
+            NextTimeCombatDamageWouldBeDealtThisCombatByCreatureToAnyNumberOfRecipients(
               Ref_TargetPermanent,
               APlayer(AnyPlayer),
             ),
@@ -1078458,20 +1078896,19 @@ Card(
   Rules: [
     TriggerA(
       AtTheBeginningOfAPlayersEndStep(SinglePlayer(You)),
-      Targeted(
-        [
-          TargetGraveyardCard(And([
-            IsCardtype(Artifact),
-            InAPlayersGraveyard(SinglePlayer(You)),
-          ])),
-        ],
-        ActionList([
-          MayCost(PayMana([
+      ActionList([
+        MayAction(Reflexive_PayMana_WhenYouDo(
+          [
             ManaCostGeneric(1),
-          ])),
-          If(
-            CostWasPaid,
+          ],
+          Targeted(
             [
+              TargetGraveyardCard(And([
+                IsCardtype(Artifact),
+                InAPlayersGraveyard(SinglePlayer(You)),
+              ])),
+            ],
+            ActionList([
               CreatePerpetualGraveyardCardEffect(
                 Ref_TargetGraveyardCard,
                 [
@@ -1078506,10 +1078943,10 @@ Card(
                 Ref_TargetGraveyardCard,
                 Integer(2),
               ),
-            ],
+            ]),
           ),
-        ]),
-      ),
+        )),
+      ]),
     ),
   ],
   CardPT: (
@@ -1079585,9 +1080022,11 @@ Card(
               2,
               2,
             ),
+            AddAbility([
+              Horsemanship,
+            ]),
           ],
         ),
-        RegeneratePermanent(Ref_TargetPermanent),
       ]),
     )),
   ],
@@ -1080417,7 +1080856,10 @@ Card(
         IsTapped,
         IsCardtype(Creature),
       ])),
-      GainLife(NumPermanentsDestroyedThisWay(IsCardtype(Creature))),
+      GainLifeForEach(
+        Integer(2),
+        NumPermanentsDestroyedThisWay(IsCardtype(Creature)),
+      ),
     ])),
   ],
 )
@@ -1088798,7 +1089240,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        TargetPermanent(IsCardtype(Creature)),
+        UptoOneTargetPermanent(IsCardtype(Creature)),
         TargetPlayer(AnyPlayer),
       ],
       ActionList([
@@ -1091179,7 +1091621,7 @@ Card(
               TheCardExiledThisWay,
               PlayerPassesFilter(
                 You,
-                AttackedWithCreaturesThisTurn,
+                AttackedWithACreatureThisTurn(IsCreatureType(Rogue)),
               ),
             ),
           ],
@@ -1105925,7 +1106367,10 @@ Card(
         ChooseADamageSource(IsCardtype(Artifact)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsCardtype(Artifact),
+            ),
             Player(You),
           ),
           [
@@ -1105962,7 +1106407,10 @@ Card(
         ChooseADamageSource(IsColor(Black)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsColor(Black),
+            ),
             Player(You),
           ),
           [
@@ -1105999,7 +1106447,10 @@ Card(
         ChooseADamageSource(IsColor(Blue)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsColor(Blue),
+            ),
             Player(You),
           ),
           [
@@ -1106036,7 +1106487,10 @@ Card(
         ChooseADamageSource(IsColor(Green)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsColor(Green),
+            ),
             Player(You),
           ),
           [
@@ -1106073,7 +1106527,10 @@ Card(
         ChooseADamageSource(IsCardtype(Land)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsCardtype(Land),
+            ),
             Player(You),
           ),
           [
@@ -1106110,7 +1106567,10 @@ Card(
         ChooseADamageSource(IsColor(Red)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsColor(Red),
+            ),
             Player(You),
           ),
           [
@@ -1106147,7 +1106607,10 @@ Card(
         ChooseADamageSource(IsColor(White)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsColor(White),
+            ),
             Player(You),
           ),
           [
@@ -1126361,7 +1126824,7 @@ Card(
         If(
           PlayerPassesFilter(
             You,
-            ControlsNo(IsCardtype(Land)),
+            ControlsNo(IsCreatureType(Dragon)),
           ),
           [
             SpellDealsDamage(
@@ -1133987,7 +1134450,13 @@ Card(
       ]),
       ActionList([
         CreatePreventDamageUntil(
-          DamageWouldBeDealtToRecipient(Player(You)),
+          DamageWouldBeDealtByAPermanentToRecipient(
+            And([
+              IsCardtype(Creature),
+              HasAbility(Flying),
+            ]),
+            Player(You),
+          ),
           [
             PreventThatDamage,
           ],
@@ -1140805,7 +1141274,7 @@ Card(
         [
           TargetGraveyardCard(And([
             IsCardtype(Artifact),
-            ManaValueIs(LessThanOrEqualTo(ManaValueOfPermanent(Trigger_ThatPermanent))),
+            ManaValueIs(LessThan(ManaValueOfPermanent(Trigger_ThatPermanent))),
             InAPlayersGraveyard(SinglePlayer(You)),
           ])),
         ],
@@ -1148323,7 +1148792,7 @@ Card(
               ),
               Targeted(
                 [
-                  TargetPermanent(IsCardtype(Creature)),
+                  UptoOneTargetPermanent(IsCardtype(Creature)),
                 ],
                 ActionList([
                   SpellDealsDamage(
@@ -1153719,7 +1154188,7 @@ Card(
       ]),
       Targeted(
         [
-          NumberTargetPermanents(
+          UptoNumberTargetPermanents(
             Integer(2),
             IsCardtype(Creature),
           ),
@@ -1173183,7 +1173652,7 @@ Card(
             IsAttacking,
             IsSupertype(Legendary),
             IsCardtype(Creature),
-            ControlledByAPlayer(Other(You)),
+            ControlledByAPlayer(SinglePlayer(You)),
             Other(ThisPermanent),
           ])),
         ],
@@ -1175075,10 +1175544,10 @@ Card(
           If(
             ACardWasExiledThisWay(AnyCard),
             [
-              ConjureDuplicateOfExiledCardIntoTheTopNumberCardsOfLibraryAtRandom(
+              MayAction(ConjureDuplicateOfExiledCardIntoTheTopNumberCardsOfLibraryAtRandom(
                 TheCardExiledThisWay,
                 Integer(5),
-              ),
+              )),
             ],
           ),
         ]),
@@ -1196368,7 +1196837,7 @@ Card(
               CreateEachExiledCardEffect(
                 TheCardsExiledThisWay,
                 [
-                  AddAbility([
+                  AddAbilityIfItDoesntHaveIt([
                     BasicSuspend,
                   ]),
                 ],
@@ -1211763,7 +1212232,16 @@ Card(
           IsCardtype(Creature),
           ControlledByAPlayer(SinglePlayer(Ref_TargetPlayer)),
         ])),
-        EachPermanentDoesntUntapDuringControllersNextUntap(ThePermanentsTappedThisWay),
+        CreateEachPermanentRuleEffectUntil(
+          And([
+            IsCardtype(Creature),
+            ControlledByAPlayer(SinglePlayer(Ref_TargetPlayer)),
+          ]),
+          [
+            DoesntUntapDuringUntapStep,
+          ],
+          DuringPlayersNextUntapStep(Ref_TargetPlayer),
+        ),
       ]),
     )),
   ],
@@ -1212286,21 +1212764,14 @@ Card(
       ManaCostW,
     ])),
     TriggerOnce(
-      WhenAPermanentIsTurnedFaceUp(SinglePermanent(ThisPermanent)),
-      ActionList([
-        SeekACard(And([
-          IsNonCreatureType(Elephant),
-          IsCardtype(Creature),
-          ManaValueIs(LessThanOrEqualTo(Integer(3))),
+      Or([
+        WhenAPermanentIsTurnedFaceUp(SinglePermanent(ThisPermanent)),
+        WhenAPermanentIsTurnedFaceUp(And([
+          Other(ThisPermanent),
+          IsPermanent,
+          ControlledByAPlayer(SinglePlayer(You)),
         ])),
-        CloakCardFromHand(TheCardSeekedThisWay),
       ]),
-    ),
-    TriggerA(
-      WhenAPermanentIsTurnedFaceUp(And([
-        Other(ThisPermanent),
-        ControlledByAPlayer(SinglePlayer(You)),
-      ])),
       ActionList([
         SeekACard(And([
           IsNonCreatureType(Elephant),
@@ -1212844,13 +1213315,17 @@ Card(
             Plus(
               NumCardsInExile(And([
                 OwnedByAPlayer(SinglePlayer(You)),
-                IsCreatureType(Ooze),
-                IsNamed(NamedCard("Slime Against Humanity")),
+                Or([
+                  IsCreatureType(Ooze),
+                  IsNamed(NamedCard("Slime Against Humanity")),
+                ]),
               ])),
               TheNumberOfGraveyardCards(And([
-                IsCreatureType(Ooze),
-                IsNamed(NamedCard("Slime Against Humanity")),
                 InAPlayersGraveyard(SinglePlayer(You)),
+                Or([
+                  IsCreatureType(Ooze),
+                  IsNamed(NamedCard("Slime Against Humanity")),
+                ]),
               ])),
             ),
           ),
@@ -1227643,7 +1228118,7 @@ Card(
               CreateExiledCardEffect(
                 Ref_TargetExiledCard,
                 [
-                  AddAbility([
+                  AddAbilityIfItDoesntHaveIt([
                     BasicSuspend,
                   ]),
                 ],
@@ -1235165,7 +1235640,9 @@ Transforming(
                     Colors([
                       Black,
                     ]),
-                    [],
+                    [
+                      Legendary,
+                    ],
                     [
                       Artifact,
                       Creature,
@@ -1235206,7 +1235683,9 @@ Transforming(
                     Colors([
                       Blue,
                     ]),
-                    [],
+                    [
+                      Legendary,
+                    ],
                     [
                       Artifact,
                       Creature,
@@ -1270031,7 +1270510,7 @@ Card(
       AtTheBeginningOfAPlayersEndStep(AnyPlayer),
       PlayerPassesFilter(
         You,
-        ControlsNo(IsCardtype(Land)),
+        ControlsNo(IsCreatureType(Goblin)),
       ),
       ActionList([
         SacrificePermanent(ThisPermanent),
@@ -1271343,13 +1271822,16 @@ Card(
         ]),
       ),
     ),
-    PermanentLayerEffect(
-      ThisPermanent,
+    EachPermanentLayerEffect(
+      And([
+        IsCardtype(Creature),
+        ControlledByAPlayer(SinglePlayer(You)),
+      ]),
       [
         AddAbilityFromAnExiledHasable(
           And([
             IsCardtype(Land),
-            WasExiledWithPermanent(ThisPermanent),
+            TheExiledCards,
           ]),
           [
             ActivatedAbility,
@@ -1272730,8 +1273212,10 @@ Card(
             ThisPermanent,
             [
               LosesAbility(ThisAbility),
-              AddEnchantmentType(Aura),
-              AddCardtype(Enchantment),
+              SetEnchantmentTypes([
+                Aura,
+              ]),
+              SetCardtype(Enchantment),
               AddAbility([
                 EnchantPermanent(IsCardtype(Creature)),
               ]),
@@ -1281630,7 +1282114,10 @@ Card(
         ChooseADamageSource(IsColor(TheChosenColor)),
         CreateFuturePreventDamage(
           NextTimeDamageWouldBeDealtThisTurnBySourceToRecipient(
-            TheChosenDamageSource,
+            CheckedDamageSource(
+              TheChosenDamageSource,
+              IsColor(TheChosenColor),
+            ),
             Player(You),
           ),
           [
@@ -1287793,11 +1288280,11 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        TargetPermanent(And([
+        UptoOneTargetPermanent(And([
           IsCardtype(Creature),
           ControlledByAPlayer(SinglePlayer(You)),
         ])),
-        TargetPermanent(And([
+        UptoOneTargetPermanent(And([
           IsCardtype(Creature),
           ControlledByAPlayer(Opponent),
         ])),
@@ -1288254,7 +1288741,7 @@ Card(
             AdjustPTX(
               Zero,
               PlusX,
-              ManaValueOfPermanent(ActionPermanent),
+              ManaValueOfPermanent(Ref_TargetPermanent),
             ),
           ],
           UntilEndOfTurn,
@@ -1289044,7 +1289531,7 @@ Card(
       WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)),
       Targeted(
         [
-          TargetSpell(Or([
+          UptoOneTargetSpell(Or([
             IsCardtype(Creature),
             IsCardtype(Planeswalker),
           ])),
@@ -1292730,7 +1293217,7 @@ Card(
         ],
         Targeted(
           [
-            NumberTargetPermanents(
+            UptoNumberTargetPermanents(
               Integer(3),
               IsCardtype(Creature),
             ),
@@ -1292901,7 +1293388,7 @@ Card(
           ),
           Targeted(
             [
-              TargetPermanent(And([
+              UptoOneTargetPermanent(And([
                 IsCardtype(Creature),
                 ControlledByAPlayer(Opponent),
               ])),
@@ -1293718,13 +1294205,15 @@ Card(
                     SubtypesList([
                       Spirit,
                     ]),
-                    [],
+                    [
+                      Flying,
+                    ],
                   ),
                 ],
                 [],
               ),
               If(
-                ACardOfTypeWasExiledThisTurn(ManaValueIs(GreaterThanOrEqualTo(Integer(4)))),
+                ACardWasExiledThisWay(ManaValueIs(GreaterThanOrEqualTo(Integer(4)))),
                 [
                   PutCounters([
                     ACounterOfTypeOnEachPermanent(
@@ -1301821,7 +1302310,7 @@ Card(
       ],
       ActionList([
         SearchPlayersLibraryAndGraveyardAndHand(
-          OwnerOfGraveyrdCard(Ref_TargetGraveyardCard),
+          OwnerOfCardInGraveyards(Ref_TargetGraveyardCard),
           [
             FindAnyNumberOfCardsOfType(SharesANameWithGraveyardCard(Ref_TargetGraveyardCard)),
             ExileFoundCards,
@@ -1302239,7 +1302728,7 @@ Card(
       ),
       Targeted(
         [
-          TargetPermanent(And([
+          UptoOneTargetPermanent(And([
             IsCardtype(Creature),
             ControlledByAPlayer(Other(You)),
           ])),
@@ -1303746,7 +1304235,7 @@ Card(
             CreateEachExiledCardEffect(
               TheCardsExiledThisWay,
               [
-                AddAbility([
+                AddAbilityIfItDoesntHaveIt([
                   BasicSuspend,
                 ]),
               ],
@@ -1307638,7 +1308127,7 @@ Card(
       If(
         PlayerPassesFilter(
           You,
-          ControlsNum(
+          ControlsNumWithDifferentNames(
             GreaterThanOrEqualTo(Integer(3)),
             IsCreatureType(Boar),
           ),
@@ -1307655,7 +1308144,7 @@ Card(
       If(
         PlayerPassesFilter(
           You,
-          ControlsNum(
+          ControlsNumWithDifferentNames(
             LessThanOrEqualTo(Integer(2)),
             IsCreatureType(Boar),
           ),
@@ -1314285,24 +1314774,29 @@ Card(
             IsArtifactType(Spacecraft),
           ),
           [
-            PutCounters([
+            MustCost(PutCounters([
               NumberCountersOfTypeOnPermanent(
                 Integer(10),
                 ChargeCounter,
                 Ref_TargetPermanent,
               ),
-            ]),
-            CreateFutureTrigger(
-              AtTheBeginningOfTheNextEndStep,
-              ActionList([
-                RemoveCounters([
-                  NumberCountersOfTypeFromPermanent(
-                    Integer(10),
-                    ChargeCounter,
-                    Ref_TargetPermanent,
-                  ),
-                ]),
-              ]),
+            ])),
+            If(
+              CostWasPaid,
+              [
+                CreateFutureTrigger(
+                  AtTheBeginningOfTheNextEndStep,
+                  ActionList([
+                    RemoveCounters([
+                      NumberCountersOfTypeFromPermanent(
+                        Integer(10),
+                        ChargeCounter,
+                        Ref_TargetPermanent,
+                      ),
+                    ]),
+                  ]),
+                ),
+              ],
             ),
           ],
         ),
@@ -1314551,7 +1315045,10 @@ Card(
           CreateTokens(
             [
               NumberTokens(
-                TheGreatestPowerAmongPermanents(ThePermanentsExiledThisWay),
+                TheGreatestPowerAmongPermanents(And([
+                  IsCardtype(Creature),
+                  ThePermanentsExiledThisWay,
+                ])),
                 TokenWithPT(
                   PT(
                     0,
@@ -1316126,7 +1316623,7 @@ Card(
         CreateExiledCardEffect(
           TheCardExiledThisWay,
           [
-            AddAbility([
+            AddAbilityIfItDoesntHaveIt([
               BasicSuspend,
             ]),
           ],
@@ -1319076,7 +1319573,7 @@ Card(
                   Indestructible,
                 ]),
               ],
-              UntilPermanentChangesControl(
+              ForAsLongAsPlayerControlsPermanent(
                 You,
                 ThisPermanent,
               ),
@@ -1319457,7 +1319954,7 @@ Card(
       Targeted_Modal([
         Targeted(
           [
-            TargetSpell(AnySpell),
+            UptoOneTargetSpell(AnySpell),
           ],
           ActionList([
             ReturnSpellToOwnersHand(Ref_TargetSpell),
@@ -1319483,7 +1319980,7 @@ Card(
         ),
         Targeted(
           [
-            TargetPermanent(And([
+            UptoOneTargetPermanent(And([
               IsNonCardtype(Land),
               IsPermanent,
             ])),
@@ -1320932,7 +1321429,10 @@ Card(
   ],
   Rules: [
     TriggerA(
-      WhenASourceDealsDamage(IsNonCardtype(Creature)),
+      WhenASourceDealsDamage(And([
+        IsNonCardtype(Creature),
+        ControlledByAPlayer(SinglePlayer(You)),
+      ])),
       ActionList([
         GainLife(Trigger_ThatMuch),
       ]),
@@ -1331385,6 +1331885,7 @@ Card(
     SpellActions(Targeted(
       [
         TargetPermanent(Or([
+          IsPermanent,
           OwnedByAPlayer(SinglePlayer(You)),
           ControlledByAPlayer(SinglePlayer(You)),
         ])),
@@ -1334538,8 +1335039,10 @@ Card(
             ThisPermanent,
             [
               LosesAbility(ThisAbility),
-              AddEnchantmentType(Aura),
-              AddCardtype(Enchantment),
+              SetEnchantmentTypes([
+                Aura,
+              ]),
+              SetCardtype(Enchantment),
               AddAbility([
                 EnchantPermanent(IsCardtype(Creature)),
               ]),
@@ -1337162,39 +1337665,44 @@ Card(
   Rules: [
     TriggerA(
       WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)),
-      ActionList([
-        DestroyUptoNumberPermanents(
-          Integer(3),
-          IsNonCardtype(Creature),
-        ),
-        ActionForEachPermanentPutInGraveyardThisWay([
-          PlayerAction(
-            ControllerOfEachableRemovedPermanent,
-            CreateTokens(
-              [
-                TokenWithPT(
-                  PT(
-                    3,
-                    3,
-                  ),
-                  Colors([
-                    Green,
-                  ]),
-                  [],
-                  [
-                    Creature,
-                  ],
-                  SubtypesList([
-                    Elephant,
-                  ]),
-                  [],
-                ),
-              ],
-              [],
-            ),
+      Targeted(
+        [
+          UptoNumberTargetPermanents(
+            Integer(3),
+            IsNonCardtype(Creature),
           ),
+        ],
+        ActionList([
+          DestroyEachPermanent(Ref_TargetPermanents),
+          ActionForEachPermanentPutInGraveyardThisWay([
+            PlayerAction(
+              ControllerOfEachableRemovedPermanent,
+              CreateTokens(
+                [
+                  TokenWithPT(
+                    PT(
+                      3,
+                      3,
+                    ),
+                    Colors([
+                      Green,
+                    ]),
+                    [],
+                    [
+                      Creature,
+                    ],
+                    SubtypesList([
+                      Elephant,
+                    ]),
+                    [],
+                  ),
+                ],
+                [],
+              ),
+            ),
+          ]),
         ]),
-      ]),
+      ),
     ),
   ],
   CardPT: (
@@ -1344387,7 +1344895,10 @@ Card(
                 Indestructible,
               ]),
             ],
-            UntilPermanentLeavesBattlefield(ThisPermanent),
+            ForAsLongAsPlayerControlsPermanent(
+              You,
+              ThisPermanent,
+            ),
           ),
         ]),
       ),
@@ -1346480,7 +1346991,7 @@ Card(
           [],
           Targeted(
             [
-              TargetPermanentEachPlayerControls(
+              UptoOneTargetPermanentEachPlayerControls(
                 IsCardtype(Creature),
                 Opponent,
               ),
@@ -1349773,13 +1350284,20 @@ Card(
           Opponent,
           MillNumberCards(ValueX),
         ),
-        PutEachCardOfTypeMilledThisWayOntoTheBattlefieldAsFaceDownArtifactCreatures(
-          IsCardtype(Creature),
-          PT(
-            2,
-            2,
-          ),
-          Cyberman,
+        PutOnBattlefield(
+          [
+            EachCardOfTypeMilledThisWay(IsCardtype(Creature)),
+          ],
+          [
+            EntersAsFaceDownArtifactCreature(
+              PT(
+                2,
+                2,
+              ),
+              Cyberman,
+            ),
+            EntersUnderPlayersControl(You),
+          ],
         ),
       ]),
     ),
@@ -1350818,7 +1351336,7 @@ Planar(
       WhenChaosEnsues,
       Targeted(
         [
-          TargetPermanentEachPlayerControls(
+          UptoOneTargetPermanentEachPlayerControls(
             IsNonCardtype(Land),
             Opponent,
           ),
@@ -1360431,16 +1360949,18 @@ Planar(
           ),
         ],
         ActionList([
-          PutEachGraveyardCardOntoBattlefieldFaceDownAsAnArtifactCreature(
+          PutEachGraveyardCardOntoBattlefield(
             Ref_TargetGraveyardCards,
             [
+              EntersAsFaceDownArtifactCreature(
+                PT(
+                  2,
+                  2,
+                ),
+                Cyberman,
+              ),
               EntersUnderPlayersControl(You),
             ],
-            PT(
-              2,
-              2,
-            ),
-            Cyberman,
           ),
         ]),
       ),
@@ -1360737,6 +1361257,7 @@ Card(
       And([
         Other(ThisPermanent),
         IsCardtype(Creature),
+        ControlledByAPlayer(SinglePlayer(You)),
         Not(Or([
           IsAttacking,
           IsBlocking,
@@ -1361742,10 +1362263,9 @@ Card(
             And([
               IsNonCardtype(Land),
               WasExiledThisWay,
-              DoesntHaveAbility(AnySuspend),
             ]),
             [
-              AddAbility([
+              AddAbilityIfItDoesntHaveIt([
                 BasicSuspend,
               ]),
             ],
@@ -1361816,6 +1362336,7 @@ Card(
             ]),
             ControlledByAPlayer(SinglePlayer(You)),
             AbilityOfASource(And([
+              Other(ThisPermanentSource),
               IsSupertype(Legendary),
               IsNotACommander,
             ])),
@@ -1366050,7 +1366571,7 @@ Card(
         CreateExiledCardEffect(
           TheSpecificCardExiledThisWay,
           [
-            AddAbility([
+            AddAbilityIfItDoesntHaveIt([
               BasicSuspend,
             ]),
           ],
@@ -1368660,7 +1369181,7 @@ Card(
           CreateExiledCardEffect(
             TheCardExiledThisWay,
             [
-              AddAbility([
+              AddAbilityIfItDoesntHaveIt([
                 BasicSuspend,
               ]),
             ],
@@ -1368687,7 +1369208,7 @@ Card(
             CreateExiledCardEffect(
               TheCardExiledThisWay,
               [
-                AddAbility([
+                AddAbilityIfItDoesntHaveIt([
                   BasicSuspend,
                 ]),
               ],
@@ -1370371,7 +1370892,7 @@ Scheme(
       ),
       Targeted(
         [
-          TargetPermanent(IsCardtype(Creature)),
+          UptoOneTargetPermanent(IsCardtype(Creature)),
         ],
         ActionList([
           SchemeDealsDamage(
@@ -1372550,7 +1373071,7 @@ Card(
       AtTheBeginningOfAPlayersEndStep(SinglePlayer(You)),
       PermanentPassesFilter(
         HostPermanent,
-        DealtCombatDamageToCreatureThisTurn(IsCardtype(Creature)),
+        Not(DealtCombatDamageToCreatureThisTurn(IsCardtype(Creature))),
       ),
       ActionList([
         SacrificePermanent(HostPermanent),
@@ -1372710,6 +1373231,7 @@ Card(
               PlayerAction(
                 ActionPlayer,
                 ShuffleAPermanentIntoLibrary(And([
+                  Other(Ref_TargetPermanent),
                   IsCardtype(Creature),
                   OwnedByAPlayer(SinglePlayer(ActionPlayer)),
                 ])),
@@ -1374274,7 +1374796,7 @@ Card(
       WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)),
       Targeted(
         [
-          TargetPermanent(And([
+          UptoOneTargetPermanent(And([
             IsCardtype(Creature),
             ControlledByAPlayer(Other(You)),
           ])),
@@ -1374297,7 +1374819,7 @@ Card(
       ])),
       Targeted(
         [
-          TargetPermanent(And([
+          UptoOneTargetPermanent(And([
             IsCardtype(Creature),
             ControlledByAPlayer(Other(You)),
           ])),
@@ -1376080,10 +1376602,11 @@ Card(
           Ref_TargetPlayer,
           RevealHand,
         ),
-        SpellDealsDamage(
+        SpellDealsDamageForEach(
           ThisSpell,
-          TheNumberOfCardsOfTypeRevealedFromHandThisWay(IsNamed(TheChosenName)),
+          Integer(3),
           Player(Ref_TargetPlayer),
+          TheNumberOfCardsOfTypeRevealedFromHandThisWay(IsNamed(TheChosenName)),
         ),
         SearchPlayersLibraryAndGraveyardAndHand(
           Ref_TargetPlayer,
@@ -1385269,8 +1385792,12 @@ Card(
     PlayerEffect(
       You,
       [
-        MayCastSpellsFromTopOfLibraryWithEffect(
-          IsNonCardtype(Creature),
+        MayCastSpellsFromTopOfLibraryAndSpellsOfTypeWithEffect(
+          And([
+            IsCardtype(Creature),
+            PowerIs(GreaterThanOrEqualTo(Integer(4))),
+          ]),
+          IsCardtype(Creature),
           [
             AddAbilityUntil(
               Haste,
@@ -1385392,13 +1385919,14 @@ Card(
           LookAtTheTopNumberCardsOfLibrary(
             Integer(20),
             [
-              MayPutUptoNumberCardsOntoTheBattlefield(
+              MayRevealUptoNumberCards(
                 Integer(2),
                 IsCardtype(Creature),
-                [
-                  EntersNormally,
-                ],
               ),
+              PutFoundCardsOntoBattlefield([
+                EntersNormally,
+              ]),
+              PutFoundCardsIntoHand,
               PutTheRemainingCardsBackIntoLibraryAndShuffle,
             ],
           ),
@@ -1388660,6 +1389188,7 @@ Card(
             ControlledByAPlayer(SinglePlayer(You)),
           ])),
           TargetPermanent(And([
+            Other(Ref_TargetPermanent1),
             IsCardtype(Creature),
             ControlledByAPlayer(SinglePlayer(You)),
           ])),
@@ -1388914,7 +1389443,10 @@ Card(
           ControlledByAPlayer(SinglePlayer(You)),
         ])),
         If(
-          IsFirstCombatPhaseOfTurn,
+          And([
+            IsFirstCombatPhaseOfTurn,
+            IsPlayersTurn(You),
+          ]),
           [
             ThereIsAnAdditionalCombatPhase,
           ],
@@ -1403200,6 +1403732,9 @@ Card(
               1,
               0,
             ),
+            AddAbility([
+              Deathtouch,
+            ]),
           ],
           UntilEndOfTurn,
         ),
@@ -1406188,7 +1406723,7 @@ Card(
             Ref_TargetPlayer,
             DrawNumberCards(Integer(2)),
           ),
-          DrawNumberCards(Integer(4)),
+          DrawUptoNumberCards(Integer(4)),
           PlayerMayAction(
             Ref_TargetPlayer,
             RepeatThisProcess,
@@ -1409105,8 +1409640,10 @@ Card(
             ThisPermanent,
             [
               LosesAbility(ThisAbility),
-              AddEnchantmentType(Aura),
-              AddCardtype(Enchantment),
+              SetEnchantmentTypes([
+                Aura,
+              ]),
+              SetCardtype(Enchantment),
               AddAbility([
                 EnchantPermanent(IsCardtype(Creature)),
               ]),
@@ -1414312,7 +1414849,10 @@ Card(
       [
         NumberTargetGroupPermanents(
           Integer(2),
-          IsCardtype(Creature),
+          And([
+            IsCardtype(Creature),
+            ControlledByAPlayer(Opponent),
+          ]),
           ControlledByTheSamePlayer,
         ),
       ],
@@ -1422012,7 +1422552,10 @@ Card(
       ),
       PlayerPassesFilter(
         Trigger_ThatPlayer,
-        HadAPermanentEnterTheBattlefieldUnderTheirControlThisTurn(Other(Trigger_ThatPermanent)),
+        HadAPermanentEnterTheBattlefieldUnderTheirControlThisTurn(And([
+          Other(Trigger_ThatPermanent),
+          IsCardtype(Land),
+        ])),
       ),
       ActionList([
         PermanentDealsDamage(
@@ -1422778,17 +1423321,14 @@ Card(
       ),
       ActionList([
         PlayerActions(
-          ControllerOfPermanent(Trigger_ThatCreature),
+          ControllerOfPermanent(Trigger_ThatPermanent),
           [
-            ChooseAPermanent(And([
-              And([
-                IsCardtype(Land),
-                HasACounterOfType(ContestedCounter),
-              ]),
-              ControlledByPlayer(PlayerAction_ThatPlayer),
+            GainControlOfAPermanent(And([
+              IsCardtype(Land),
+              HasACounterOfType(ContestedCounter),
+              ControlledByPlayer(Trigger_ThatPlayer),
             ])),
-            GainControlOfPermanent(TheChosenPermanent),
-            UntapPermanent(TheChosenPermanent),
+            UntapEachPermanent(ThePermanentsGainedControlOfThisWay),
           ],
         ),
       ]),
@@ -1431403,7 +1431943,7 @@ Card(
       ),
       ActionList([
         PlayerAction(
-          OwnerOfGraveyrdCard(Trigger_ThatGraveyardCard),
+          OwnerOfCardInGraveyards(Trigger_ThatGraveyardCard),
           ShuffleGraveyardIntoLibrary,
         ),
       ]),
@@ -1439391,7 +1439931,7 @@ Card(
   Rules: [
     SpellActions(Targeted(
       [
-        NumberTargetPermanents(
+        UptoNumberTargetPermanents(
           Integer(3),
           IsCardtype(Creature),
         ),
@@ -1439864,6 +1440404,15 @@ Card(
           UntilEndOfTurn,
         ),
         UntapPermanent(Ref_TargetPermanent),
+        CreatePermanentLayerEffectUntil(
+          Ref_TargetPermanent,
+          [
+            AddAbility([
+              Haste,
+            ]),
+          ],
+          UntilEndOfTurn,
+        ),
         MayCost(AttachAPermanentToPermanent(
           And([
             IsArtifactType(Equipment),
@@ -1439905,11 +1440454,14 @@ Card(
     SpellActions(ActionList([
       Shuffle,
       RevealTopCardOfLibrary,
-      IfElse(
+      If(
         ACardWasRevealedThisWay(IsNonCardtype(Land)),
         [
           MayAction(CastTopCardOfLibraryWithoutPaying),
         ],
+      ),
+      If(
+        ACardWasRevealedThisWay(IsCardtype(Land)),
         [
           MayAction(PutTopCardOfLibraryOfTypeOnBattlefield(
             IsCardtype(Land),
@@ -1439917,7 +1440469,12 @@ Card(
               EntersNormally,
             ],
           )),
-          ReturnSpellToOwnersHand(ThisSpell),
+          If(
+            APermanentWasPutOntoBattlefieldThisWay,
+            [
+              ReturnSpellToOwnersHand(ThisSpell),
+            ],
+          ),
         ],
       ),
     ])),
@@ -1442415,10 +1442972,9 @@ Card(
           PutFoundCardsOntoBattlefield([
             EntersTapped,
           ]),
-          DontShuffle,
+          PutPermanentOnBottomOfOwnersLibrary(ThisPermanent),
+          Shuffle,
         ])),
-        PutPermanentOnBottomOfOwnersLibrary(ThisPermanent),
-        Shuffle,
       ]),
     ),
   ],
@@ -1447947,13 +1448503,12 @@ Card(
           ControlledByAPlayer(SinglePlayer(You)),
         ])),
         PutCounters([
-          NumberCountersOfTypeOnPermanent(
-            TheNumberOfPermanentsTappedThisWay,
+          ACounterOfTypeOnEachPermanent(
             PTCounter(
               1,
               1,
             ),
-            Ref_TargetPermanent,
+            ThePermanentsTappedThisWay,
           ),
         ]),
       ]),
@@ -1450210,7 +1450765,7 @@ MeldPiece(
             And([
               OwnsAndControls(ThisPermanent),
               OwnsAndControlsA(And([
-                IsCardtype(Creature),
+                IsCardtype(Artifact),
                 IsNamed(NamedCard("The Mightstone and Weakstone")),
               ])),
             ]),
@@ -1453408,8 +1453963,8 @@ Card(
           ],
           UntilEndOfTurn,
         ),
-        CreateFutureTrigger(
-          WhenPermanentLeavesTheBattlefield(Ref_TargetPermanent),
+        CreateTriggerUntil(
+          WhenAPermanentLeavesTheBattlefield(SinglePermanent(Ref_TargetPermanent)),
           ActionList([
             GetOneTimeBoon(
               WhenAPlayerCastsASpell(
@@ -1453429,6 +1453984,7 @@ Card(
               ]),
             ),
           ]),
+          UntilEndOfTurn,
         ),
         DrawACard,
       ]),
@@ -1464602,7 +1465158,7 @@ Card(
           IsCardtype(Creature),
           ControlledByAPlayer(SinglePlayer(You)),
         ])),
-        TargetPermanent(And([
+        UptoOneTargetPermanent(And([
           Other(Ref_TargetPermanent1),
           IsCardtype(Creature),
         ])),
@@ -1470716,14 +1471272,26 @@ Card(
           TargetPermanent(IsCardtype(Creature)),
         ],
         ActionList([
-          CreatePermanentLayerEffectUntil(
-            Ref_TargetPermanent,
+          ChooseAnAction([
             [
-              SetPower(Integer(1)),
-              SetToughness(Integer(1)),
+              CreatePermanentLayerEffectUntil(
+                Ref_TargetPermanent,
+                [
+                  SetPower(Integer(1)),
+                ],
+                UntilEndOfTurn,
+              ),
             ],
-            UntilEndOfTurn,
-          ),
+            [
+              CreatePermanentLayerEffectUntil(
+                Ref_TargetPermanent,
+                [
+                  SetToughness(Integer(1)),
+                ],
+                UntilEndOfTurn,
+              ),
+            ],
+          ]),
         ]),
       ),
     ),
@@ -1487724,7 +1488292,7 @@ Card(
       ),
       Targeted(
         [
-          TargetPermanent(Or([
+          UptoOneTargetPermanent(Or([
             IsCardtype(Creature),
             IsCardtype(Planeswalker),
           ])),
@@ -1488359,14 +1488927,14 @@ Card(
         And([
           IsCardtype(Creature),
           Not(Or([
-            SharesAColorWithAPermanent(And([
+            SharesACreatureTypeWithAPermanent(And([
               IsCardtype(Creature),
               ControlledByAPlayer(SinglePlayer(You)),
             ])),
-            SharesAColorWithACardInPlayersGraveyard(
+            SharesACreatureTypeWithACardInGraveyards(And([
               IsCardtype(Creature),
-              You,
-            ),
+              InAPlayersGraveyard(SinglePlayer(You)),
+            ])),
           ])),
         ]),
       ),
@@ -1492182,7 +1492750,7 @@ Card(
             PlayerPassesFilter(
               Ref_TargetPlayer,
               HasANumberOfCountersOfType(
-                LessThanOrEqualTo(Integer(9)),
+                LessThan(Integer(9)),
                 PoisonCounter,
               ),
             ),
@@ -1502511,7 +1503079,7 @@ Card(
       WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)),
       Targeted(
         [
-          TargetPermanent(And([
+          UptoOneTargetPermanent(And([
             IsCardtype(Creature),
             ControlledByAPlayer(Other(You)),
           ])),
@@ -1514958,7 +1515526,10 @@ Transforming(
                     Defender,
                   ]),
                 ],
-                UntilPermanentLeavesBattlefield(ThisPermanent),
+                ForAsLongAsPlayerControlsPermanent(
+                  You,
+                  ThisPermanent,
+                ),
               ),
             ]),
           ),
@@ -1516991,7 +1517562,7 @@ Card(
     SpellActions(ActionList([
       EachPlayerAction(
         AnyPlayer,
-        SecretlyChooseANumber,
+        SecretlyChooseANumberGreaterThanOrEqualToNumber(0),
       ),
       RevealSecretlyChosenNumbers,
       SpellDealsDamage(
@@ -1519826,9 +1520397,9 @@ Card(
         CreatePlayerEffectUntil(
           You,
           [
-            MayCastASpellFromGraveyardIntoExileAndMaySpendManaAsThoughAnyColorToCastOnce(
+            MayCastASpellFromAmongCardsInGraveyardsAndMaySpendManaAsThoughAnyColorToCastOnce(
               IsCardtype(Creature),
-              Trigger_ThatPlayer,
+              InAPlayersGraveyard(SinglePlayer(Trigger_ThatPlayer)),
             ),
           ],
           UntilEndOfTurn,
@@ -1525798,7 +1526369,7 @@ Card(
           ControlledByAPlayer(SinglePlayer(You)),
         ]),
       ])),
-      DeadPermanentPassesFilter(HasAbility(Decayed)),
+      DeadPermanentPassesFilter(DoesntHaveAbility(Decayed)),
       ActionList([
         CreateTokens(
           [
@@ -1536529,8 +1537100,8 @@ Card(
           Trigger_ThatPlayer,
           SacrificeAPermanent(IsCardtype(Creature)),
         ),
-        Unless(
-          CostWasPaid,
+        If(
+          CostWasntPaid,
           [
             SacrificePermanent(ThisPermanent),
           ],
@@ -1542743,7 +1543314,7 @@ Card(
               IsCardtype(Planeswalker),
               And([
                 IsSupertype(Basic),
-                IsCardtype(Land),
+                IsLandType(Plains),
               ]),
             ])),
             PutTheRemainingCardsOnTheBottomOfLibraryInARandomOrder,
@@ -1552364,7 +1552935,7 @@ Card(
     SpellActions(Modal_ChooseOne([
       Targeted(
         [
-          NumberTargetPermanents(
+          UptoNumberTargetPermanents(
             Integer(2),
             IsCardtype(Creature),
           ),
@@ -1554564,11 +1555135,11 @@ Card(
           CostWasPaid,
           [
             DrawACard,
-            MayAction(PutACardFromHandOnBattlefield(
-              Or([
-                IsCardtype(Creature),
-                IsCardtype(Land),
-              ]),
+            MayAction(PutOnBattlefield(
+              [
+                ACardInHand(IsCardtype(Creature)),
+                ACardInHand(IsCardtype(Land)),
+              ],
               [
                 EntersNormally,
               ],
@@ -1555335,7 +1555906,7 @@ Card(
           AttachAPermanentToPermanent(
             And([
               IsArtifactType(Equipment),
-              WasAttachedToDeadPermanent,
+              WasAttachedToPermanent(ThisPermanent),
             ]),
             Ref_TargetPermanent,
           ),
@@ -1560615,7 +1561186,7 @@ Card(
       You,
       [
         SpellsCastGainAbility(
-          AnySpell,
+          IsCardtype(Creature),
           [
             Offspring([
               ManaCostGeneric(2),
@@ -1564342,7 +1564913,10 @@ Card(
       WhenACreatureAttacks(SinglePermanent(ThisPermanent)),
       PlayerPassesFilter(
         You,
-        ControlsA(PowerIs(EqualTo(TheGreatestPowerAmongPermanents(IsCardtype(Creature))))),
+        ControlsA(And([
+          IsCardtype(Creature),
+          PowerIs(EqualTo(TheGreatestPowerAmongPermanents(IsCardtype(Creature)))),
+        ])),
       ),
       ActionList([
         CreateTokens(
@@ -1564922,7 +1565496,7 @@ Dungeon(
       "Grymforge",
       Targeted(
         [
-          TargetPermanentEachPlayerControls(
+          UptoOneTargetPermanentEachPlayerControls(
             IsCardtype(Creature),
             Opponent,
           ),

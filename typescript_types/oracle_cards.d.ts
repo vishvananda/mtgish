@@ -26,9 +26,12 @@ type Ability =
 | { "_Ability": "Ref_TargetAbility" }
 | { "_Ability": "ThisAbility" }
 | { "_Ability": "Trigger_ThatAbility" };
+type AbilitySource =
+| { "_AbilitySource": "ThisPermanentSource" };
 type AbilitySources =
 | { "_AbilitySources": "And", "args": Array<AbilitySources> }
 | { "_AbilitySources": "Or", "args": Array<AbilitySources> }
+| { "_AbilitySources": "Other", "args": AbilitySource }
 | { "_AbilitySources": "IsAnOutlaw" }
 | { "_AbilitySources": "IsCreatureType", "args": CreatureType }
 | { "_AbilitySources": "IsCreatureTypeVariable", "args": CreatureTypeVariable }
@@ -56,6 +59,7 @@ type Action =
 | { "_Action": "PutInOwnersHand", "args": Array<PuttableInHand> }
 | { "_Action": "PutOnBattlefield", "args": [Array<PuttableOnBattlefield>, Array<EnterFlag>] }
 | { "_Action": "PutInGraveyard", "args": Array<PuttableInGraveyard> }
+| { "_Action": "PutOnBottomOfLibraryInARandomOrder", "args": Array<PuttableInLibrary> }
 | { "_Action": "ConjureDuplicateOfARandomCardOfTypeIntoExile", "args": Cards }
 | { "_Action": "DraftAbilitiesFromAbilityBook", "args": [Array<Cost>, string] }
 | { "_Action": "ChooseACardFromOutsideGame", "args": CardsOutsideTheGame }
@@ -231,7 +235,6 @@ type Action =
 | { "_Action": "Bolster", "args": GameNumber }
 | { "_Action": "BoonDealsDamage", "args": [Boon, GameNumber, DamageRecipient] }
 | { "_Action": "CastACopiedCardWithoutPaying" }
-| { "_Action": "CastASpellAndMaySpendManaAsThoughAnyTypeToCast", "args": Spells }
 | { "_Action": "CastASpellDrawnThisWayWithoutPaying" }
 | { "_Action": "CastASpellFromAPlayersGraveyardWithoutPayingIntoExile", "args": [Spells, Players] }
 | { "_Action": "CastASpellFromExile", "args": [Spells, CardsInExile] }
@@ -422,8 +425,7 @@ type Action =
 | { "_Action": "ConjureADuplicateOfEachPermanentOntoTheBattlefield", "args": [Permanents, Array<EnterFlag>] }
 | { "_Action": "ConjureADuplicateOfPermanentOntoTheBattlefield", "args": [Permanent, Array<EnterFlag>] }
 | { "_Action": "ConjureADuplicateOfSpellCardOntoTheBattlefield", "args": [Spell, Array<EnterFlag>] }
-| { "_Action": "ConjureARandomCardFromSpellBookIntoExile", "args": string }
-| { "_Action": "ConjureARandomCardFromSpellBookIntoExileFaceDown", "args": string }
+| { "_Action": "ConjureARandomCardFromSpellBookIntoExile", "args": [string, Array<ExileFlag>] }
 | { "_Action": "ConjureARandomCardFromSpellBookIntoHand", "args": string }
 | { "_Action": "ConjureARandomCardFromSpellBookOntoBattlefield", "args": [string, Array<EnterFlag>] }
 | { "_Action": "ConjureARandomCardFromSpellbookIntoTheTopNumberCardsOfLibrary", "args": [string, GameNumber] }
@@ -719,6 +721,7 @@ type Action =
 | { "_Action": "ForEachPlayerSearchLibrary", "args": [Players, Array<SearchLibraryAction>] }
 | { "_Action": "ForEachValueInRangeConjureDuplicateOfARandomCardOfTypeOntoBattlefield", "args": [GameNumber, GameNumber, Cards, Array<EnterFlag>] }
 | { "_Action": "Forage" }
+| { "_Action": "GainControlOfAPermanent", "args": Permanents }
 | { "_Action": "GainControlOfAPermanentControlledByEachPlayerUntil", "args": [Permanents, Players, Expiration] }
 | { "_Action": "GainControlOfAPermanentUntil", "args": [Permanents, Expiration] }
 | { "_Action": "GainControlOfEachPermanent", "args": Permanents }
@@ -962,17 +965,14 @@ type Action =
 | { "_Action": "PutEachCardInGraveyardOntoBottomOfLibraryInRandomOrder", "args": Cards }
 | { "_Action": "PutEachCardOfTypeMilledThisWayIntoHand", "args": Cards }
 | { "_Action": "PutEachCardOfTypeMilledThisWayOntoTheBattlefield", "args": [CardsInLibrary, Array<EnterFlag>] }
-| { "_Action": "PutEachCardOfTypeMilledThisWayOntoTheBattlefieldAsFaceDownArtifactCreatures", "args": [Cards, PT, CreatureType] }
 | { "_Action": "PutEachCommanderFromCommandZoneIntoHand", "args": Commanders }
 | { "_Action": "PutEachCommanderFromCommandZoneOntoBattlefield", "args": [Commanders, Array<EnterFlag>] }
 | { "_Action": "PutEachCommanderFromGraveyardIntoHand" }
 | { "_Action": "PutEachExiledCardOnTheBottomOfTheirOwnersLibraryInARandomOrder", "args": CardsInExile }
 | { "_Action": "PutEachExiledCardOnTheBottomOfTheirOwnersLibraryInAnyOrder", "args": CardsInExile }
 | { "_Action": "PutEachExiledCardOntoTheBattlefield", "args": [CardsInExile, Array<EnterFlag>] }
-| { "_Action": "PutEachExiledCardOntoTheBattlefieldFaceDownAsAnArtifactCreature", "args": [CardsInExile, PT, CreatureType] }
 | { "_Action": "PutEachGraveyardCardIntoHand", "args": CardsInGraveyards }
 | { "_Action": "PutEachGraveyardCardOntoBattlefield", "args": [CardsInGraveyards, Array<EnterFlag>] }
-| { "_Action": "PutEachGraveyardCardOntoBattlefieldFaceDownAsAnArtifactCreature", "args": [CardsInGraveyards, Array<EnterFlag>, PT, CreatureType] }
 | { "_Action": "PutEachPermanentInOwnersLibraryNthFromTheTop", "args": [Permanents, GameNumber] }
 | { "_Action": "PutEachPermanentIntoItsOwnersHand", "args": Permanents }
 | { "_Action": "PutEachPermanentOnBottomOfOwnersLibraryInOrderOfOwnersChoice", "args": Permanents }
@@ -1015,7 +1015,6 @@ type Action =
 | { "_Action": "PutTheTopCardOfPlayersLibraryInGraveyard", "args": Player }
 | { "_Action": "PutTheTopCardOfPlayersLibraryOnTheBottomOfTheirLibrary", "args": Player }
 | { "_Action": "PutTheTopNumberCardsOfLibraryInHand", "args": GameNumber }
-| { "_Action": "PutTheTopNumberCardsOfPlayersLibraryOntoBattlefieldAsFaceDownArtifactCreatures", "args": [GameNumber, PT, CreatureType] }
 | { "_Action": "PutTopCardOfLibraryOfTypeOnBattlefield", "args": [Cards, Array<EnterFlag>] }
 | { "_Action": "PutTopOfLibraryInGraveyard" }
 | { "_Action": "PutTopOfLibraryInHand" }
@@ -1134,6 +1133,7 @@ type Action =
 | { "_Action": "RevealCardFromHand", "args": CardInHand }
 | { "_Action": "RevealCardFromOutsideGameAndPutInHand", "args": Cards }
 | { "_Action": "RevealCardFromOutsideGameAndPutInHandOrPutAnExiledCardInOwnersHand", "args": [Cards, CardsInExile] }
+| { "_Action": "RevealCardsFromTheTopOfLibraryUntilACardOfTypeIsRevealedNEW", "args": CardsInLibrary }
 | { "_Action": "RevealCardsFromTheTopOfLibraryUntilACardOfTypeIsRevealed", "args": [Cards, Array<RevealTheTopNumberCardsOfLibraryAction>] }
 | { "_Action": "RevealCardsFromTheTopOfLibraryUntilACardOfTypeIsRevealedOrUntilNumberCardsAreRevealed", "args": [Cards, GameNumber] }
 | { "_Action": "RevealCardsFromTheTopOfLibraryUntilANumberOfCardsOfTypeAreRevealed", "args": [GameNumber, Cards, Array<RevealTheTopNumberCardsOfLibraryAction>] }
@@ -1513,9 +1513,12 @@ type AdditionalCostOption =
 type Adventurer =
 | { "_OracleCard": "Adventurer", Name: string, Typeline: OracleTypeline, ManaCost?: CardManaCost, ColorIndicator?: Array<ColorIndicatorColor>, Rules?: Array<Rule>, CardPT?: CardPT, Adventure: Card, };
 type AnteCard =
+| { "_AnteCard": "ThisAnteCard" }
 | { "_AnteCard": "Ref_TargetAnteCard" };
 type AnteCards =
-| { "_AnteCards": "OwnedByAPlayer", "args": Players };
+| { "_AnteCards": "OwnedByAPlayer", "args": Players }
+| { "_AnteCards": "And", "args": Array<AnteCards> }
+| { "_AnteCards": "Other", "args": AnteCard };
 type ArtifactType =
 | "Attraction"
 | "Blood"
@@ -1881,7 +1884,7 @@ type CardsInGraveyards =
 | { "_CardsInGraveyards": "WasntPutIntoGraveyardThisWay" }
 | { "_CardsInGraveyards": "WasPutIntoGraveyardThisWay" }
 | { "_CardsInGraveyards": "Trigger_ThoseGraveyardCards" }
-| { "_CardsInGraveyards": "WasAttachedToDeadPermanent" }
+| { "_CardsInGraveyards": "WasAttachedToPermanent", "args": Permanent }
 | { "_CardsInGraveyards": "WasDiscardedIntoGraveyardThisTurn" }
 | { "_CardsInGraveyards": "WasMilledIntoGraveyardThisTurn" }
 | { "_CardsInGraveyards": "WasPutIntoGraveyardFromAnywhereThisTurn" }
@@ -1942,6 +1945,7 @@ type CardsInLibrary =
 | { "_CardsInLibrary": "SharesANameWithGraveyardCard", "args": CardInGraveyards }
 | { "_CardsInLibrary": "DoesntShareANameWithSpell", "args": Spell }
 | { "_CardsInLibrary": "OwnedByAPlayer", "args": Players }
+| { "_CardsInLibrary": "InAPlayersLibrary", "args": Players }
 | { "_CardsInLibrary": "RevealedFromLibraryThisWay" }
 | { "_CardsInLibrary": "RevealedFromPlayersLibraryThisWay", "args": Player }
 | { "_CardsInLibrary": "CanEnchantPermanent", "args": Permanent }
@@ -1978,6 +1982,7 @@ type CardsInLibrary =
 | { "_CardsInLibrary": "IsNonSupertype", "args": SuperType }
 | { "_CardsInLibrary": "IsNotNamed", "args": NameFilter }
 | { "_CardsInLibrary": "IsPermanent" }
+| { "_CardsInLibrary": "IsHistoric" }
 | { "_CardsInLibrary": "IsSpellType", "args": SpellType }
 | { "_CardsInLibrary": "IsSupertype", "args": SuperType }
 | { "_CardsInLibrary": "ManaValueIs", "args": Comparison }
@@ -2139,6 +2144,7 @@ type CheckHasable =
 | { "_CheckHasable": "Trample" }
 | { "_CheckHasable": "Vigilance" }
 | { "_CheckHasable": "Enchant", "args": Permanents }
+| { "_CheckHasable": "EnchantGraveyardCard", "args": [CardsInGraveyards, Players] }
 | { "_CheckHasable": "Landwalk", "args": Permanents }
 | { "_CheckHasable": "ProtectionFromColor", "args": Color }
 | { "_CheckHasable": "EachableAbility" }
@@ -2239,6 +2245,7 @@ type Condition =
 | { "_Condition": "IsDuringEndStep" }
 | { "_Condition": "Or", "args": Array<Condition> }
 | { "_Condition": "And", "args": Array<Condition> }
+| { "_Condition": "APermanentWasPutOntoBattlefieldThisWay" }
 | { "_Condition": "ANumberOfGroupCardsWereRevealedThisWay", "args": [Comparison, CardsInLibrary, GroupFilter] }
 | { "_Condition": "PlayerPaidANumberOfCountersToActivateIt", "args": [Player, Comparison, CounterType] }
 | { "_Condition": "YouWonTheCoinFlip" }
@@ -3464,9 +3471,11 @@ type DistributedTarget =
 | { "_DistributedTarget": "UptoNumberAnyTargets", "args": GameNumber }
 | { "_DistributedTarget": "AnyNumberOfAnyTargets" }
 | { "_DistributedTarget": "BetweenOneAndNumberAnyTargets", "args": GameNumber }
-| { "_DistributedTarget": "UptoNumberTargetPermanents", "args": [GameNumber, Permanents] };
+| { "_DistributedTarget": "UptoNumberTargetPermanents", "args": [GameNumber, Permanents] }
+| { "_DistributedTarget": "UptoNumberTargetPermanentsOfPlayersChoice", "args": [GameNumber, Permanents, Player] };
 type Distribution =
 | { "_Distribution": "DistributeNumberAmongAnyTargets", "args": GameNumber }
+| { "_Distribution": "DistributeNumberAmongTargetsOfPlayersChoice", "args": [GameNumber, Player] }
 | { "_Distribution": "DistributeNumberAmongTargets", "args": GameNumber }
 | { "_Distribution": "IfElse", "args": [Condition, Distribution, Distribution] };
 type DoorInfo =
@@ -3773,7 +3782,7 @@ type FutureEventPreventDamage =
 | { "_FutureEventPreventDamage": "NextAmountOfDamageThatWouldBeDealtThisTurnToRecipient", "args": [GameNumber, SingleDamageRecipient] }
 | { "_FutureEventPreventDamage": "NextAmountOfCombatDamageThatWouldBeDealtThisTurnToRecipient", "args": [GameNumber, SingleDamageRecipient] }
 | { "_FutureEventPreventDamage": "NextTimeCombatDamageWouldBeDealtThisTurnByCreature", "args": Permanent }
-| { "_FutureEventPreventDamage": "NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToAnyNumberOfRecipients", "args": [Permanent, DamageRecipientsList] }
+| { "_FutureEventPreventDamage": "NextTimeCombatDamageWouldBeDealtThisCombatByCreatureToAnyNumberOfRecipients", "args": [Permanent, DamageRecipientsList] }
 | { "_FutureEventPreventDamage": "NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToRecipient", "args": [Permanent, SingleDamageRecipient] }
 | { "_FutureEventPreventDamage": "NextTimeDamageWouldBeDealtThisTurnByAPermanentToRecipient", "args": [Permanents, SingleDamageRecipient] }
 | { "_FutureEventPreventDamage": "NextTimeDamageWouldBeDealtThisTurnByPermanent", "args": Permanent }
@@ -4468,6 +4477,9 @@ type LibraryCardEffect =
 | { "_LibraryCardEffect": "AddSupertype", "args": SuperType }
 | { "_LibraryCardEffect": "AddAbility", "args": Array<Rule> };
 type LookAtTopOfLibraryAction =
+| { "_LookAtTopOfLibraryAction": "PutFoundCardsOntoBattlefield", "args": Array<EnterFlag> }
+| { "_LookAtTopOfLibraryAction": "PutFoundCardsIntoHand" }
+| { "_LookAtTopOfLibraryAction": "MayRevealUptoNumberCards", "args": [GameNumber, CardsInLibrary] }
 | { "_LookAtTopOfLibraryAction": "Exile", "args": [Array<Exilable>, Array<ExileFlag>] }
 | { "_LookAtTopOfLibraryAction": "MayPutAGenericCardOnTopOfLibrary" }
 | { "_LookAtTopOfLibraryAction": "TransformPermanent", "args": Permanent }
@@ -4845,6 +4857,7 @@ type PawMode =
 | { "_PawMode": "PawMode", "args": [number, Actions] };
 type Permanent =
 | { "_Permanent": "ById", "args": number }
+| { "_Permanent": "CheckedPermanent", "args": [Permanent, Permanents] }
 | { "_Permanent": "WouldConnive_ThatPermanent" }
 | { "_Permanent": "ThePermanentCopiedThisWay" }
 | { "_Permanent": "TheChosenPermanentForPlayer", "args": Player }
@@ -5163,7 +5176,6 @@ type Permanents =
 | { "_Permanents": "HasAnArtSticker" }
 | { "_Permanents": "HasAnAttachment", "args": Permanents }
 | { "_Permanents": "HasBeenGoaded" }
-| { "_Permanents": "HasDealtDamageThisGame" }
 | { "_Permanents": "HasExiledCards" }
 | { "_Permanents": "HasExiledNumCards", "args": Comparison }
 | { "_Permanents": "HasNoAbilities" }
@@ -5371,7 +5383,7 @@ type Permanents =
 | { "_Permanents": "TributeWasntPaid" }
 | { "_Permanents": "Trigger_ThoseCreatures" }
 | { "_Permanents": "Trigger_ThosePermanents" }
-| { "_Permanents": "WasAttachedToDeadPermanent" }
+| { "_Permanents": "WasAttachedToPermanent", "args": Permanent }
 | { "_Permanents": "WasBargained" }
 | { "_Permanents": "WasBlockedByADefenderThisTurn", "args": Permanents }
 | { "_Permanents": "WasBlockedByDefenderThisCombat", "args": Permanent }
@@ -5382,7 +5394,7 @@ type Permanents =
 | { "_Permanents": "WasCastByAPlayer", "args": Players }
 | { "_Permanents": "WasCastForItsWarpCost" }
 | { "_Permanents": "WasCastFromAPlayersGraveyard", "args": Players }
-| { "_Permanents": "WasCastFromTheirHand" }
+| { "_Permanents": "WasCastFromPlayersHand", "args": Player }
 | { "_Permanents": "WasCastThisTurn" }
 | { "_Permanents": "WasCastUsingWebSlinging" }
 | { "_Permanents": "WasCrewedByACreatureThisTurn", "args": Permanents }
@@ -5667,7 +5679,6 @@ type Player =
 | { "_Player": "ControllerOfSpell", "args": Spell }
 | { "_Player": "ControllerOfSpellOrAbility", "args": SpellOrAbility }
 | { "_Player": "ControllerOfTargetPermanent" }
-| { "_Player": "ControllerOfTargetPermanent2" }
 | { "_Player": "ControllerOfTargetSpell" }
 | { "_Player": "ControllerOfTriggeredAbility", "args": Ability }
 | { "_Player": "DealsDamage_ThatPlayer" }
@@ -5684,7 +5695,7 @@ type Player =
 | { "_Player": "OpponentToTheLeftOfYou" }
 | { "_Player": "OwnerOfDeadPermanent" }
 | { "_Player": "OwnerOfExiledCard", "args": CardInExile }
-| { "_Player": "OwnerOfGraveyrdCard", "args": CardInGraveyards }
+| { "_Player": "OwnerOfCardInGraveyards", "args": CardInGraveyards }
 | { "_Player": "OwnerOfPermanent", "args": Permanent }
 | { "_Player": "OwnerOfTargetPermanent" }
 | { "_Player": "PlayerAction_ThatPlayer" }
@@ -5735,6 +5746,8 @@ type Player =
 type PlayerEffect =
 | { "_PlayerEffect": "CantGetCounters" }
 | { "_PlayerEffect": "CantGetCountersOfType", "args": CounterType }
+| { "_PlayerEffect": "MayAddCastEffectToASpellOnce", "args": [Spells, Array<SpellEffect>] }
+| { "_PlayerEffect": "MayCastASpellFromAmongCardsInGraveyardsAndMaySpendManaAsThoughAnyColorToCastOnce", "args": [Spells, CardsInGraveyards] }
 | { "_PlayerEffect": "MayCastExiledCardForAlternateCostIf", "args": [CardInExile, Cost, Condition] }
 | { "_PlayerEffect": "MayPlayALandFromAmongCardsInGraveyardsOnceEachTurn", "args": CardsInGraveyards }
 | { "_PlayerEffect": "MayCastASpellFromAmongCardsInGraveyardsOnceEachTurn", "args": [Spells, CardsInGraveyards] }
@@ -5769,7 +5782,6 @@ type PlayerEffect =
 | { "_PlayerEffect": "MayCastASpellFromGraveyardWithAdditionalCostOnceEachPlayersTurn", "args": [Spells, Cost, Player] }
 | { "_PlayerEffect": "MayPayAlternateCostForFirstUnearthCostEachTurn", "args": Array<ManaSymbol> }
 | { "_PlayerEffect": "MayActivateExhaustAbilitiesAsThoughTheyHaventBeenActivated" }
-| { "_PlayerEffect": "MayCastSpellsFromTopOfLibraryWithEffect", "args": [Spells, Array<SpellEffect>] }
 | { "_PlayerEffect": "MayPlayGraveyardCards", "args": CardsInGraveyards }
 | { "_PlayerEffect": "MayCastGraveyardCardAsAnAdventure", "args": CardInGraveyards }
 | { "_PlayerEffect": "DecreaseCostToTurnPermanentsFaceUp", "args": [Permanents, Array<CostReductionSymbol>] }
@@ -5906,7 +5918,6 @@ type PlayerEffect =
 | { "_PlayerEffect": "MayAttackOnlyPlayerOrPlaneswalkersControlledBy", "args": Player }
 | { "_PlayerEffect": "MayCastASpellForAlternateCostOnceDuringEachPlayersTurn", "args": [Spells, Cost, Players] }
 | { "_PlayerEffect": "MayCastASpellFromGraveyard", "args": [Spells, Player] }
-| { "_PlayerEffect": "MayCastASpellFromGraveyardIntoExileAndMaySpendManaAsThoughAnyColorToCastOnce", "args": [Spells, Player] }
 | { "_PlayerEffect": "MayCastASpellFromGraveyardIntoExileWithAdditionalCostOnceEachPlayersTurn", "args": [Spells, Array<Action>, Player] }
 | { "_PlayerEffect": "MayCastASpellFromGraveyardOnceEachPlayersTurn", "args": [Spells, Player] }
 | { "_PlayerEffect": "MayCastASpellFromHandOrTopOfLibraryWithoutPayingOnceEachPlayersTurn", "args": Spells }
@@ -6285,7 +6296,6 @@ type Players =
 | { "_Players": "WasDealtCombatDamageByPermanentThisTurn", "args": Permanent }
 | { "_Players": "WasDealtCombatDamageThisTurn" }
 | { "_Players": "WasDealtDamageByNumPermantsThisTurn", "args": [Comparison, Permanents] }
-| { "_Players": "WasDealtDamageByPermanentThisCombat", "args": Permanent }
 | { "_Players": "WasDealtDamageByPermanentThisGame", "args": Permanent }
 | { "_Players": "WasDealtDamageByPermanentThisTurn", "args": Permanent }
 | { "_Players": "WasDealtDamageBySpellThisTurn", "args": Spells }
@@ -6401,16 +6411,24 @@ type PuttableInHand =
 | { "_PuttableInHand": "UptoNumberCardsInGraveyards", "args": [GameNumber, CardsInGraveyards] }
 | { "_PuttableInHand": "Trigger_ThatDiscardedCard" }
 | { "_PuttableInHand": "ConjuredDuplicateOfPermanent", "args": Permanent };
+type PuttableInLibrary =
+| { "_PuttableInLibrary": "TheCardsFromTheTopOfLibraryRevealedThisWay" };
 type PuttableOnBattlefield =
-| { "_PuttableOnBattlefield": "UptoNumberGroupCardsInGraveyards", "args": [GameNumber, CardsInGraveyards, GroupFilter] }
-| { "_PuttableOnBattlefield": "TheCardsOfTypeRevealedFromTheTopOfTheLibraryThisWay", "args": CardsInLibrary }
-| { "_PuttableOnBattlefield": "AnyNumberOfCardsFromLibrary", "args": CardsInLibrary }
-| { "_PuttableOnBattlefield": "AnyNumberOfGroupCardsInGraveyards", "args": [CardsInGraveyards, GroupFilter] }
-| { "_PuttableOnBattlefield": "ACardOfTypeFromLibrary", "args": CardsInLibrary }
-| { "_PuttableOnBattlefield": "EachCardInGraveyards", "args": CardsInGraveyards }
+| { "_PuttableOnBattlefield": "EachCardInExile", "args": CardsInExile }
+| { "_PuttableOnBattlefield": "EachCardOfTypeMilledThisWay", "args": CardsInLibrary }
 | { "_PuttableOnBattlefield": "CardInGraveyards", "args": CardInGraveyards }
+| { "_PuttableOnBattlefield": "EachCardInGraveyards", "args": CardsInGraveyards }
+| { "_PuttableOnBattlefield": "ACardInGraveyards", "args": CardsInGraveyards }
+| { "_PuttableOnBattlefield": "UptoNumberGroupCardsInGraveyards", "args": [GameNumber, CardsInGraveyards, GroupFilter] }
+| { "_PuttableOnBattlefield": "AnyNumberOfGroupCardsInGraveyards", "args": [CardsInGraveyards, GroupFilter] }
 | { "_PuttableOnBattlefield": "CardInHand", "args": CardInHand }
+| { "_PuttableOnBattlefield": "ACardInHand", "args": CardsInHand }
+| { "_PuttableOnBattlefield": "AnyNumberOfCardsFromLibrary", "args": CardsInLibrary }
+| { "_PuttableOnBattlefield": "ACardOfTypeFromLibrary", "args": CardsInLibrary }
 | { "_PuttableOnBattlefield": "TheTopCardOfLibrary" }
+| { "_PuttableOnBattlefield": "TheTopNumberCardsOfPlayersLibrary", "args": [GameNumber, Player] }
+| { "_PuttableOnBattlefield": "TheSpecificCardFromTheTopOfLibraryRevealedThisWay" }
+| { "_PuttableOnBattlefield": "TheCardsOfTypeRevealedFromTheTopOfTheLibraryThisWay", "args": CardsInLibrary }
 | { "_PuttableOnBattlefield": "Trigger_ThatSacrificedCard" };
 type RegularBattlefieldObject =
 | NormalObject
@@ -6739,6 +6757,7 @@ type ReplacementActionWouldDraw =
 | { "_ReplacementActionWouldDraw": "MayAction", "args": ReplacementActionWouldDraw }
 | { "_ReplacementActionWouldDraw": "MillACard" }
 | { "_ReplacementActionWouldDraw": "MustCost", "args": ReplacementActionWouldDrawCost }
+| { "_ReplacementActionWouldDraw": "MayCost", "args": ReplacementActionWouldDrawCost }
 | { "_ReplacementActionWouldDraw": "PermanentDealsDamage", "args": [Permanent, GameNumber, DamageRecipients] }
 | { "_ReplacementActionWouldDraw": "PlayerAction", "args": [Player, ReplacementActionWouldDraw] }
 | { "_ReplacementActionWouldDraw": "PlayerActions", "args": [Player, Array<ReplacementActionWouldDraw>] }
@@ -7012,7 +7031,6 @@ type RevealTheTopNumberCardsOfLibraryAction =
 | { "_RevealTheTopNumberCardsOfLibraryAction": "PlayerAction", "args": [Player, RevealTheTopNumberCardsOfLibraryAction] }
 | { "_RevealTheTopNumberCardsOfLibraryAction": "PutAGenericCardOnBottomOfLibrary" }
 | { "_RevealTheTopNumberCardsOfLibraryAction": "PutRemainingCardsInHand" }
-| { "_RevealTheTopNumberCardsOfLibraryAction": "LoseLife", "args": GameNumber }
 | { "_RevealTheTopNumberCardsOfLibraryAction": "ForEachColorAmongPermanentsYouMayExileACardOfThatColorFoundThisWay", "args": Permanents }
 | { "_RevealTheTopNumberCardsOfLibraryAction": "PutAnyNumberOfFoundCardsOntoBattlefield", "args": Array<EnterFlag> }
 | { "_RevealTheTopNumberCardsOfLibraryAction": "ChooseAPlayer", "args": Players }
@@ -7574,6 +7592,7 @@ type SearchLibraryAction =
 | { "_SearchLibraryAction": "PutChosenFoundCardsIntoHand" }
 | { "_SearchLibraryAction": "SetAsideNonchosenFoundCards" }
 | { "_SearchLibraryAction": "PutExiledCardsOnTopOfLibraryIgnoreOrder", "args": CardsInExile }
+| { "_SearchLibraryAction": "PutPermanentOnBottomOfOwnersLibrary", "args": Permanent }
 | { "_SearchLibraryAction": "DontShuffle" }
 | { "_SearchLibraryAction": "Shuffle" }
 | { "_SearchLibraryAction": "ShuffleLibraryIfSearched" }
@@ -7614,6 +7633,7 @@ type SingleDamageRecipient =
 | { "_SingleDamageRecipient": "Ref_TargetPlayerOrPermanent2" }
 | { "_SingleDamageRecipient": "Permanent", "args": Permanent };
 type SingleDamageSource =
+| { "_SingleDamageSource": "CheckedDamageSource", "args": [SingleDamageSource, DamageSources] }
 | { "_SingleDamageSource": "TheChosenDamageSource" };
 type SingleDungeon =
 | { "_SingleDungeon": "OwnedByAPlayer", "args": Players };
@@ -7645,6 +7665,7 @@ type SpellEffect =
 | { "_SpellEffect": "EntersWithLayerEffectUntil", "args": [Array<LayerEffect>, Expiration] }
 | { "_SpellEffect": "WebSlinging", "args": Cost }
 | { "_SpellEffect": "AdjustPT", "args": [number, number] }
+| { "_SpellEffect": "MaySpendManaAsThoughAnyTypeToCast" }
 | { "_SpellEffect": "Assist" }
 | { "_SpellEffect": "ReplaceCreatureTypeVariableWithNewCreatureTypeVariable", "args": [CreatureTypeVariable, CreatureTypeVariable] }
 | { "_SpellEffect": "ResolvesIntoExileInsteadOfGraveyardWithACounter", "args": CounterType }
@@ -7750,7 +7771,6 @@ type Spells =
 | { "_Spells": "WasCastForItsWarpCost" }
 | { "_Spells": "WasCastUsingTeamwork" }
 | { "_Spells": "DoesntHaveAbility", "args": CheckHasable }
-| { "_Spells": "DoesntShareANameWithACardInPlayersLibrary", "args": Player }
 | { "_Spells": "HasAbility", "args": CheckHasable }
 | { "_Spells": "ManaSpentIsLessThanManaValue" }
 | { "_Spells": "HasAnAdventure" }
@@ -7790,7 +7810,6 @@ type Spells =
 | { "_Spells": "SharesACardtypeWithSpell", "args": Spell }
 | { "_Spells": "SharesACardtypeWithTopOfAnyPlayersLibrary", "args": Players }
 | { "_Spells": "SharesAColorWith", "args": Color }
-| { "_Spells": "SharesAColorWithACardInPlayersGraveyard", "args": [Cards, Player] }
 | { "_Spells": "SharesAColorWithAPermanent", "args": Permanents }
 | { "_Spells": "SharesAColorWithExiledCard", "args": CardInExile }
 | { "_Spells": "SharesAColorWithSpell", "args": Spell }
@@ -7806,6 +7825,9 @@ type Spells =
 | { "_Spells": "SharesANameWithCardInPlayersGraveyard", "args": [Cards, Player] }
 | { "_Spells": "SharesANameWithExiled", "args": CardInExile }
 | { "_Spells": "SharesANameWithPermanent", "args": Permanent }
+| { "_Spells": "SharesACreatureTypeWithACardInLibraries", "args": CardsInLibrary }
+| { "_Spells": "SharesACreatureTypeWithAPermanent", "args": Permanents }
+| { "_Spells": "SharesACreatureTypeWithACardInGraveyards", "args": CardsInGraveyards }
 | { "_Spells": "SharesANameWithTheCardRevealedThisWay" }
 | { "_Spells": "ToughnessIs", "args": Comparison }
 | { "_Spells": "AdditionalCostWasPaid" }
@@ -7886,6 +7908,7 @@ type SpellsAndAbilities =
 | { "_SpellsAndAbilities": "HasASingleTarget" }
 | { "_SpellsAndAbilities": "HasOneOrMoreTargets" }
 | { "_SpellsAndAbilities": "TargetsAPermanent", "args": Permanents }
+| { "_SpellsAndAbilities": "TargetsAPlayer", "args": Players }
 | { "_SpellsAndAbilities": "TargetsOnlyASinglePermanentOrPlayer" }
 | { "_SpellsAndAbilities": "TargetsPermanent", "args": Permanent }
 | { "_SpellsAndAbilities": "TargetsPlayer", "args": Player }
