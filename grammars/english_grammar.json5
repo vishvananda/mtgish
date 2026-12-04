@@ -10739,7 +10739,7 @@
     "you control {{a}} {{PT}} creature":
       "PlayerPassesFilter(You, ControlsA(And([PowerAndToughnessIsEqualTo({{PT[0]}}), IsCardtype(Creature)])))",
     "you control {{a}} {{Swamp}}":
-      "PlayerPassesFilter(You, ControlsA(IsSubtype({{Swamp[0]}})))",
+      "PlayerPassesFilter(You, ControlsA(IsLandType({{Swamp[0]}})))",
     "you control {{a}} {{Swamp}} or there is {{a}} {{Swamp}} card in your graveyard":
       "PlayerPassesFilter(You, Or([ControlsA(IsLandType({{Swamp[0]}})), HasACardInGraveyard(IsLandType({{Swamp[1]}}))]))",
     "you control {{a}} {{Swamp}} or {{a}} {{Swamp}}":

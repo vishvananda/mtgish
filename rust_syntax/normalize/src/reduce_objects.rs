@@ -179,7 +179,7 @@ fn fieldless_state(form: &str) -> Option<ObjectFilter> {
             ObjectFilter::AnyOf(
                 [L::Plains, L::Island, L::Swamp, L::Mountain, L::Forest]
                     .iter()
-                    .map(|ty| ObjectFilter::Subtype(crate::subtype::land_type(ty)))
+                    .map(|ty| ObjectFilter::Subtype(ty.subtype()))
                     .collect(),
             )
         }

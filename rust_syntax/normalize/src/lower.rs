@@ -2932,7 +2932,12 @@ impl Context {
                     S::RemoveCardtype(ty) => vec![Change::RemoveCardType(ty.clone())],
                     S::AddSupertype(ty) => vec![Change::AddSupertype(ty.clone())],
                     S::RemoveSupertype(ty) => vec![Change::RemoveSupertype(ty.clone())],
-                    S::AddLandType(ty) => vec![Change::AddLandType(ty.clone())],
+                    S::AddLandType(ty) => {
+                        // This operation specifically requires a shared land type.
+                        let word = serde_json::to_value(ty).map_err(|error| invalid(&error.to_string()))?;
+                        let land = serde_json::from_value(word).map_err(|_| unsupported(value))?;
+                        vec![Change::AddLandType(land)]
+                    }
                     S::AddArtifactType(ty) => vec![Change::AddArtifactType(ty.clone())],
                     S::SetArtifactType(ty) => vec![Change::SetArtifactType(ty.clone())],
                     S::SetEnchantmentTypes(types) => {
@@ -4103,7 +4108,7 @@ impl Context {
                 use source::LandType::{Forest, Island, Mountain, Plains, Swamp};
                 let slots = [Plains, Island, Swamp, Mountain, Forest]
                     .iter()
-                    .map(|ty| ObjectFilter::Subtype(crate::subtype::land_type(ty)))
+                    .map(|ty| ObjectFilter::Subtype(ty.subtype()))
                     .collect();
                 return self.pick_each(actor, self.objects(objects)?, slots, Count::AsManyAsCan);
             }

@@ -328,3 +328,37 @@ after presentation normalization as well.
 The fork regeneration has the two reported shared IR gaps. The exact
 MTGish export also retains the eight previously filed parser defects and
 Temple of Khonshu's `IsLandType(Dimension)` decode failure.
+
+## Oracle Grammar 0.17.0
+
+The adapter and reference bundle now use published schema 238. The snapshot
+and face population are unchanged from 0.16.0. Of the 34,896 exported
+faces, Duplicant and Quarum Trench Gnomes are the two whose IR changed
+apart from the schema version.
+
+Duplicant lowers to the latest linked creature that remains in exile.
+Quarum Trench Gnomes replaces the white units of the original mana
+production event. The released model supports both operations.
+
+Temple of Khonshu now decodes its original MTGish
+`IsLandType(Dimension)` predicate. The Source land-type vocabulary
+accepts that spelling and lowers it to the generic `Dimension` subtype.
+This also removes the parser workaround for the land-type predicate.
+
+[0.17.0 face bundle](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s238-g0.17.0-r4)
+
+| Source corpus | Records | Decode failures | Strict lowering failures | Unified validation failures |
+| --- | ---: | ---: | ---: | ---: |
+| Fork regeneration | 33,673 | 0 | 0 | 0 |
+| Exact published MTGish `20261203.2` | 33,673 | 0 | 8 | 0 |
+
+The eight published Source failures are exactly MTGish issues 361–368.
+Both changed faces match the reference semantically. All 35 focused Rust
+tests pass.
+
+The 61 restored land-type Source spellings export identical IR after
+accounting for the schema version. In the separate 34,896-face reference
+audit, Duplicant and Quarum Trench Gnomes are the only faces that change
+comparison status. The 996 pre-existing semantic mismatches have the same
+first reported difference. The same 48 exports fail typed import and the
+same 384 face identities are absent from the MTGish input.

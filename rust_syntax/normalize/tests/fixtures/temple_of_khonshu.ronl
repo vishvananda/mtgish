@@ -1,0 +1,1 @@
+Card(Name: "Temple of Khonshu", Typeline: (Supertypes: [], Cardtypes: [Land], Subtypes: []), Rules: [AsPermanentEnters(ThisPermanent, [Unless(PlayerPassesFilter(You, ControlsA(IsLandType(Dimension))), [EntersTapped])]), Activated(TapPermanent(ThisPermanent), ActionList([AddMana(Or([ManaProduceW, ManaProduceB]))]))])

@@ -97,7 +97,7 @@ impl Context {
                 use source::LandType::{Forest, Island, Mountain, Plains, Swamp};
                 let slots = [Plains, Island, Swamp, Mountain, Forest]
                     .iter()
-                    .map(|ty| ObjectFilter::Subtype(crate::subtype::land_type(ty)))
+                    .map(|ty| ObjectFilter::Subtype(ty.subtype()))
                     .collect();
                 self.sacrifice_rest(actor, objects, slots)?
             }

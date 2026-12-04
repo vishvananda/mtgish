@@ -1005,6 +1005,44 @@ impl Context {
 
     /// `Action::CreateReplaceWould...Until` and `Action::CreateFutureReplaceWould...`.
     fn replacement_creation(&mut self, value: &source::Action) -> Option<Result<Operation>> {
+        if let source::Action::CreateReplaceWouldProduceManaUntil(event, steps, expiration) = value {
+            use source::{
+                ReplacableEventWouldProduceMana::TappingPermanentWouldProduceMana,
+                ReplacementActionWouldProduceMana::WouldProduceMana_ReplaceSpecificColorWith,
+            };
+            if let (
+                TappingPermanentWouldProduceMana(source),
+                [WouldProduceMana_ReplaceSpecificColorWith(from, replacement)],
+            ) = (event, steps.as_slice())
+            {
+                return Some((|| {
+                    let from = casting_color(from)?;
+                    let ManaProduction::Amount {
+                        color: to,
+                        amount: Expr::Constant(1),
+                    } = self.mana_production(replacement)?
+                    else {
+                        return Err(invalid("a color replacement needs one output mana type"));
+                    };
+                    let duration = self.duration(expiration)?;
+                    let event = ReplacementEvent::ProduceColor {
+                        sources: ObjectFilter::SameObject(self.object(source)?),
+                        color: from.clone(),
+                    };
+                    let change = self.effect(Operation::ModifyEvent {
+                        change: EventChange::ReplaceManaColor { from, to },
+                    });
+                    Ok(Operation::CreateReplacement {
+                        event,
+                        limit: ReplacementLimit::UntilExpired,
+                        duration,
+                        body: Program {
+                            instructions: vec![change],
+                        },
+                    })
+                })());
+            }
+        }
         let inspected = crate::inspect::value(value).ok()?;
         let variant = inspected["variant"].as_str()?;
         let future = variant.starts_with("CreateFutureReplace");

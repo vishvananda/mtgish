@@ -88,7 +88,7 @@ impl Context {
                 V::SuperType(v) => ObjectFilter::Supertype(v.clone()),
                 V::SubType(v) => ObjectFilter::Subtype(v.clone()),
                 V::CreatureType(v) => ObjectFilter::Subtype(crate::subtype::creature_type(v)),
-                V::LandType(v) => ObjectFilter::Subtype(crate::subtype::land_type(v)),
+                V::LandType(v) => ObjectFilter::Subtype(v.subtype()),
                 V::ArtifactType(v) => ObjectFilter::Subtype(crate::subtype::artifact_type(v)),
                 V::EnchantmentType(v) => ObjectFilter::Subtype(crate::subtype::enchantment_type(v)),
                 V::PlaneswalkerType(v) => {

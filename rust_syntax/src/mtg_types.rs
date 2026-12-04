@@ -1,7 +1,57 @@
 #![allow(non_camel_case_types)]
 
 // The semantic vocabulary has one owner; Source records reuse those types.
-pub use oracle_ir::vocabulary::{SuperType, CardType, DungeonType, BattleType, CreatureType, LandType, SpellType, EnchantmentType, ArtifactType, PlaneswalkerType, PlaneType, SubType};
+pub use oracle_ir::vocabulary::{SuperType, CardType, DungeonType, BattleType, CreatureType, SpellType, EnchantmentType, ArtifactType, PlaneswalkerType, PlaneType, SubType};
+
+// Source classifies Dimension as a land type. Oracle IR stores it as a
+// generic subtype. Keep the Source spelling and existing binary variant order.
+#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
+#[ts(export)]
+pub enum LandType {
+  Cave,
+  Desert,
+  Forest,
+  Gate,
+  Island,
+  Lair,
+  Locus,
+  Mine,
+  Mountain,
+  Plains,
+  Planet,
+  PowerPlant,
+  Sphere,
+  Swamp,
+  Tower,
+  Town,
+  Urzas,
+  Dimension,
+}
+
+impl LandType {
+  pub fn subtype(&self) -> SubType {
+    match self {
+      Self::Cave => SubType::Cave,
+      Self::Desert => SubType::Desert,
+      Self::Forest => SubType::Forest,
+      Self::Gate => SubType::Gate,
+      Self::Island => SubType::Island,
+      Self::Lair => SubType::Lair,
+      Self::Locus => SubType::Locus,
+      Self::Mine => SubType::Mine,
+      Self::Mountain => SubType::Mountain,
+      Self::Plains => SubType::Plains,
+      Self::Planet => SubType::Planet,
+      Self::PowerPlant => SubType::PowerPlant,
+      Self::Sphere => SubType::Sphere,
+      Self::Swamp => SubType::Swamp,
+      Self::Tower => SubType::Tower,
+      Self::Town => SubType::Town,
+      Self::Urzas => SubType::Urzas,
+      Self::Dimension => SubType::Dimension,
+    }
+  }
+}
 
 type CreatureTypeWord = CreatureType;
 

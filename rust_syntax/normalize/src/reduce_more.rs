@@ -497,9 +497,8 @@ fn card_term(operand: &Operand) -> Option<ObjectFilter> {
             Some(ObjectFilter::CardType(vocabulary_value(operands.first()?)?))
         }
         Operand::Term { form, operands, .. } if form == "IsLandType" => {
-            Some(ObjectFilter::Subtype(crate::subtype::land_type(
-                &vocabulary_value(operands.first()?)?,
-            )))
+            let land: crate::mtg_types::LandType = vocabulary_value(operands.first()?)?;
+            Some(ObjectFilter::Subtype(land.subtype()))
         }
         Operand::Term { form, operands, .. } if form == "IsNamed" => match operands.first()? {
             Operand::Term { operands, .. } => match operands.as_slice() {

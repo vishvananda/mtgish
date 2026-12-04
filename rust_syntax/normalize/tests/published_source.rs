@@ -191,3 +191,42 @@ fn payments_and_discards_use_their_resolution_receipts() {
     }
     assert_eq!(checked, 4);
 }
+
+#[test]
+fn published_dimension_land_type_lowers_as_a_subtype() {
+    let source: OracleCard =
+        ron::from_str(include_str!("fixtures/temple_of_khonshu.ronl").trim()).unwrap();
+    let card = pipeline::finalize(&source).unwrap();
+    validate::card(&card).unwrap();
+    let abilities = serde_json::to_value(&card.abilities).unwrap();
+    assert_eq!(args_of(&abilities, "Subtype").unwrap(), "Dimension");
+}
+
+#[test]
+fn filtered_linked_exile_and_selective_mana_replacement_lower() {
+    let mut checked = 0;
+    for row in include_str!("fixtures/linked_exile_and_mana.ronl").lines() {
+        let source: OracleCard = ron::from_str(row).unwrap();
+        let card = pipeline::finalize(&source).unwrap();
+        validate::card(&card).unwrap();
+        let abilities = serde_json::to_value(&card.abilities).unwrap();
+        match card.name.as_str() {
+            "Duplicant" => {
+                let last = args_of(&abilities, "LastLinkedExile").unwrap();
+                assert_eq!(last["source"]["kind"], "Source");
+                assert_eq!(args_of(&last["filter"], "CardType").unwrap(), "Creature");
+            }
+            "Quarum Trench Gnomes" => {
+                let replacement = args_of(&abilities, "CreateReplacement").unwrap();
+                let changes = args_of(&replacement["body"], "ModifyEvent").unwrap();
+                assert_eq!(
+                    changes["change"]["ReplaceManaColor"],
+                    json!({"from":"White","to":"Colorless"}),
+                );
+            }
+            name => panic!("unexpected Source fixture {name}"),
+        }
+        checked += 1;
+    }
+    assert_eq!(checked, 2);
+}

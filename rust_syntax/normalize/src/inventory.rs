@@ -1315,6 +1315,7 @@ impl Inventory<'_> {
                     | EventChange::AddMana(_)
                     | EventChange::ReplaceMana(_)
                     | EventChange::ReplaceColoredMana(_)
+                    | EventChange::ReplaceManaColor { .. }
                     | EventChange::RollExtraDie(_)
                     | EventChange::ReplaceTokens { .. } => {}
                 }
@@ -2549,6 +2550,10 @@ impl Inventory<'_> {
         }
         if let ObjectRef::Query { objects, .. } = r {
             self.objects(objects);
+        }
+        if let ObjectRef::LastLinkedExile { source, filter } = r {
+            self.object(source);
+            self.filter(filter);
         }
         if let ObjectRef::AttachedTo(attachment)
             | ObjectRef::AttachedToCurrentOrLastKnown(attachment)
