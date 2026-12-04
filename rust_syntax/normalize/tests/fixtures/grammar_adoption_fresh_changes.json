@@ -1646,5 +1646,216 @@
         }
       }
     ]
+  },
+  "grammar_adoption_expected.jsonl": {
+    "Hollow Marauder": [
+      {
+        "path": "/0/2/args/body/instructions/1/args/operation/args/amount/args/args/1/args/condition/args/args/left/args/args/filter/args",
+        "before": {
+          "property": "ManaValue",
+          "test": {
+            "kind": "Compare",
+            "args": {
+              "comparison": "GreaterOrEqual",
+              "value": {
+                "kind": "Constant",
+                "args": 4
+              }
+            }
+          }
+        },
+        "after": [
+          {
+            "kind": "Property",
+            "args": {
+              "property": "ManaValue",
+              "test": {
+                "kind": "Compare",
+                "args": {
+                  "comparison": "GreaterOrEqual",
+                  "value": {
+                    "kind": "Constant",
+                    "args": 4
+                  }
+                }
+              }
+            }
+          },
+          {
+            "kind": "HasDefinedCharacteristics"
+          }
+        ]
+      },
+      {
+        "path": "/0/2/args/body/instructions/1/args/operation/args/amount/args/args/1/args/condition/args/args/left/args/args/filter/kind",
+        "before": "Property",
+        "after": "AllOf"
+      }
+    ],
+    "Kroxa, Titan of Death's Hunger": [
+      {
+        "path": "/0/1/args/body/instructions/1/args/operation/args/players/args/1/args",
+        "before": [
+          {
+            "kind": "OpponentsOf",
+            "args": {
+              "kind": "AbilityController"
+            }
+          },
+          {
+            "kind": "Matching",
+            "args": {
+              "binding": 0,
+              "condition": {
+                "kind": "Compare",
+                "args": {
+                  "left": {
+                    "kind": "Earlier",
+                    "args": {
+                      "what": "Discarded",
+                      "measure": "Count",
+                      "result": null,
+                      "filter": {
+                        "kind": "Not",
+                        "args": {
+                          "kind": "CardType",
+                          "args": "Land"
+                        }
+                      },
+                      "by": {
+                        "kind": "Bound",
+                        "args": 0
+                      }
+                    }
+                  },
+                  "test": {
+                    "kind": "Compare",
+                    "args": {
+                      "comparison": "Equal",
+                      "value": {
+                        "kind": "Constant",
+                        "args": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "after": {
+          "binding": 0,
+          "condition": {
+            "kind": "Compare",
+            "args": {
+              "left": {
+                "kind": "Earlier",
+                "args": {
+                  "what": "Discarded",
+                  "measure": "Count",
+                  "result": null,
+                  "filter": {
+                    "kind": "Not",
+                    "args": {
+                      "kind": "CardType",
+                      "args": "Land"
+                    }
+                  },
+                  "by": {
+                    "kind": "Bound",
+                    "args": 0
+                  }
+                }
+              },
+              "test": {
+                "kind": "Compare",
+                "args": {
+                  "comparison": "Equal",
+                  "value": {
+                    "kind": "Constant",
+                    "args": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "path": "/0/1/args/body/instructions/1/args/operation/args/players/args/1/kind",
+        "before": "Intersection",
+        "after": "Matching"
+      }
+    ],
+    "Liliana, Waker of the Dead": [
+      {
+        "path": "/0/0/args/body/instructions/1/args/operation/args/players/args",
+        "before": [
+          {
+            "kind": "OpponentsOf",
+            "args": {
+              "kind": "AbilityController"
+            }
+          },
+          {
+            "kind": "Intersection",
+            "args": [
+              {
+                "kind": "All"
+              },
+              {
+                "kind": "Matching",
+                "args": {
+                  "binding": 0,
+                  "condition": {
+                    "kind": "Not",
+                    "args": {
+                      "kind": "PlayerTook",
+                      "args": {
+                        "player": {
+                          "kind": "Bound",
+                          "args": 0
+                        },
+                        "result": 0
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "OpponentsOf",
+            "args": {
+              "kind": "AbilityController"
+            }
+          },
+          {
+            "kind": "All"
+          },
+          {
+            "kind": "Matching",
+            "args": {
+              "binding": 0,
+              "condition": {
+                "kind": "Not",
+                "args": {
+                  "kind": "PlayerTook",
+                  "args": {
+                    "player": {
+                      "kind": "Bound",
+                      "args": 0
+                    },
+                    "result": 0
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   }
 }

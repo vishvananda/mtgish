@@ -2,7 +2,10 @@
 //! records as parser RON, even though default Rust serde uses external tags.
 use mtgish_ast::{corpus, mtg_types::OracleCard};
 use serde_json::Value;
-use std::{collections::BTreeMap, io::BufRead};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    io::BufRead,
+};
 fn untag(value: Value) -> Value {
     untag_value(value, true)
 }
@@ -40,76 +43,104 @@ fn untag_value(value: Value, root: bool) -> Value {
         other => other,
     }
 }
+#[derive(Debug, Eq, Ord, PartialEq, PartialOrd)]
+enum RecordKey {
+    Card(String),
+    StickerSheet(Vec<String>),
+}
+
+fn key(card: &OracleCard, value: &Value) -> RecordKey {
+    if let Some(stickers) = value
+        .pointer("/StickerSheet/Stickers")
+        .and_then(Value::as_array)
+    {
+        // Source stores a sheet's three name stickers instead of a card name.
+        let names: Vec<_> = stickers
+            .iter()
+            .filter_map(|sticker| sticker["NameSticker"].as_str().map(str::to_owned))
+            .collect();
+        assert_eq!(names.len(), 3);
+        return RecordKey::StickerSheet(names);
+    }
+    let name = corpus::Identity::of(card)
+        .unwrap()
+        .names
+        .into_iter()
+        .next()
+        .unwrap();
+    RecordKey::Card(name)
+}
+
 pub fn assert_fixture_matches(text: &str) {
-    let mut source = BTreeMap::new();
-    let mut unnamed = BTreeMap::<String, Vec<Value>>::new();
+    let wanted: BTreeSet<_> = text
+        .lines()
+        .map(|line| {
+            let card: OracleCard = ron::from_str(line).unwrap();
+            key(&card, &serde_json::to_value(&card).unwrap())
+        })
+        .collect();
+    let names: Vec<_> = wanted
+        .iter()
+        .filter_map(|key| match key {
+            RecordKey::Card(name) => Some(name),
+            RecordKey::StickerSheet(_) => None,
+        })
+        .collect();
+    let include_sheets = names.len() < wanted.len();
+
+    // The historical fixtures identify the cards under test. Compare both wire
+    // formats from the same release so a parser update cannot skew that check.
     let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
     let published_ron = std::fs::read_to_string(data.join("mtgish.lines.ron")).unwrap();
-    let published_lines: std::collections::HashSet<_> = published_ron.lines().collect();
-
-    #[derive(serde::Deserialize)]
-    struct SourceFixtureUpdate {
-        before: String,
-        after: String,
-    }
-    let updates: Vec<SourceFixtureUpdate> =
-        serde_json::from_str(include_str!("../fixtures/source_fixture_updates_030.json")).unwrap();
-    for line in text.lines() {
-        // Accept a reviewed spelling only when it is also the exact RON row
-        // shipped alongside the tagged JSON. Other changes still fail parity.
-        let expected = updates
-            .iter()
-            .find(|pair| pair.before == line && published_lines.contains(pair.after.as_str()))
-            .map_or(line, |pair| pair.after.as_str());
-        let card: OracleCard = ron::from_str(expected).unwrap();
-        let identity = corpus::Identity::of(&card).unwrap();
-        let value = serde_json::to_value(card).unwrap();
-        if let Some(name) = identity.names.into_iter().next() {
-            source.insert(name, value);
-        } else {
-            // Sticker sheets have an identity but no card name. Compare their
-            // whole enum value instead of assuming every Source is a card face.
-            let variant = value.as_object().unwrap().keys().next().unwrap().clone();
-            unnamed.entry(variant).or_default().push(value);
-        }
-    }
-    let path = data.join("mtgish.lines.json");
-    let mut checked = 0;
-    for line in std::io::BufReader::new(std::fs::File::open(path).unwrap()).lines() {
-        let line = line.unwrap();
-        let named = source
-            .keys()
-            .any(|name| line.contains(&format!("\"Name\":{name:?}")));
-        if !named
-            && !unnamed
-                .keys()
-                .any(|kind| line.contains(&format!("\"_OracleCard\":{kind:?}")))
+    let named_ron: Vec<_> = names.iter().map(|name| format!("Name: {name:?}")).collect();
+    let mut source = BTreeMap::new();
+    for line in published_ron.lines() {
+        if !named_ron.iter().any(|name| line.contains(name))
+            && !(include_sheets && line.starts_with("StickerSheet("))
         {
             continue;
         }
-        let tagged: Value = serde_json::from_str(&line).unwrap();
-        let value = untag(tagged);
-        let card: OracleCard = serde_json::from_value(value.clone()).unwrap();
-        let Some(name) = corpus::Identity::of(&card)
-            .unwrap()
-            .names
-            .into_iter()
-            .next()
-        else {
-            let kind = value.as_object().unwrap().keys().next().unwrap();
-            if let Some(expected) = unnamed.get_mut(kind) {
-                if let Some(index) = expected.iter().position(|v| v == &value) {
-                    expected.remove(index);
-                }
-            }
-            continue;
-        };
-        assert_eq!(value, source[&name], "{name}");
-        checked += 1;
+        let card: OracleCard = ron::from_str(line).unwrap();
+        let value = serde_json::to_value(&card).unwrap();
+        let key = key(&card, &value);
+        if wanted.contains(&key) {
+            assert!(
+                !source.contains_key(&key),
+                "duplicate published RON record for {key:?}"
+            );
+            source.insert(key, value);
+        }
     }
-    assert_eq!(checked, source.len());
+    assert_eq!(
+        source.keys().collect::<BTreeSet<_>>(),
+        wanted.iter().collect()
+    );
+
+    let path = data.join("mtgish.lines.json");
+    let named_json: Vec<_> = names
+        .iter()
+        .map(|name| format!("\"Name\":{name:?}"))
+        .collect();
+    for line in std::io::BufReader::new(std::fs::File::open(path).unwrap()).lines() {
+        let line = line.unwrap();
+        if !named_json.iter().any(|name| line.contains(name))
+            && !(include_sheets && line.contains(r#""_OracleCard":"StickerSheet""#))
+        {
+            continue;
+        }
+        let value = untag(serde_json::from_str(&line).unwrap());
+        let card: OracleCard = serde_json::from_value(value.clone()).unwrap();
+        let key = key(&card, &value);
+        if wanted.contains(&key) {
+            let expected = source
+                .remove(&key)
+                .unwrap_or_else(|| panic!("duplicate tagged JSON record for {key:?}"));
+            assert_eq!(value, expected, "{key:?}");
+        }
+    }
     assert!(
-        unnamed.values().all(Vec::is_empty),
-        "unmatched unnamed Source records: {unnamed:?}"
+        source.is_empty(),
+        "missing tagged JSON rows: {:?}",
+        source.keys()
     );
 }

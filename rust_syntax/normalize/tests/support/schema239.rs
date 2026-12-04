@@ -125,6 +125,10 @@ pub fn node(value: &mut Value) {
             value["kind"] = json!("PlayCards");
             return;
         }
+        Some("Retarget") if args.get("suppress_triggers").is_none() => {
+            value["args"]["suppress_triggers"] = Value::Null;
+            return;
+        }
         Some("PlayCards") if args.get("terms").is_none() => {
             let args = value["args"].as_object_mut().unwrap();
             let mut terms = serde_json::to_value(mtgish_ast::ir::PlayTerms::default()).unwrap();

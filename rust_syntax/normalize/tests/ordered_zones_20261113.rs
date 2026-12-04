@@ -161,9 +161,25 @@ fn entire_collected_cached_family_has_one_positional_form_and_valid_ir() {
             "/../../data/mtgish.lines.ron"
         ))
         .unwrap();
+        #[derive(serde::Deserialize)]
+        struct SourceRepair {
+            before: String,
+            after: String,
+        }
+        // The fork parser repairs MTGish #364–366. Apply the repaired rows only
+        // to the matching inputs from the pinned release.
+        let repairs: Vec<SourceRepair> = serde_json::from_str(include_str!(
+            "fixtures/ordered_zone_source_repairs_20261203.2.json"
+        ))
+        .unwrap();
+        let mut repairs: BTreeMap<_, _> = repairs
+            .into_iter()
+            .map(|repair| (repair.before, repair.after))
+            .collect();
         let mut found = BTreeSet::new();
         for line in source.lines() {
-            let raw: OracleCard = ron::from_str(line).unwrap();
+            let repair = repairs.remove(line);
+            let raw: OracleCard = ron::from_str(repair.as_deref().unwrap_or(line)).unwrap();
             let identity = corpus::Identity::of(&raw).unwrap();
             if !identity.names.iter().any(|n| names.contains(n)) {
                 continue;
@@ -179,6 +195,7 @@ fn entire_collected_cached_family_has_one_positional_form_and_valid_ir() {
                 }
             }
         }
+        assert!(repairs.is_empty(), "the pinned parser repair inputs changed");
         assert_eq!(found, names, "every cataloged cached face must be checked");
     });
 }

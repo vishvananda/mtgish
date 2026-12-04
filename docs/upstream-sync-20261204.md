@@ -386,10 +386,15 @@ The 34,896-face comparison has the same semantic verdict for every face
 as the 0.17.0 audit. It includes 33,468 matches, 996 existing semantic
 differences, 48 failed typed imports, and 384 missing MTGish identities.
 
-The Rust lowering suite and the targeted movement-fixture rerun leave nine
-test failures, all reproduced on 0.17.0. The released subtype coalescer
-deduplicates across adjacent additions. A duplicate inside the first
-addition can survive in synthetic input and did not appear as a corpus
-regression.
+The released subtype coalescer deduplicates across adjacent additions.
+A duplicate inside the first addition can survive in synthetic input.
+[Oracle Grammar #49](https://github.com/vishvananda/oracle-grammar/issues/49)
+
+The Rust tests compare tagged JSON and RON from the same MTGish release,
+using the historical fixtures to select cards and sticker sheets. The
+ordered-zone audit checks the exact fork parser repairs for MTGish
+#364–366, and the historical IR assertions account for the current
+discard predicates and retarget defaults.
+The Rust workspace passes 1,627 tests with ten opt-in tests ignored.
 
 [0.18.0 face bundle](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s239-g0.18.0-r4)
