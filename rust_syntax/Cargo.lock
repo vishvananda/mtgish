@@ -407,9 +407,9 @@ dependencies = [
 
 [[package]]
 name = "oracle-ir-contract"
-version = "0.16.0"
+version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a192ced7595e69c3f93b7fd070d56c4968bc27ad53bbfb8e513449ae2487a230"
+checksum = "2c62c32d51ac994e57e208c6e1f388e3dc136bbd0c73b5f523e765735f93f0f3"
 dependencies = [
  "bincode",
  "itoa",

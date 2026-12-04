@@ -9,7 +9,7 @@ default = ["legacy"]
 legacy = []
 
 [dependencies]
-oracle-ir-contract = { version = "=0.16.0", default-features = false }
+oracle-ir-contract = { version = "=0.16.1", default-features = false }
 rust_syntax = { path = ".." }
 mtgish-ir = { path = "../ir" }
 serde = { version = "1", features = ["derive"] }
@@ -21,7 +21,7 @@ quote = "1"
 proc-macro2 = "1"
 
 [build-dependencies]
-oracle-ir-contract = { version = "=0.16.0", default-features = false }
+oracle-ir-contract = { version = "=0.16.1", default-features = false }
 oracle-ir = { version = "=0.16.0", default-features = false }
 quote = "1"
 proc-macro2 = "1"

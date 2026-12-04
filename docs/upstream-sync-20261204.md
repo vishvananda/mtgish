@@ -386,8 +386,8 @@ The 34,896-face comparison has the same semantic verdict for every face
 as the 0.17.0 audit. It includes 33,468 matches, 996 existing semantic
 differences, 48 failed typed imports, and 384 missing MTGish identities.
 
-The released subtype coalescer deduplicates across adjacent additions.
-A duplicate inside the first addition can survive in synthetic input.
+Contract 0.16.1 restores subtype deduplication inside the first addition
+as well as across adjacent additions.
 [Oracle Grammar #49](https://github.com/vishvananda/oracle-grammar/issues/49)
 
 The Rust tests compare tagged JSON and RON from the same MTGish release,

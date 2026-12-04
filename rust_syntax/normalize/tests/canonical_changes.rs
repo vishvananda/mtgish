@@ -16,7 +16,7 @@ fn add(types: &[CreatureType]) -> Change {
 fn adjacent_additions_preserve_first_seen_order_and_are_idempotent() {
     use CreatureType::*;
     let normalized = change_lists::coalesce_creature_type_additions(vec![
-        add(&[Phyrexian]),
+        add(&[Phyrexian, Phyrexian]),
         add(&[Blinkmoth, Phyrexian]),
         add(&[Insect]),
     ]);
