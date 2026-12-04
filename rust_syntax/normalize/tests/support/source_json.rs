@@ -43,8 +43,25 @@ fn untag_value(value: Value, root: bool) -> Value {
 pub fn assert_fixture_matches(text: &str) {
     let mut source = BTreeMap::new();
     let mut unnamed = BTreeMap::<String, Vec<Value>>::new();
+    let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+    let published_ron = std::fs::read_to_string(data.join("mtgish.lines.ron")).unwrap();
+    let published_lines: std::collections::HashSet<_> = published_ron.lines().collect();
+
+    #[derive(serde::Deserialize)]
+    struct SourceFixtureUpdate {
+        before: String,
+        after: String,
+    }
+    let updates: Vec<SourceFixtureUpdate> =
+        serde_json::from_str(include_str!("../fixtures/source_fixture_updates_030.json")).unwrap();
     for line in text.lines() {
-        let card: OracleCard = ron::from_str(line).unwrap();
+        // Accept a reviewed spelling only when it is also the exact RON row
+        // shipped alongside the tagged JSON. Other changes still fail parity.
+        let expected = updates
+            .iter()
+            .find(|pair| pair.before == line && published_lines.contains(pair.after.as_str()))
+            .map_or(line, |pair| pair.after.as_str());
+        let card: OracleCard = ron::from_str(expected).unwrap();
         let identity = corpus::Identity::of(&card).unwrap();
         let value = serde_json::to_value(card).unwrap();
         if let Some(name) = identity.names.into_iter().next() {
@@ -56,8 +73,7 @@ pub fn assert_fixture_matches(text: &str) {
             unnamed.entry(variant).or_default().push(value);
         }
     }
-    let path =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/mtgish.lines.json");
+    let path = data.join("mtgish.lines.json");
     let mut checked = 0;
     for line in std::io::BufReader::new(std::fs::File::open(path).unwrap()).lines() {
         let line = line.unwrap();

@@ -4230,10 +4230,9 @@
       "ActionList([CreateTokens([NamedTokenWithPTAndWithCopyEffects({{NamedCard[0]}}, {{PT[0]}}, Colors([{{Black[0]}}]), [Legendary], [Creature], SubtypesList([{{Zombie[0]}}, {{Zombie[1]}}]), [{{Hasable[0]}}], TokenCopyEffects([AddAbilityFromEachExiledHasable(TheExiledCards, [TriggeredAbility])]))], [])])"
   },
   "{{ActivatedActions}}": {
+    "{{DavrielSelections}}": "{{DavrielSelections[0]}}",
     "A player of your choice adds {{ManaProduceSymbol}}":
       "ActionList([ChooseAPlayer(AnyPlayer), PlayerAction(TheChosenPlayer, AddMana({{ManaProduceSymbol[0]}}))])",
-    "Accept one of Davriel's offers, then accept one of Davriel's conditions":
-      "ActionList([ChooseOneOfNumberRandomActions(Integer(3), [[DrawNumberCards(Integer(3))], [ConjureCardIntoHand(\"Manor Guardian\")], [ReturnNumberCardsFromPlayersGraveyardToHandAtRandom(Integer(2), IsCardtype(Creature), You), CreatePerpetualCardsInHandEffect(TheCardsReturnedToHandThisWay, [AdjustPT(+1, +1)])], [ReturnACardFromGraveyardToBattlefieldAtRandom(And([IsCardtype(Creature), ManaValueIs(EqualTo(TheHighestManaValueAmongCardsInPlayersGraveyard(IsCardtype(Creature), You)))]), [EntersNormally])], [GetAnEmblem([EachPermanentLayerEffect(And([IsCardtype(Creature), ControlledByAPlayer(SinglePlayer(You))]), [AdjustPT(+2, +0)])])], [GetAnEmblem([StackSpellsEffect(CastByPlayer(You), [DecreaseManaCost([CostReduceB])])])], [GetAnEmblem([EachPermanentLayerEffect(And([IsPlaneswalkerType(Davriel), IsCardtype(Planeswalker), ControlledByAPlayer(SinglePlayer(You))]), [AddAbility([Activated(Loyalty(+2), ActionList([DrawACard]))])])])], [GetAnEmblem([TriggerA(WhenAPlayerDrawsACard(SinglePlayer(You)), ActionList([GainLife(Integer(2))]))])]]), ChooseOneOfNumberRandomActions(Integer(3), [[LoseLife(Integer(6))], [Exile([NumberCardsFromHand(Integer(2))], []), If(ValueIs(TheNumberOfCardsInHandExiledThisWay, LessThan(Integer(2))), [EachPlayerAction(Opponent, DrawNumberCards(Minus(Integer(2), TheNumberOfCardsInHandExiledThisWay)))])], [SacrificeNumberPermanents(Integer(2), AnyPermanent)], [CreatePerpetualEachPermanentEffect(And([IsCardtype(Creature), ControlledByAPlayer(Other(You))]), [AdjustPT(+1, +1)])], [GetAnEmblem([EachPermanentLayerEffect(And([IsCardtype(Creature), ControlledByAPlayer(SinglePlayer(You))]), [AdjustPT(-1, -0)])])], [GetAnEmblem([PlayerEffect(You, [IncreaseSpellCost(AnySpell, PayMana([ManaCostB]))])])], [GetAnEmblem([TriggerA(WhenAPlayerDrawsACard(SinglePlayer(You)), ActionList([Exile([TheTopNumberCardsOfLibrary(Integer(2))], [])]))])], [GetAnEmblem([TriggerA(AtTheBeginningOfAPlayersUpkeep(SinglePlayer(You)), ActionList([LoseLifeForEach(Integer(1), TheNumberOfPermanentsOnTheBattlefield(And([IsCardtype(Creature), ControlledByAPlayer(SinglePlayer(You))])))]))])]])])",
     "Add X mana in any combination of colors, where X is {{GameNumber}}":
       "ActionList([AddCombinationMana(AnyManaColor, {{GameNumber[0]}})])",
     "Add X mana in any combination of {{ManaProduceSymbol}} and/or {{ManaProduceSymbol}}, where X is {{GameNumber}}":
@@ -10649,7 +10648,7 @@
     "you control the creature with the greatest power or tied for the greatest power":
       "PlayerPassesFilter(You, ControlsA(And([IsCardtype(Creature), PowerIs(EqualTo(TheGreatestPowerAmongPermanents(IsCardtype(Creature))))])))",
     "you control the creature with the greatest toughness or tied for the greatest toughness":
-      "PlayerPassesFilter(You, ControlsA(And([IsCardtype(Creature), PowerIs(EqualTo(TheGreatestToughnessAmongPermanents(IsCardtype(Creature))))])))",
+      "PlayerPassesFilter(You, ControlsA(And([IsCardtype(Creature), ToughnessIs(EqualTo(TheGreatestToughnessAmongPermanents(IsCardtype(Creature))))])))",
     "you control your commander":
       "PlayerPassesFilter(You, ControlsA(IsYourCommander))",
     "you control {{Digits}} or fewer creatures named {{NamedCard}}":
@@ -10739,7 +10738,7 @@
     "you control {{a}} {{PT}} creature":
       "PlayerPassesFilter(You, ControlsA(And([PowerAndToughnessIsEqualTo({{PT[0]}}), IsCardtype(Creature)])))",
     "you control {{a}} {{Swamp}}":
-      "PlayerPassesFilter(You, ControlsA(IsLandType({{Swamp[0]}})))",
+      "PlayerPassesFilter(You, ControlsA(IsSubtype({{Swamp[0]}})))",
     "you control {{a}} {{Swamp}} or there is {{a}} {{Swamp}} card in your graveyard":
       "PlayerPassesFilter(You, Or([ControlsA(IsLandType({{Swamp[0]}})), HasACardInGraveyard(IsLandType({{Swamp[1]}}))]))",
     "you control {{a}} {{Swamp}} or {{a}} {{Swamp}}":
@@ -22825,7 +22824,7 @@
     "Choose a creature card name, then goad all creatures with a name chosen for {{ThisPermanent}}":
       "ActionList([ChooseACardName(IsCardtype(Creature)), GoadEachCreature(And([IsCardtype(Creature), IsNamed(ANameChosenByPermanent(ThisPermanent))]))])",
     "Choose one at random -\n* {{FlavorWord}} - Put {{Number}} {{CounterType}} counters on target {{Permanent}}.\n* {{FlavorWord}} - Put {{a}} {{CounterType}} counter on target {{Permanent}}. You gain {{Digits}} life.\n* {{FlavorWord}} - {{ThisPermanent}} fights up to one target {{Creature}}":
-      "Modal_ChooseOneAtRandom([Targeted([TargetPermanent({{Permanent[0]}})], ActionList([PutCounters([NumberCountersOfTypeOnPermanent({{Number[0]}}, {{CounterType[0]}}, Ref_TargetPermanent)])])), Targeted([TargetPermanent({{Permanent[1]}})], ActionList([PutCounters([ACounterOfTypeOnPermanent({{CounterType[1]}}, Ref_TargetPermanent)])])), Targeted([UptoOneTargetPermanent({{Creature[0]}})], ActionList([Fight(ThisPermanent, Ref_TargetPermanent)]))])",
+      "Modal_ChooseOneAtRandom([Targeted([TargetPermanent({{Permanent[0]}})], ActionList([PutCounters([NumberCountersOfTypeOnPermanent({{Number[0]}}, {{CounterType[0]}}, Ref_TargetPermanent)])])), Targeted([TargetPermanent({{Permanent[1]}})], ActionList([PutCounters([ACounterOfTypeOnPermanent({{CounterType[1]}}, Ref_TargetPermanent)]), GainLife({{Digits[0]}})])), Targeted([UptoOneTargetPermanent({{Creature[0]}})], ActionList([Fight(ThisPermanent, Ref_TargetPermanent)]))])",
     "Choose up to {{Number}} {{Zombies}}. You may exile all other creatures. If you do, {{ThisPermanent}} deals {{Digits}} damage to you":
       "ActionList([ChooseUptoNumberPermanents({{Number[0]}}, IsCreatureType({{Zombies[0]}})), MayCost(Exile([EachPermanent(And([ExceptFor(ThePermanentsChosenThisWay), IsCardtype(Creature)]))], [])), If(CostWasPaid, [PermanentDealsDamage(ThisPermanent, {{Digits[0]}}, Player(You))])])",
     "Create a token that's a copy of a card exiled with {{ThisPermanent}}, except it isn't legendary and is {{a}} {{Zombie}} in addition to its other types":
@@ -23571,7 +23570,7 @@
     "Whenever {{a}} {{Creature}} deals combat damage to a player this turn, time travel":
       "ActionList([CreateTriggerUntil(WhenACreatureDealsCombatDamageToAPlayer({{Creature[0]}}, AnyPlayer), ActionList([TimeTravel]), UntilEndOfTurn)])",
     "Whenever {{a}} {{Permanent}} attacks alone this turn, put {{Number}} {{CounterType}} counters on it. It gains {{Hasable}}, {{Hasable}}, and {{Hasable}} until end of turn":
-      "ActionList([CreateTriggerUntil(WhenACreatureAttacksAlone({{Permanent[0]}}), ActionList([PutCounters([NumberCountersOfTypeOnPermanent({{Number[0]}}, {{CounterType[0]}}, Trigger_ThatPermanent)]), CreatePermanentLayerEffectUntil(Ref_TargetPermanent, [AddAbility([{{Hasable[0]}}]), AddAbility([{{Hasable[1]}}]), AddAbility([{{Hasable[2]}}])], UntilEndOfTurn)]), UntilEndOfTurn)])",
+      "ActionList([CreateTriggerUntil(WhenACreatureAttacksAlone({{Permanent[0]}}), ActionList([PutCounters([NumberCountersOfTypeOnPermanent({{Number[0]}}, {{CounterType[0]}}, Trigger_ThatCreature)]), CreatePermanentLayerEffectUntil(Trigger_ThatCreature, [AddAbility([{{Hasable[0]}}]), AddAbility([{{Hasable[1]}}]), AddAbility([{{Hasable[2]}}])], UntilEndOfTurn)]), UntilEndOfTurn)])",
     "Whenever {{a}} {{Permanent}} attacks this turn, put {{a}} {{CounterType}} counter on it":
       "ActionList([CreateTriggerUntil(WhenACreatureAttacks({{Permanent[0]}}), ActionList([PutCounters([ACounterOfTypeOnPermanent({{CounterType[0]}}, Trigger_ThatPermanent)])]), UntilEndOfTurn)])",
     "Whenever {{a}} {{Permanent}} enters this turn, each opponent loses {{Digits}} life and you gain {{Digits}} life":
@@ -34659,7 +34658,7 @@
     "As long as {{~Card}} isn't on the battlefield, it's {{a}} {{PT}} {{Zombie}} creature in addition to its other types":
       "SelfEffect_NonBattlefield([SetPT({{PT[0]}}), AddCreatureType({{Zombie[0]}}), AddCardtype(Creature)])",
     "As {{ThisPermanent}} enters, choose a color.\n{{~Card}} is the chosen color":
-      "AsPermanentEnters(ThisPermanent, [ChooseAColor(AnyColor)]), CDA_Color(TheChosenColor)",
+      "AsPermanentEnters(ThisPermanent, [ChooseAColor(AnyColor)]), PermanentLayerEffect(ThisPermanent, [SetColor(TheChosenColor)])",
     "As {{ThisPermanent}} enters, choose a color.\n{{~Card}}'s power and toughness are each equal to the number of permanents of the chosen color your opponents control":
       "AsPermanentEnters(ThisPermanent, [ChooseAColor(AnyColor)]), CDA_Power(TheNumberOfPermanentsOnTheBattlefield(And([IsColor(TheChosenColor), ControlledByAPlayer(Opponent)]))), CDA_Toughness(TheNumberOfPermanentsOnTheBattlefield(And([IsColor(TheChosenColor), ControlledByAPlayer(Opponent)])))",
     "As {{ThisPermanent}} enters, choose a player.\n{{~Card}}'s power and toughness are each equal to the number of cards in the chosen player's graveyard.\nWhenever the chosen player casts a spell, that player mills a card":
@@ -38146,6 +38145,8 @@
       "EachPermanentLayerEffect(And([Other(ThisPermanent), {{Permanents[0]}}]), [AddArtifactType(Blood), AddCardtype(Artifact), AddAbility([{{QuotedAbility[0]}}])])",
     "Other {{Permanents}} are Food artifacts in addition to their other types and have \"{{QuotedAbility}}\"":
       "EachPermanentLayerEffect(And([Other(ThisPermanent), {{Permanents[0]}}]), [AddArtifactType(Food), AddCardtype(Artifact), AddAbility([{{QuotedAbility[0]}}])])",
+    "Other {{Permanents}} enter with an additional {{CounterType}} counter on them for each other spell cast this turn":
+      "ReplaceWouldEnter(APermanentWouldEnterTheBattlefield(And([Other(ThisPermanent), {{Permanents[0]}}])), [EntersWithNumberCounters(NumSpellsCastThisTurn(Other(ThatEnteringPermanent)), {{CounterType[0]}})])",
     "Other {{Permanents}} enter with an additional {{CounterType}} counter on them for each {{Eachable[ThatEnteringPermanent]}}":
       "ReplaceWouldEnter(APermanentWouldEnterTheBattlefield(And([Other(ThisPermanent), {{Permanents[0]}}])), [EntersWithNumberCounters({{Eachable[ThatEnteringPermanent][0]}}, {{CounterType[0]}})])",
     "Other {{Permanents}} enter with an additional {{CounterType}} counter on them for each {{Eachable}}":
@@ -39315,7 +39316,7 @@
     "defending player exiles {{Number}} permanents they control":
       "ActionList([PlayerAction({{DefendingPlayer}}, Exile([NumberPermanents({{Number[0]}}, ControlledByAPlayer(SinglePlayer({{DefendingPlayer}})))], []))])",
     "defending player faces a villainous choice - That player sacrifices {{a}} {{Permanent}} of their choice, or you gain control of {{a}} {{Permanent}} of your choice that player controls until end of turn. If you gain control of a creature this way, tap it, and it's attacking that player":
-      "ActionList([PlayerAction({{DefendingPlayer}}, FaceAVillianousChoice([[PlayerAction({{DefendingPlayer}}, SacrificeAPermanent({{Permanent[0]}}))], [GainControlOfAPermanentUntil(And([{{Permanent[1]}}, ControlledByAPlayer(SinglePlayer({{DefendingPlayer}}))]), UntilEndOfTurn), TapPermanent(Ref_TargetPermanent), SetAttackAssignmentOfCreature(Ref_TargetPermanent, Player({{DefendingPlayer}}))]]))])",
+      "ActionList([PlayerAction({{DefendingPlayer}}, FaceAVillianousChoice([[PlayerAction({{DefendingPlayer}}, SacrificeAPermanent({{Permanent[0]}}))], [PlayerAction(You, GainControlOfAPermanentUntil(And([{{Permanent[1]}}, ControlledByAPlayer(SinglePlayer({{DefendingPlayer}}))]), UntilEndOfTurn)), TapPermanent(ThePermanentGainedControlOfThisWay), SetAttackAssignmentOfCreature(ThePermanentGainedControlOfThisWay, Player({{DefendingPlayer}}))]]))])",
     "defending player gets a poison counter":
       "ActionList([PutCounters([ACounterOfTypeOnPlayer(PoisonCounter, {{DefendingPlayer}})])])",
     "defending player gets {{Number}} rad counters":
@@ -48422,7 +48423,7 @@
     "each player may put {{Number}} {{CounterType}} counters on {{a}} {{Creature}} they control. Goad each creature that had counters put on it this way":
       "ActionList([EachPlayerMayAction(AnyPlayer, PutCounters([NumberCountersOfTypeOnAPermanent({{Number[0]}}, {{CounterType[0]}}, And([{{Creature[0]}}, ControlledByPlayer(EachablePlayer)]))])), GoadEachCreature(And([IsCardtype(Creature), HadCountersPutOnItThisWay]))])",
     "each player may put {{Number}} {{CounterType}} counters on {{a}} {{Permanent}} they control. For each opponent who does, you gain protection from that player until your next turn":
-      "ActionList([EachPlayerMayAction(AnyPlayer, PutCounters([NumberCountersOfTypeOnAPermanent({{Number[0]}}, {{CounterType[0]}}, And([{{Permanent[0]}}, ControlledByPlayer(EachablePlayer)]))])), CreatePlayerEffectUntil(You, [Protection(FromPlayers(And([Opponent, PlayerWhoTookActionThisWay])))], UntilTheEndOfPlayersNextTurn(You))])",
+      "ActionList([EachPlayerMayAction(AnyPlayer, PutCounters([NumberCountersOfTypeOnAPermanent({{Number[0]}}, {{CounterType[0]}}, And([{{Permanent[0]}}, ControlledByPlayer(EachablePlayer)]))])), CreatePlayerEffectUntil(You, [Protection(FromPlayers(And([Opponent, PlayerWhoTookActionThisWay])))], UntilPlayersNextTurn(You))])",
     "each player may return {{a}} {{SpecificCard}} from their graveyard to their hand":
       "ActionList([EachPlayerMayAction(AnyPlayer, ReturnAGraveyardCardToHand({{SpecificCard[0]}}))])",
     "each player may scry {{Digits}}":
@@ -49464,7 +49465,7 @@
     "put target {{SpecificCard}} from a graveyard onto the battlefield under your control. It gains {{Hasable}}":
       "Targeted([TargetGraveyardCard({{SpecificCard[0]}})], ActionList([PutGraveyardCardOntoBattlefield(Ref_TargetGraveyardCard, [EntersUnderPlayersControl(You)]), CreatePermanentLayerEffect(ThePermanentPutOnTheBattlefieldThisWay, [AddAbility([{{Hasable[0]}}])])]))",
     "put target {{SpecificCard}} from an opponent's graveyard onto the battlefield under your control. It gains {{Hasable}}. At the beginning of your next end step, exile it":
-      "Targeted([TargetGraveyardCard(And([{{SpecificCard[0]}}, InAPlayersGraveyard(Opponent)]))], ActionList([PutGraveyardCardOntoBattlefield(Ref_TargetGraveyardCard, [EntersUnderPlayersControl(You)]), CreatePermanentLayerEffect(ThePermanentPutOnTheBattlefieldThisWay, [AddAbility([{{Hasable[0]}}])]), CreateFutureTrigger(AtTheBeginningOfTheNextEndStep, ActionList([Exile([Permanent(ThePermanentPutOnTheBattlefieldThisWay)], [])]))]))",
+      "Targeted([TargetGraveyardCard(And([{{SpecificCard[0]}}, InAPlayersGraveyard(Opponent)]))], ActionList([PutGraveyardCardOntoBattlefield(Ref_TargetGraveyardCard, [EntersUnderPlayersControl(You)]), CreatePermanentLayerEffect(ThePermanentPutOnTheBattlefieldThisWay, [AddAbility([{{Hasable[0]}}])]), CreateFutureTrigger(AtTheBeginningOfPlayersNextEndStep(You), ActionList([Exile([Permanent(ThePermanentPutOnTheBattlefieldThisWay)], [])]))]))",
     "put target {{SpecificCard}} from your graveyard on top of your library":
       "Targeted([TargetGraveyardCard(And([{{SpecificCard[0]}}, InAPlayersGraveyard(SinglePlayer(You))]))], ActionList([PutGraveyardCardOnTopOfLibrary(Ref_TargetGraveyardCard)]))",
     "put the cards in your hand on the bottom of your library in any order, then draw that many cards":
@@ -56676,7 +56677,7 @@
     "Whenever a player puts {{a}} {{Permanent}} onto the battlefield, {{TriggerActions(ThatPlayer)}}":
       "TriggerA(WhenAPlayerPutsAPermanentOnTheBattlefield(AnyPlayer, {{Permanent[0]}}), {{TriggerActions(ThatPlayer=Trigger_ThatPlayer)[0]}})",
     "Whenever a player sacrifices {{a}} {{Permanent}} or discards {{a}} {{SpecificCard}}, exile it. It perpetually gains {{PerpetualHasable}}. You may cast it until the end of your next turn":
-      "TriggerA(Or([WhenAPlayerSacrificesAPermanent(AnyPlayer, {{Permanent[0]}}), WhenAPlayerDiscardsACard(AnyPlayer, {{SpecificCard[0]}})]), ActionList([Exile([EachCardInGraveyards(Trigger_ThoseGraveyardCards)], []), CreatePerpetualEachExiledCardEffect(TheCardsExiledThisWay, [AddAbility([{{PerpetualHasable[0]}}])]), CreatePlayerEffectUntil(You, [MayCastExiledCards(TheCardsExiledThisWay)], UntilTheEndOfPlayersNextTurn(You))]))",
+      "TriggerA(Or([WhenAPlayerSacrificesAPermanent(AnyPlayer, {{Permanent[0]}}), WhenAPlayerDiscardsACard(AnyPlayer, {{SpecificCard[0]}})]), ActionList([ExileTriggeredCard([]), CreatePerpetualEachExiledCardEffect(TheCardsExiledThisWay, [AddAbility([{{PerpetualHasable[0]}}])]), CreatePlayerEffectUntil(You, [MayCastExiledCards(TheCardsExiledThisWay)], UntilTheEndOfPlayersNextTurn(You))]))",
     "Whenever a player sacrifices {{a}} {{Permanent}}, {{TriggerActions}}":
       "TriggerA(WhenAPlayerSacrificesAPermanent(AnyPlayer, {{Permanent[0]}}), {{TriggerActions[0]}})",
     "Whenever a player taps {{a}} {{Land}} for mana, if it's not that player's turn, destroy that land":
@@ -57898,7 +57899,7 @@
     "Whenever {{a}} {{Zombie}} deals combat damage to a creature, destroy that creature. It can't be regenerated":
       "TriggerA(WhenACreatureDealsCombatDamageToAPermanent(IsCreatureType({{Zombie[0]}}), IsCardtype(Creature)), ActionList([DestroyPermanentNoRegen(Trigger_ThatOtherPermanent)]))",
     "Whenever {{a}} {{Zombie}} you control deals damage to a creature, that {{Zombie}} deals that much damage to that creature's controller":
-      "TriggerA(WhenAPermanentDealsDamageToAPermanent(And([IsCreatureType({{Zombie[0]}}), ControlledByAPlayer(SinglePlayer(You))]), IsCardtype(Creature)), ActionList([PermanentDealsDamage(Trigger_ThatPermanent, Trigger_ThatMuch, Player(ControllerOfPermanent(Trigger_ThatOtherPermanent)))]))",
+      "TriggerA(WhenAPermanentDealsDamageToAPermanent(And([IsCreatureType({{Zombie[0]}}), ControlledByAPlayer(SinglePlayer(You))]), IsCardtype(Creature)), ActionList([PermanentDealsDamage(Trigger_ThatCreature, Trigger_ThatMuch, Player(ControllerOfPermanent(Trigger_ThatPermanent)))]))",
     "∞ - At the beginning of your upkeep, {{TriggerActions}}":
       "Infinity(TriggerA(AtTheBeginningOfAPlayersUpkeep(SinglePlayer(You)), {{TriggerActions[0]}}))"
   },

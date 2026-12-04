@@ -423,6 +423,20 @@
       }
     },
     {
+      "id": "program.Actions.Modal_ChooseOneOrChooseBothIf",
+      "domain": "Actions",
+      "source": "Modal_ChooseOneOrChooseBothIf",
+      "arity": 2,
+      "recipe": { "kind": "Modal", "bounds": { "kind": "BothIf", "argument": 0 }, "modes": 1 }
+    },
+    {
+      "id": "program.Actions.Modal_ChooseOneOrMayChooseBothIf",
+      "domain": "Actions",
+      "source": "Modal_ChooseOneOrMayChooseBothIf",
+      "arity": 2,
+      "recipe": { "kind": "Modal", "bounds": { "kind": "OneOrBothIf", "argument": 0 }, "modes": 1 }
+    },
+    {
       "id": "program.Actions.Modal_ChooseOneThatHasntBeenChosenThisTurn",
       "domain": "Actions",
       "source": "Modal_ChooseOneThatHasntBeenChosenThisTurn",

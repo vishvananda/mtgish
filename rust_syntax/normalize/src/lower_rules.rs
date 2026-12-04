@@ -339,6 +339,10 @@ impl Context {
                     },
                 }
             }
+            S::DoesntUntapDuringUntapStep => RuleChange::UntapStep {
+                players: PlayerSet::All,
+                behavior: UntapBehavior::Skip,
+            },
             S::DoesntUntapDuringPlayersUntapSteps(players) => RuleChange::UntapStep {
                 players: self.players(players)?,
                 behavior: UntapBehavior::Skip,

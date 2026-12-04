@@ -63,6 +63,16 @@ impl Context {
             })
         };
         Ok(match value {
+            S::MayAddCastEffectToASpellOnce(spells, effects)
+                if matches!(effects.as_slice(), [source::SpellEffect::MaySpendManaAsThoughAnyTypeToCast]) =>
+            {
+                PlayerRule::SpendManaAsLimited {
+                    spend_as: SpendAs::AnyType,
+                    on: ManaPayment::Spells(self.spell_filter(spells)?),
+                    component: ManaPaymentComponent::ManaCost,
+                    uses: 1,
+                }
+            }
             S::MayActionOnce(action) => {
                 // This Source form names the spell whose mana payment can use the permission.
                 let source::Action::CastASpellAndMaySpendManaAsThoughAnyTypeToCast(spells) =
@@ -75,6 +85,26 @@ impl Context {
                     on: ManaPayment::Spells(self.spell_filter(spells)?),
                     component: ManaPaymentComponent::ManaCost,
                     uses: 1,
+                }
+            }
+            S::MayPlayALandFromAmongCardsInGraveyardsOnceEachTurn(cards)
+            | S::MayCastASpellFromAmongCardsInGraveyardsOnceEachTurn(_, cards)
+            | S::MayCastASpellOfEachPermanentFromAmongCardsInGraveyardsOnceEachTurn(cards) => {
+                let (action, filter, play_limit) = match value {
+                    S::MayPlayALandFromAmongCardsInGraveyardsOnceEachTurn(_) => (
+                        CardPlayAction::PlayLand, ObjectFilter::Any, PlayLimit::EachTurn(1),
+                    ),
+                    S::MayCastASpellFromAmongCardsInGraveyardsOnceEachTurn(spells, _) => (
+                        CardPlayAction::CastSpell, self.spell_filter(spells)?, PlayLimit::EachTurn(1),
+                    ),
+                    _ => (
+                        CardPlayAction::CastSpell, ObjectFilter::Any,
+                        PlayLimit::OnePerCardType(TypeClass::Permanent),
+                    ),
+                };
+                PlayerRule::PlayPermissionWith {
+                    permission: Box::new(permission(self.grave_cards(cards)?, EventZone::Graveyard, action, filter)),
+                    terms: PlayTerms { limit: Some(play_limit), ..crate::semantics::play_terms() },
                 }
             }
             S::MayPlayCardsFromTopOfLibrary => permission(

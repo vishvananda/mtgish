@@ -62,8 +62,8 @@ func testSourceReferenceFixtures(t *testing.T, fixtureNames ...string) {
 		}
 		fixture = append(fixture, data...)
 	}
-	// Preserve historical Rust Source captures. These three exact old/new pairs
-	// adopt already-reviewed Source corrections in fresh parser comparisons.
+	// Preserve the historical Rust Source captures. These exact replacements
+	// pin current Source after reviewing the normalized IR of both forms.
 	updatesData, err := os.ReadFile("../rust_syntax/normalize/tests/fixtures/source_fixture_updates_030.json")
 	if err != nil {
 		t.Fatal(err)

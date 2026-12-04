@@ -198,6 +198,7 @@ pub fn lower(value: &CounterType) -> Result<CounterKind, crate::lower::Diagnosti
         CounterType::ShellCounter => CounterKind::Named(CounterName::ShellCounter),
         CounterType::ShredCounter => CounterKind::Named(CounterName::ShredCounter),
         CounterType::SilverCounter => CounterKind::Named(CounterName::SilverCounter),
+        CounterType::SinCounter => CounterKind::Named(CounterName::SinCounter),
         CounterType::SkewerCounter => CounterKind::Named(CounterName::SkewerCounter),
         CounterType::SleepCounter => CounterKind::Named(CounterName::SleepCounter),
         CounterType::SleightCounter => CounterKind::Named(CounterName::SleightCounter),
@@ -238,14 +239,6 @@ pub fn lower(value: &CounterType) -> Result<CounterKind, crate::lower::Diagnosti
         CounterType::WishCounter => CounterKind::Named(CounterName::WishCounter),
         CounterType::WreckCounter => CounterKind::Named(CounterName::WreckCounter),
         CounterType::ShieldCounter => CounterKind::Named(CounterName::ShieldCounter),
-        CounterType::SinCounter => {
-            return Err(crate::lower::Diagnostic {
-                path: String::new(),
-                source_type: "CounterType".into(),
-                form: "SinCounter".into(),
-                message: "the pinned Oracle IR does not define the sin counter".into(),
-            });
-        }
         CounterType::StunCounter => CounterKind::Named(CounterName::StunCounter),
     })
 }

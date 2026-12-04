@@ -940,6 +940,17 @@ impl Context {
                 T::WhenAPlayerSacrificesAPermanent(Box::new(some(p)), boxed(objects)),
                 M::Occurrences,
             )?,
+            S::TheNumberOfCardtypesAmongPermanentsSacrificedByPlayerThisTurn(objects, p) => happened(
+                T::WhenAPlayerSacrificesAPermanent(Box::new(some(p)), boxed(objects)),
+                M::Distinct(DistinctProperty::CardTypes),
+            )?,
+            S::TheNumberOfPermanentsThatCrewedPermanentThisTurn(objects, vehicle) => happened(
+                T::WhenACreatureCrewsAVehicle(
+                    objects.clone(),
+                    boxed(&source::Permanents::SinglePermanent(vehicle.clone())),
+                ),
+                M::DistinctSources,
+            )?,
             S::TheNumberOfPermanentsSacrificedThisTurn(objects) => happened(
                 T::WhenAPlayerSacrificesAPermanent(Box::new(every()), boxed(objects)),
                 M::Occurrences,
@@ -1042,8 +1053,13 @@ impl Context {
                 W::ThisTurn,
                 M::Occurrences,
             ),
-            S::LifeGainedByPlayerThisTurn(p) => {
-                Self::history(Self::life_event(true, one(p)?), W::ThisTurn, M::TotalAmount)
+            S::LifeGainedByPlayerThisTurn(p) | S::LifeGainedByPlayerThisGame(p) => {
+                let window = if matches!(value, S::LifeGainedByPlayerThisGame(_)) {
+                    W::ThisGame
+                } else {
+                    W::ThisTurn
+                };
+                Self::history(Self::life_event(true, one(p)?), window, M::TotalAmount)
             }
             S::LifeLostByPlayerThisTurn(p) => {
                 Self::history(Self::life_event(false, one(p)?), W::ThisTurn, M::TotalAmount)
@@ -1053,9 +1069,14 @@ impl Context {
                 W::ThisTurn,
                 M::TotalAmount,
             ),
-            S::NumSpellsCastByPlayerThisTurn(spells, p) => Self::history(
+            S::NumSpellsCastByPlayerThisTurn(spells, p)
+            | S::NumSpellsCastByPlayerThisGame(spells, p) => Self::history(
                 Self::cast_event(one(p)?, self.spell_filter(spells).ok()?),
-                W::ThisTurn,
+                if matches!(value, S::NumSpellsCastByPlayerThisGame(..)) {
+                    W::ThisGame
+                } else {
+                    W::ThisTurn
+                },
                 M::Occurrences,
             ),
             S::NumCardsDrawnByPlayerThisTurn(p) => {

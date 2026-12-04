@@ -70,6 +70,26 @@ impl Context {
                 player,
                 Some(self.card_filter(filter)?),
             )?),
+            S::DrewACardThisWay => some(self.moved_by(Done::Drew, After, player, None)?),
+            S::DidntDiscardACardThisWay => none(self.moved_by(Done::Discarded, After, player, None)?),
+            S::DidntDiscardACardOfTypeThisWay(cards) => none(self.moved_by(
+                Done::Discarded,
+                Before,
+                player,
+                Some(self.hand_filter(cards)?),
+            )?),
+            S::DidntDiscardNumberCardsOfTypeThisWay(comparison, cards) => {
+                let discarded = self.moved_by(
+                    Done::Discarded,
+                    Before,
+                    player,
+                    Some(self.hand_filter(cards)?),
+                )?;
+                Condition::Not(Box::new(Condition::Compare {
+                    left: Expr::CountObjects(Box::new(discarded)),
+                    test: self.number_test(comparison)?,
+                }))
+            }
             S::ExiledACardThisWay => some(self.moved_by(Done::Exiled, After, player, None)?),
             S::ControlledAPermanentDestroyedThisWay => controlled(Done::Destroyed)?,
             S::ControlledAPermanentExiledThisWay => controlled(Done::Exiled)?,

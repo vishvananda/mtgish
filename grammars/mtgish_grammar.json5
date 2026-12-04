@@ -4025,6 +4025,7 @@
   },
 
   "{{PERMANENTS}}": {
+    "IsSubtype({{SWAMP}})": "",
     "{{_PERMANENTS[PutCounters]}}": "",
     "{{_PERMANENTS[Exile]}}": "",
 
@@ -4407,6 +4408,7 @@
     "ThePermanentChosenThisWay": "",
     "ThePermanentCloakedThisWay": "",
     "ThePermanentDestroyedThisWay": "",
+    "ThePermanentGainedControlOfThisWay": "",
     "ThePermanentPhasedOutThisWay": "",
     "ThePermanentPutOnTheBattlefieldByPlayerThisWay({{PLAYER}})": "",
     "ThePermanentPutOnTheBattlefieldThisWay": "",

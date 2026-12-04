@@ -189,6 +189,13 @@ impl Context {
                 let who = self.player(who)?;
                 return self.reveal_step(&who, library, state, step, instructions);
             }
+            S::LoseLife(amount) => {
+                instructions.push(self.effect(Operation::LoseLife {
+                    players: PlayerSet::One(player.clone()),
+                    amount: self.number(amount)?,
+                }));
+                return Ok(());
+            }
             S::APlayerPutsTheRemainingCardsOnTheTopOfLibraryInAnyOrder(choosers) => {
                 let chooser = match self.players(choosers)? {
                     PlayerSet::One(player) => player,

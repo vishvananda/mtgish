@@ -36,7 +36,7 @@ fn you() -> PlayerSet {
     PlayerSet::One(PlayerRef::Affected)
 }
 
-fn play_terms() -> PlayTerms {
+pub(crate) fn play_terms() -> PlayTerms {
     PlayTerms {
         limit: None,
         during: None,
@@ -746,7 +746,8 @@ fn reduce_prohibition(bare: &str, operands: &[Operand]) -> Option<PlayerRule> {
         ("CantBeCausedToDiscardCardsBySpellAndAbilities", [by]) => {
             caused(PlayerAction::DiscardCards, by)
         }
-        ("SpellsAndAbilitiesTheyCantCantCauseThemToSearchTheirLibrary", []) => {
+        ("SpellsAndAbilitiesTheyCantCantCauseThemToSearchTheirLibrary", [])
+        | ("SpellsAndAbilitiesTheyControlCantCauseThemToSearchTheirLibrary", []) => {
             Some(PlayerRule::CantBeCaused {
                 action: PlayerAction::SearchLibraries,
                 by: ObjectFilter::Not(Box::new(ObjectFilter::ControlledBy(you()))),

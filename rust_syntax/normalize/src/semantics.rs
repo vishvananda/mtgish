@@ -1219,8 +1219,8 @@ fn reduce_conjure(actor: &PlayerSet, name: &str, operands: &[Operand]) -> Option
                 None,
                 flags,
             ),
-            ("ARandomCardFromSpellBookIntoExile", [Text(b)]) => {
-                (book(b, Pick::Random), one, Z::Exile, None, None, &[])
+            ("ARandomCardFromSpellBookIntoExile", [Text(b), flags @ ..]) => {
+                (book(b, Pick::Random), one, Z::Exile, None, None, flags)
             }
             ("ARandomCardFromSpellbookIntoTheTopNumberCardsOfLibrary", [Text(b), Number(n)]) => (
                 book(b, Pick::Random),

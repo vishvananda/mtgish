@@ -1533,6 +1533,7 @@
     {"source": "PlayerEffect::SpellsCastGainAbility", "text": "cast"},
     {"source": "PlayerEffect::SpellsCastFromExileHaveAbility", "text": "exile"},
     {"source": "PlayerEffect::SpellsAndAbilitiesTheyCantCantCauseThemToSearchTheirLibrary", "text": "cause"},
+    {"source": "PlayerEffect::SpellsAndAbilitiesTheyControlCantCauseThemToSearchTheirLibrary", "text": "cause"},
     {"source": "PlayerEffect::ReduceManaCostOfActivatedAbilitiesNotLessThanOneX", "text": "reduce"},
     {"source": "PlayerEffect::OnceEachTurnMayPayToRerollAnyNumberOfDiceRolled", "text": "reroll"},
     {"source": "PlayerEffect::OnceEachTurnMayPayToIncrementOrDecrementADiceRoll", "text": "roll"},

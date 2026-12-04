@@ -47,13 +47,13 @@ impl Context {
                         property: DistinctProperty::CardTypes,
                     }, test }
             }
-            S::NumCardsInHandIs(c) | S::NumCardsInGraveyardIs(c) => {
+            S::NumCardsInHandIs(c) | S::NumCardsInGraveyardIs(c) | S::NumCardsInLibraryIs(c) => {
                 let test = self.number_test(c)?;
                 Condition::Compare { left: Expr::CountObjects(Box::new(self.private_cards(
-                        if matches!(filter, S::NumCardsInHandIs(_)) {
-                            EventZone::Hand
-                        } else {
-                            EventZone::Graveyard
+                        match filter {
+                            S::NumCardsInHandIs(_) => EventZone::Hand,
+                            S::NumCardsInLibraryIs(_) => EventZone::Library,
+                            _ => EventZone::Graveyard,
                         },
                         PlayerSet::One(player),
                         ObjectFilter::Any,
@@ -69,6 +69,7 @@ impl Context {
             }
             S::IsTheirTurn => Condition::PlayerIsActive(player),
             S::IsNotTheirTurn => Condition::Not(Box::new(Condition::PlayerIsActive(player))),
+            S::Not(inner) => Condition::Not(Box::new(self.player_matches(player, inner)?)),
             S::And(items) => Condition::AllOf(
                 items
                     .iter()
@@ -140,7 +141,7 @@ impl Context {
 
     fn spell(&self, value: &source::Spell) -> Result<ObjectRef> {
         match value {
-            source::Spell::ThisSpell => Ok(ObjectRef::Source),
+            source::Spell::ThisSpell | source::Spell::ThisPermanentSpell => Ok(ObjectRef::Source),
             source::Spell::Ref_TargetSpell => self.object_target(ObjectDomain::spell(), 0),
             source::Spell::ThatEnteringPermanent if self.event.permanent => {
                 Ok(ObjectRef::EventSubject)
@@ -194,6 +195,19 @@ impl Context {
         use source::Spells as S;
         Ok(match value {
             S::ExceptFor(spells) => ObjectFilter::Not(Box::new(self.spell_filter(spells)?)),
+            S::DoesntShareANameWithACardInPlayersLibrary(player) => {
+                ObjectFilter::Not(Box::new(ObjectFilter::SharesNameWithAny(Box::new(
+                    self.private_cards(EventZone::Library, PlayerSet::One(self.player(player)?), ObjectFilter::Any),
+                ))))
+            }
+            S::SharesAColorWithACardInPlayersGraveyard(cards, player) => ObjectFilter::SharesWithAny {
+                property: DistinctProperty::Colors,
+                with: Box::new(self.private_cards(
+                    EventZone::Graveyard,
+                    PlayerSet::One(self.player(player)?),
+                    self.card_filter(cards)?,
+                )),
+            },
             S::SharesANameWithTheCardRevealedThisWay => {
                 ObjectFilter::SharesNameWithAny(Box::new(self.revealed_objects()?))
             }

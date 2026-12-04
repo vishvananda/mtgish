@@ -893,6 +893,15 @@ impl Context {
                 .clone()
                 .ok_or_else(|| invalid("no explicit attachment host is available in this scope"));
         }
+        if let S::CheckedPermanent(object, filter) = value {
+            return Ok(ObjectRef::Query {
+                objects: Box::new(ObjectSet::Matching {
+                    objects: Box::new(ObjectSet::One(self.object(object)?)),
+                    filter: self.filter(filter)?,
+                }),
+                index: 0,
+            });
+        }
         if let S::ThePermanentDestroyedThisWay = value {
             return Ok(ObjectRef::Result {
                 result: self.done(Done::Destroyed)?,
@@ -1289,7 +1298,7 @@ impl Context {
             S::OwnerOfTheCardReturnedToHandThisWay => PlayerRef::OwnerOf(Box::new(
                 self.hand_card(&source::CardInHand::TheCardReturnedToHandThisWay)?,
             )),
-            S::OwnerOfGraveyrdCard(card)
+            S::OwnerOfGraveyrdCard(card) | S::OwnerOfCardInGraveyards(card)
                 if self.event.moved_owner
                     && matches!(
                         card.as_ref(),
@@ -1300,7 +1309,9 @@ impl Context {
                 // Moving that object still uses grave_card's live-zone guard.
                 PlayerRef::OwnerOf(Box::new(ObjectRef::EventSubject))
             }
-            S::OwnerOfGraveyrdCard(card) => PlayerRef::OwnerOf(Box::new(self.grave_card(card)?)),
+            S::OwnerOfGraveyrdCard(card) | S::OwnerOfCardInGraveyards(card) => {
+                PlayerRef::OwnerOf(Box::new(self.grave_card(card)?))
+            }
             S::ControllerOfSpellOrAbility(object) if self.stack_object(object).is_ok() => {
                 PlayerRef::ControllerOf(Box::new(self.stack_object(object)?))
             }
@@ -1371,6 +1382,7 @@ impl Context {
             S::WasDealtDamageThisWay | S::PlayerDealtDamageThisWay => {
                 PlayerSet::DamagedBy(self.done(Done::Damage)?)
             }
+            S::TheRememberedPlayers => PlayerSet::One(PlayerRef::Prior(PriorPlayer::Remembered)),
             S::Trigger_ThosePlayers if self.event.damage_players => PlayerSet::DamageRecipients,
             S::Trigger_IsDefendingPlayer => {
                 PlayerSet::One(self.player(&source::Player::Trigger_DefendingPlayer)?)
@@ -1415,7 +1427,10 @@ impl Context {
                     | S::DidntDiscardedACardOfTypeThisWay(_) => {
                         PlayerSet::Intersection(vec![self.offered()?, matching])
                     }
-                    S::DidntPayCost if self.offered.is_some() => {
+                    S::DidntPayCost
+                    | S::DidntDiscardACardThisWay
+                    | S::DidntDiscardACardOfTypeThisWay(_)
+                    | S::DidntDiscardNumberCardsOfTypeThisWay(..) if self.offered.is_some() => {
                         PlayerSet::Intersection(vec![self.offered()?, matching])
                     }
                     _ => matching,
@@ -1766,6 +1781,9 @@ impl Context {
 
     fn filter_inner(&self, value: &source::Permanents) -> Result<ObjectFilter> {
         match value {
+            source::Permanents::IsSubtype(subtype) => {
+                return Ok(ObjectFilter::Subtype(subtype.clone()));
+            }
             source::Permanents::IsEnchantingPermanent(object) => {
                 return Ok(ObjectFilter::AttachedTo(Box::new(ObjectFilter::InSet(
                     Box::new(ObjectSet::One(self.object(object)?)),
@@ -1811,6 +1829,18 @@ impl Context {
                     property: DistinctProperty::CardTypes,
                     with: self.dead_object()?,
                 });
+            }
+            source::Permanents::WasAttachedToPermanent(object) => {
+                return Ok(ObjectFilter::WasAttachedTo(self.object(object)?));
+            }
+            source::Permanents::AttachedToPermanent(object) => {
+                return Ok(ObjectFilter::AttachedTo(Box::new(ObjectFilter::SameObject(self.object(object)?))));
+            }
+            source::Permanents::SharesANameWithACardInGraveyards(cards) => {
+                return Ok(ObjectFilter::SharesNameWithAny(Box::new(self.grave_cards(cards)?)));
+            }
+            source::Permanents::WasCastFromPlayersHand(player) => {
+                return Ok(self.cast_from(EventZone::Hand, PlayerSet::One(self.player(player)?)));
             }
             source::Permanents::WasAttachedToDeadPermanent => {
                 return Ok(ObjectFilter::WasAttachedTo(self.dead_object()?));
@@ -2625,7 +2655,8 @@ impl Context {
                 point: TurnPoint::EndStepBegins,
                 players: PlayerSet::All,
             },
-            source::Expiration::UntilEndOfNextUpkeep(p) => {
+            source::Expiration::UntilEndOfNextUpkeep(p)
+            | source::Expiration::UntilTheEndOfPlayersNextUpkeep(p) => {
                 Duration::UntilEndOfNextUpkeep(self.player(p)?)
             }
             source::Expiration::UntilNextUpkeep(p)
@@ -2824,6 +2855,9 @@ impl Context {
                     S::AddLandType(ty) => vec![Change::AddLandType(ty.clone())],
                     S::AddArtifactType(ty) => vec![Change::AddArtifactType(ty.clone())],
                     S::SetArtifactType(ty) => vec![Change::SetArtifactType(ty.clone())],
+                    S::SetEnchantmentTypes(types) => {
+                        vec![Change::SetEnchantmentTypes(types.clone())]
+                    }
                     S::SetCardtype(ty) => vec![Change::SetCardTypes(vec![ty.clone()])],
                     S::SetCardtypes(types) => vec![Change::SetCardTypes(types.clone())],
                     S::AddAbility(abilities) => abilities
@@ -3155,6 +3189,19 @@ impl Context {
     }
 
     fn action(&mut self, value: &source::Action, actor: &PlayerSet) -> Result<Instruction> {
+        if let source::Action::AcceptARandomOffer(offerer)
+        | source::Action::AcceptARandomCondition(offerer) = value
+        {
+            if offerer == "Davriel, Soul Broker" {
+                let [offer, condition] = davriel_offers_and_conditions()?;
+                let selection = if matches!(value, source::Action::AcceptARandomOffer(_)) {
+                    offer
+                } else {
+                    condition
+                };
+                return self.action(selection, actor);
+            }
+        }
         if let source::Action::PutExiledCardOntoBattlefield(source::CardInExile::TheExiledCard, flags) = value {
             if self.source_departure && self.exiled.is_none() && self.paid_exile().is_none() {
                 let PlayerSet::One(player) = actor else {
@@ -3589,6 +3636,11 @@ impl Context {
                 self.search_also = vec![EventZone::Graveyard, EventZone::Hand];
                 return self.search_library(player.clone(), self.player(library)?, None, actions);
             }
+            S::ReducePlayersSpeed(player, amount) => Operation::ReduceSpeed {
+                player: self.player(player)?,
+                amount: self.number(amount)?,
+                floor: Expr::Constant(1),
+            },
             S::SetLifeTotal(amount) => Operation::SetLifeTotal {
                 players: actor.clone(),
                 amount: self.number(amount)?,
@@ -3614,16 +3666,116 @@ impl Context {
                 players: actor.clone(),
                 excluding: None,
             },
-            S::Exile(items, flags) => return self.exile(items, flags, actor),
+            S::Exile(items, flags) => {
+                if matches!(items.as_slice(), [source::Exilable::Trigger_ThatSacrificedCard]) {
+                    return self.action(&S::ExileTriggeredCard(flags.clone()), actor);
+                }
+                return self.exile(items, flags, actor);
+            }
+            S::PutAllCardsFromHandOnTopOfLibraryInAnyOrder => {
+                return self.action(&S::PutAllCardsFromHandOnTopOfLibrary, actor);
+            }
+            S::PutInHand(items) => {
+                use source::PuttableInHand as Item;
+                match items.as_slice() {
+                    [Item::Trigger_ThatDiscardedCard] => {
+                        return self.action(&S::ReturnDiscardedCardToHand, actor);
+                    }
+                    [Item::UptoNumberCardsInGraveyards(amount, cards)] => {
+                        let (destination, entry) = (Destination::OwnersHand, EntrySpec::default());
+                        let PlayerSet::One(player) = actor else {
+                            return Err(invalid("choosing graveyard cards requires one actor"));
+                        };
+                        let objects = Self::own_graveyard(self.grave_cards(cards)?, player);
+                        let (choice, result) = self.pick(actor, objects, Count::UpTo(self.number(amount)?), vec![])?;
+                        let movement = self.effect(crate::movement::move_to(
+                            ObjectSet::Selected(result), destination, entry, false, MovementTerms::default(),
+                        ).map_err(|message| invalid(&message))?);
+                        return Ok(Instruction::Group(Program { instructions: vec![choice, movement] }));
+                    }
+                    _ => return Err(unsupported(value)),
+                }
+            }
+            S::PutInOwnersHand(items) => {
+                use source::PuttableInHand as Item;
+                let objects = items.iter().map(|item| match item {
+                    Item::Permanent(object) => Ok(ObjectSet::One(self.object(object)?)),
+                    Item::CardsInExile(cards) => self.exile_cards(cards),
+                    _ => Err(unsupported(item)),
+                }).collect::<Result<Vec<_>>>()?;
+                crate::movement::move_plain(ObjectSet::Union(objects), Destination::OwnersHand)
+            }
             S::PutOnBattlefield(items, flags) => {
+                use source::PuttableOnBattlefield as Item;
+                if let [item] = items.as_slice() {
+                    match item {
+                        Item::CardInGraveyard(card) | Item::CardInGraveyards(card) => {
+                            return self.action(
+                                &S::PutGraveyardCardOntoBattlefield(card.clone(), flags.clone()),
+                                actor,
+                            );
+                        }
+                        Item::ACardInGraveyards(cards) => {
+                            return self.choose_and_enter(self.grave_cards(cards)?, flags, actor);
+                        }
+                        Item::CardInHand(card) => {
+                            return self.action(
+                                &S::PutCardFromHandOnBattlefield((**card).clone(), flags.clone()),
+                                actor,
+                            );
+                        }
+                        Item::Trigger_ThatSacrificedCard => {
+                            return self.action(&S::PutTriggeredCardOntoBattlefield(flags.clone()), actor);
+                        }
+                        _ => {}
+                    }
+                }
                 let PlayerSet::One(player) = actor else {
                     return Err(invalid("a battlefield placement requires one actor"));
                 };
                 let (mut destination, entry) = self.move_entry(flags, player.clone())?;
-                let [source::PuttableOnBattlefield::AnyNumberOfGroupCardsInGraveyards(cards, group)] =
-                    items.as_slice()
-                else {
-                    return Err(unsupported(value));
+                let (cards, group, count) = match items.as_slice() {
+                    [Item::AnyNumberOfGroupCardsInGraveyards(cards, group)] => {
+                        (cards, group, Count::AnyNumber)
+                    }
+                    [Item::UptoNumberGroupCardsInGraveyards(amount, cards, group)] => {
+                        (cards, group, Count::UpTo(self.number(amount)?))
+                    }
+                    _ => {
+                        let objects = items.iter().map(|item| Ok(match item {
+                            Item::EachCardInExile(cards) => self.exile_cards(cards)?,
+                            Item::EachCardInGraveyards(cards) => self.grave_cards(cards)?,
+                            Item::EachCardOfTypeMilledThisWay(cards) => ObjectSet::Matching {
+                                objects: Box::new(self.this_way_set(Done::Milled, ObjectPhase::After, None)?),
+                                filter: self.library_filter(cards)?,
+                            },
+                            Item::TheTopCardOfLibrary => {
+                                self.library_slice(player.clone(), Expr::Constant(1), SequenceEnd::Top)
+                            }
+                            Item::TheTopNumberCardsOfPlayersLibrary(amount, library) => {
+                                self.library_slice(self.player(library)?, self.number(amount)?, SequenceEnd::Top)
+                            }
+                            Item::TheSpecificCardFromTheTopOfLibraryRevealedThisWay => self.found.clone()
+                                .ok_or_else(|| invalid("there is no found card in this scope"))?,
+                            Item::TheCardsOfTypeRevealedFromTheTopOfTheLibraryThisWay(cards) => ObjectSet::Matching {
+                                objects: Box::new(self.revealed_objects()?),
+                                filter: self.library_filter(cards)?,
+                            },
+                            _ => return Err(unsupported(item)),
+                        })).collect::<Result<Vec<_>>>()?;
+                        let objects = match objects.as_slice() {
+                            [one] => one.clone(),
+                            _ => ObjectSet::Union(objects),
+                        };
+                        let movement = crate::movement::move_to(
+                            objects,
+                            destination,
+                            entry,
+                            false,
+                            MovementTerms::default(),
+                        ).map_err(|message| invalid(&message))?;
+                        return Ok(self.effect(movement));
+                    }
                 };
                 let binding = SelectionId(0);
                 let cards = Self::own_graveyard(self.grave_cards(cards)?, player);
@@ -3640,7 +3792,7 @@ impl Context {
                         binding: binding.clone(),
                         chooser: SelectionChooser::Players(actor.clone()),
                         objects: cards,
-                        count: Count::AnyNumber,
+                        count,
                         constraints: self.group_constraints(group)?,
                     }],
                     action: Box::new(crate::movement::move_to(
@@ -3698,7 +3850,8 @@ impl Context {
             S::DiscardCard(card) => Operation::DiscardObjects {
                 objects: ObjectSet::One(self.hand_card(card)?),
             },
-            S::CreateTokensForEachPlayer(players, tokens, flags) => {
+            S::CreateTokensForEachPlayer(players, tokens, flags)
+            | S::ForEachPlayerCreateTokens(players, tokens, flags) => {
                 let players = self.players(players)?;
                 let create = S::CreateTokens(tokens.clone(), flags.clone());
                 return self.for_each_player(players, |context, _| context.action(&create, actor));
@@ -4713,8 +4866,7 @@ impl Context {
                     villainous: true,
                 }));
             }
-            S::EachPlayerCreatesTokens(players, tokens, flags)
-            | S::ForEachPlayerCreateTokens(players, tokens, flags) => {
+            S::EachPlayerCreatesTokens(players, tokens, flags) => {
                 let players = self.players(players)?;
                 let create = |context: &mut Self, players: &PlayerSet| {
                     Ok(context.effect(Operation::CreateTokens { players: players.clone(), tokens: tokens
@@ -6110,6 +6262,18 @@ impl Context {
         // Read these previously exported sequences with the same guards as
         // the current Source forms.
         use source::{Action as A, Condition as C, SearchLibraryAction as Search};
+        if let source::Actions::Targeted(targets, body) = value {
+            if let [source::Target::RememberEachTargetPlayer(players)] = targets.as_slice() {
+                if let source::Actions::ActionList(actions) = body.as_ref() {
+                    let mut with_note = vec![A::RememberPlayer(Box::new(source::Player::Ref_TargetPlayer))];
+                    with_note.extend_from_slice(actions);
+                    return self.actions(&source::Actions::Targeted(
+                        vec![source::Target::TargetPlayer(players.clone())],
+                        Box::new(source::Actions::ActionList(with_note)),
+                    ));
+                }
+            }
+        }
         if let source::Actions::ActionList(actions) = value {
             if let [A::MayAction(search), A::PutPermanentOnBottomOfOwnersLibrary(permanent), A::Shuffle] =
                 actions.as_slice()
@@ -6576,6 +6740,9 @@ impl Context {
             S::StackSpellsEffect(spells, effects) => {
                 self.stack_effect(self.spell_filter(spells)?, effects)
             }
+            S::Prismatic => self.reduced_ability(&S::CastEffect(
+                source::CastEffect::MaySpendManaAsThoughAnyTypeToCast,
+            )),
             S::CastEffect(rule) => self
                 .casting_rule(rule)
                 .map(Ability::Casting)
@@ -6874,20 +7041,37 @@ impl Context {
                 }
                 actions => self.spell_ability(actions),
             },
-            S::TriggerMayOnceEachTurn(trigger, actions) => {
-                use source::Actions as A;
-                let may = |list: &Vec<source::Action>| {
-                    A::ActionList(vec![source::Action::MayActions(list.clone())])
+            S::TriggerMayOnceEachTurn(trigger, actions)
+            | S::TriggerMayOnceEachTurnI(trigger, _, actions) => {
+                use source::{Action as Step, Actions as A};
+                let optional = |list: &[Step]| {
+                    // The trigger supplies the shared allowance. Recent Source
+                    // can repeat the limit on the action or payment itself.
+                    let steps = if let [Step::MayActionsOnceEachTurn(steps)] = list {
+                        steps.clone()
+                    } else {
+                        list.iter().map(|step| match step {
+                            Step::MayCostOnceEachTurn(cost) => Step::MustCost(cost.clone()),
+                            other => other.clone(),
+                        }).collect()
+                    };
+                    A::ActionList(vec![Step::MayActions(steps)])
                 };
                 let body = match actions.as_ref() {
-                    A::ActionList(list) => may(list),
+                    A::ActionList(list) => optional(list),
                     A::Targeted(targets, inner) => match inner.as_ref() {
-                        A::ActionList(list) => A::Targeted(targets.clone(), Box::new(may(list))),
+                        A::ActionList(list) => A::Targeted(targets.clone(), Box::new(optional(list))),
                         _ => return Err(unsupported(value)),
                     },
                     _ => return Err(unsupported(value)),
                 };
-                let mut ability = self.reduced_ability(&S::TriggerA(trigger.clone(), Box::new(body)))?;
+                let plain = match value {
+                    S::TriggerMayOnceEachTurnI(_, condition, _) => {
+                        S::TriggerI(trigger.clone(), condition.clone(), Box::new(body))
+                    }
+                    _ => S::TriggerA(trigger.clone(), Box::new(body)),
+                };
+                let mut ability = self.reduced_ability(&plain)?;
                 let Ability::Triggered { body, .. } = &mut ability else { unreachable!() };
                 let [Instruction::Optional { body: offered, .. }] = body.instructions.as_slice() else {
                     return Err(invalid("once-per-turn offer needs one optional action"));

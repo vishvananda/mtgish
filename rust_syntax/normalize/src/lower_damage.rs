@@ -9,7 +9,10 @@ impl Context {
     ) -> Result<()> {
         self.event = crate::semantics::event_bindings(event);
         let mut phase = event;
-        while let EventSpec::FirstEachTurn(inner) | EventSpec::Filtered { event: inner, .. } = phase {
+        while let EventSpec::FirstEachTurn(inner)
+        | EventSpec::Filtered { event: inner, .. }
+        | EventSpec::WithOtherObject { event: inner, .. } = phase
+        {
             phase = inner;
         }
         self.source_departure = matches!(phase, EventSpec::Object {
@@ -28,6 +31,10 @@ impl Context {
         self.damage_permanent_recipient = recipient_alias
             || legacy_damage_permanent_role(event) == Some(LegacyPermanentRef::Recipient);
         self.state_subject = match trigger {
+            source::Trigger::AtTheBeginningOfAPlayersUpkeepRememberingPermanent(..)
+            | source::Trigger::AtTheBeginningOfAPlayersEndStepRememberingPermanent(..) => {
+                Some(ObjectRef::EventOther)
+            }
             source::Trigger::WhenAPermanentHasNumberCountersOfType(objects, _, _) => {
                 match objects.as_ref() {
                     source::Permanents::SinglePermanent(object) => Some(self.object(object)?),

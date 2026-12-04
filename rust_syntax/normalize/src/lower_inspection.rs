@@ -424,6 +424,9 @@ impl Context {
                     None,
                 ))
             }
+            S::MayRevealUptoNumberCards(n, f) => {
+                choice = Some((self.library_filter(f)?, Count::UpTo(self.number(n)?), true, None, None));
+            }
             S::RevealACardOfType(f) => {
                 choice = Some((self.card_filter(f)?, count(one(), false), true, None, None))
             }
@@ -501,6 +504,7 @@ impl Context {
                 ))
             }
             S::PutAGenericCardOnTopOfLibrary
+            | S::MayPutAGenericCardOnTopOfLibrary
             | S::PutAGenericCardOnBottomOfLibrary
             | S::PutAnyNumberOfGenericCardsOnBottomOfLibraryAnyOrder
             | S::PutUptoNumberGenericCardsOnTopOfLibraryInAnyOrder(_) => {
@@ -509,6 +513,7 @@ impl Context {
                     S::PutUptoNumberGenericCardsOnTopOfLibraryInAnyOrder(n) => {
                         Count::UpTo(self.number(n)?)
                     }
+                    S::MayPutAGenericCardOnTopOfLibrary => Count::UpTo(one()),
                     _ => count(one(), false),
                 };
                 let end = if matches!(

@@ -1113,6 +1113,8 @@ pub enum PlayerEffect {
   MayCastSpellsFromAmongCardsInPlayersGraveyard(Box<Spells>, Box<CardsInGraveyards>, Box<Player>),
   MayPlayALandOrCastASpellFromTheirGraveyardOfEachPermanentTypeDuringPlayersTurn(Box<Player>),
   SpellsAndAbilitiesTheyCantCantCauseThemToSearchTheirLibrary,
+  MayCastSpellsFromTopOfLibraryWithEffect(Box<Spells>, Vec<SpellEffect>),
+  MayCastASpellFromGraveyardIntoExileAndMaySpendManaAsThoughAnyColorToCastOnce(Box<Spells>, Box<Player>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -3500,6 +3502,7 @@ pub enum CostReductionSymbol {
   CostReduceB,
   CostReduceR,
   CostReduceG,
+  #[serde(alias = "ManaCostGeneric")]
   CostReduceGeneric(i32),
 }
 
@@ -3943,6 +3946,7 @@ pub enum Cards {
   ControlledByAPlayer(Box<Players>),
   TheChosenLibraryFilter,
   TotalPowerAndToughnessIs(Box<Comparison>),
+  InAPlayersGraveyard(Box<Players>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -4325,6 +4329,7 @@ pub enum Permanents {
   IsHarnessed,
   SharesANameWithCardInPlayersGraveyard(Box<Cards>, Box<Player>),
   WasCast,
+  IsSubtype(SubType),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -5677,6 +5682,8 @@ pub enum Spells {
   WasntCastFromTheirHand,
   WouldDestroyAPermanent(Box<Permanents>),
   SharesANameWithSpell(Box<Spell>),
+  DoesntShareANameWithACardInPlayersLibrary(Box<Player>),
+  SharesAColorWithACardInPlayersGraveyard(Box<Cards>, Box<Player>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -7195,6 +7202,7 @@ pub enum RevealTheTopNumberCardsOfLibraryAction {
   PutUptoNumberCardsOfTypeIntoHand(Box<GameNumber>, Box<Cards>),
   SeperateThoseCardsIntoTwoPiles,
   SacrificePermanent(Box<Permanent>),
+  LoseLife(Box<GameNumber>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -8213,7 +8221,7 @@ pub enum Action {
   ConjureADuplicateOfEachPermanentOntoTheBattlefield(Box<Permanents>, Vec<EnterFlag>),
   ConjureADuplicateOfPermanentOntoTheBattlefield(Box<Permanent>, Vec<EnterFlag>),
   ConjureADuplicateOfSpellCardOntoTheBattlefield(Box<Spell>, Vec<EnterFlag>),
-  ConjureARandomCardFromSpellBookIntoExile(SpellBookName, Vec<ExileFlag>),
+  ConjureARandomCardFromSpellBookIntoExile(SpellBookName, #[serde(default)] Vec<ExileFlag>),
   ConjureARandomCardFromSpellBookIntoHand(SpellBookName),
   ConjureARandomCardFromSpellBookOntoBattlefield(SpellBookName, Vec<EnterFlag>),
   ConjureARandomCardFromSpellbookIntoTheTopNumberCardsOfLibrary(SpellBookName, Box<GameNumber>),
@@ -8932,7 +8940,7 @@ pub enum Action {
   RevealCardFromOutsideGameAndPutInHandOrPutAnExiledCardInOwnersHand(Box<Cards>, CardsInExile),
   RevealCardsFromTheTopOfLibraryUntilACardOfTypeIsRevealedNEW(Box<CardsInLibrary>),
   RevealCardsFromTheTopOfLibraryUntilACardOfTypeIsRevealed(Box<Cards>, Vec<RevealTheTopNumberCardsOfLibraryAction>),
-  RevealCardsFromTheTopOfLibraryUntilACardOfTypeIsRevealedOrUntilNumberCardsAreRevealed(Box<Cards>, Box<GameNumber>, Vec<RevealTheTopNumberCardsOfLibraryAction>),
+  RevealCardsFromTheTopOfLibraryUntilACardOfTypeIsRevealedOrUntilNumberCardsAreRevealed(Box<Cards>, Box<GameNumber>, #[serde(default)] Vec<RevealTheTopNumberCardsOfLibraryAction>),
   RevealCardsFromTheTopOfLibraryUntilANumberOfCardsOfTypeAreRevealed(Box<GameNumber>, Box<Cards>, Vec<RevealTheTopNumberCardsOfLibraryAction>),
   RevealCardsFromTheTopOfPlanarDeckUntilRevealAPlaneCardThenChaosEnsuresOnThatPlaneThenPutAllCardsOnBottomInAnyOrder,
   RevealCardsFromTheTopOfPlanarDeckUntilRevealAPlaneCardThenPlaneswalkToItWhileNotPlaneswalkingAwayAndPutTheRestOnBottomInAnyOrder,
@@ -9184,6 +9192,14 @@ pub enum Action {
   RevealHandAndPlayerChoosesACardToPutOnBattlefield(Box<Player>, Box<Cards>, Vec<EnterFlag>),
   SecretlyChooseANumberBetweenThatHasntBeenChosen(i32, i32),
   PutOnBattlefield(Vec<PuttableOnBattlefield>, Vec<EnterFlag>),
+  PutTheTopNumberCardsOfPlayersLibraryOntoBattlefieldAsFaceDownArtifactCreatures(Box<GameNumber>, PT, CreatureType),
+  ConjureARandomCardFromSpellBookIntoExileFaceDown(SpellBookName),
+  PutEachExiledCardOntoTheBattlefieldFaceDownAsAnArtifactCreature(CardsInExile, PT, CreatureType),
+  PutEachCardOfTypeMilledThisWayOntoTheBattlefieldAsFaceDownArtifactCreatures(Box<Cards>, PT, CreatureType),
+  PutEachGraveyardCardOntoBattlefieldFaceDownAsAnArtifactCreature(Box<CardsInGraveyards>, Vec<EnterFlag>, PT, CreatureType),
+  ReducePlayersSpeed(Box<Player>, Box<GameNumber>),
+  AcceptARandomOffer(String),
+  AcceptARandomCondition(String),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]

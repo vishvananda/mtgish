@@ -102,7 +102,7 @@ fn base_forms(name: &str, args: &serde_json::Value) -> Option<Vec<Base>> {
             }]);
         }
         let form = match wrapper["variant"].as_str()? {
-            "CardInGraveyard" => "PutGraveyardCardOntoBattlefield",
+            "CardInGraveyard" | "CardInGraveyards" => "PutGraveyardCardOntoBattlefield",
             "CardInHand" => "PutCardFromHandOnBattlefield",
             "TheTopCardOfLibrary" => "PutTopOfLibraryOnBattlefield",
             _ => return None,

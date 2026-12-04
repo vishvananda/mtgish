@@ -332,6 +332,12 @@ impl Context {
                 from: None,
                 to: EventZone::Battlefield,
             },
+            S::WhenAPermanentDiesRememberingPermanent(objects, other) => {
+                return self.reduced_trigger(&S::WithOtherPermanent(
+                    Box::new(S::WhenAPermanentDies(objects.clone())),
+                    other.clone(),
+                ));
+            }
             S::WhenAPermanentDies(objects) => EventSpec::ZoneChange {
                 objects: self.filter(objects)?,
                 from: Some(EventZone::Battlefield),
@@ -411,6 +417,15 @@ impl Context {
                 players: PlayerSet::All,
                 spells: self.spell_filter(spells)?,
             },
+            S::AtTheBeginningOfAPlayersUpkeepRememberingPermanent(players, object)
+            | S::AtTheBeginningOfAPlayersEndStepRememberingPermanent(players, object) => {
+                let event = if matches!(value, S::AtTheBeginningOfAPlayersUpkeepRememberingPermanent(..)) {
+                    S::AtTheBeginningOfAPlayersUpkeep(players.clone())
+                } else {
+                    S::AtTheBeginningOfAPlayersEndStep(players.clone())
+                };
+                return self.reduced_trigger(&S::WithOtherPermanent(Box::new(event), object.clone()));
+            }
             S::AtTheBeginningOfAPlayersUpkeep(players)
             | S::AtTheBeginningOfAPlayersDrawStep(players)
             | S::AtTheBeginningOfAPlayersEndStep(players)

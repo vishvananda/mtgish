@@ -30,7 +30,7 @@ fn retag(value: &mut serde_json::Value, rename: &impl Fn(&str) -> Option<&'stati
 
 /// Forms that say what becomes of the event, so a body using one is explicit.
 /// A regeneration shield belongs here because it applies to the event itself.
-const EVENT_FORMS: [&str; 42] = [
+const EVENT_FORMS: &[&str] = &[
     "SkipThisTurn",
     "SkipThisDrawStep",
     "EntersTapped",
@@ -51,6 +51,7 @@ const EVENT_FORMS: [&str; 42] = [
     "WouldProduceMana_ReplaceType",
     "WouldProduceMana_ReplaceColorWithTheChosenColor",
     "WouldProduceMana_ReplaceColor",
+    "WouldProduceMana_ReplaceTypeChoice",
     "EntersWithLayerEffect",
     "EntersWithLayerEffectOfChoice",
     "RollThatManyPlusOneAndIgnoreLowestInstead",
@@ -418,10 +419,22 @@ impl Context {
             }
             "WouldProduceMana_ReplaceColor" => {
                 let color: source::Color = decode_step(args)?;
-                vec![EventChange::ReplaceColoredMana(ManaProduction::Amount {
-                    color: casting_color(&color)?,
-                    amount: Expr::Constant(1),
-                })]
+                let mana = if matches!(color, source::Color::TheChosenColor) {
+                    self.mana_production(&source::ManaProduce::ManaOfTheChosenColor)?
+                } else {
+                    ManaProduction::Amount {
+                        color: casting_color(&color)?,
+                        amount: Expr::Constant(1),
+                    }
+                };
+                vec![EventChange::ReplaceColoredMana(mana)]
+            }
+            "WouldProduceMana_ReplaceTypeChoice" => {
+                let choices: Vec<source::TypeChoice> = decode_step(args)?;
+                let options = choices.iter().map(|source::TypeChoice::TypeChoice(sources, mana)| {
+                    self.mana_replacement_choice(sources, mana)
+                }).collect::<Result<Vec<_>>>()?;
+                vec![EventChange::ReplaceManaChoices(options)]
             }
             "EntersWithLayerEffect" => {
                 let effects = args
@@ -839,15 +852,23 @@ impl Context {
         Ok(body)
     }
 
+    fn mana_replacement_choice(
+        &self,
+        sources: &source::Permanents,
+        mana: &source::ManaProduce,
+    ) -> Result<ManaReplacementOption> {
+        let ManaProduction::Amount { color, amount: Expr::Constant(1) } = self.mana_production(mana)? else {
+            return Err(invalid("a source-conditioned mana replacement needs a single fixed mana type"));
+        };
+        Ok(ManaReplacementOption { sources: self.filter(sources)?, color })
+    }
+
     /// Every `Rule::Replace...` over a would-be event has one shape: event and body.
     fn replacement_rule(&mut self, value: &source::Rule) -> Option<Result<Ability>> {
         if let source::Rule::ReplaceWouldProduceManaBySource(options) = value {
             return Some((|| {
                 let options = options.iter().map(|(sources, mana)| {
-                    let ManaProduction::Amount { color, amount: Expr::Constant(1) } = self.mana_production(mana)? else {
-                        return Err(invalid("a source-conditioned mana replacement needs a single fixed mana type"));
-                    };
-                    Ok(ManaReplacementOption { sources: self.filter(sources)?, color })
+                    self.mana_replacement_choice(sources, mana)
                 }).collect::<Result<Vec<_>>>()?;
                 Ok(Ability::Replacement {
                     active: ReplacementActive::Battlefield,

@@ -30,6 +30,12 @@ impl Context {
         if matches!(value, source::Cards::TheChosenLibraryFilter) {
             return Ok(ObjectFilter::ChosenFilter);
         }
+        if let source::Cards::InAPlayersGraveyard(players) = value {
+            return Ok(ObjectFilter::InZone(ZoneScope::Players {
+                zone: EventZone::Graveyard,
+                players: self.players(players)?,
+            }));
+        }
         if let source::Cards::SharesANameWithAnExiled(cards) = value {
             return Ok(ObjectFilter::SharesNameWithAny(Box::new(
                 self.exile_cards(cards)?,
@@ -76,6 +82,9 @@ impl Context {
             source::CardsInGraveyards::InTheGraveyardPileChosenThisWay
             | source::CardsInGraveyards::InTheGraveyardPileNotChosenThisWay => {
                 Ok(ObjectFilter::InSet(Box::new(self.grave_cards(value)?)))
+            }
+            source::CardsInGraveyards::WasAttachedToPermanent(permanent) => {
+                Ok(ObjectFilter::WasAttachedTo(self.object(permanent)?))
             }
             source::CardsInGraveyards::WasAttachedToDeadPermanent => {
                 Ok(ObjectFilter::WasAttachedTo(self.dead_object()?))
