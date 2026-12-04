@@ -471,6 +471,8 @@
 
     "Recruit": "",
     "AbandonScheme(ThisScheme)": "",
+    "AcceptARandomCondition({{OFFERER}})": "",
+    "AcceptARandomOffer({{OFFERER}})": "",
     "ActivateAManaAbilityOfEachPermanentAndLoseUnspentMana({{PERMANENTS}})": "",
     "Adapt({{NUMBER}})": "",
     "AddCombinationMana(AnyColorManaSymbolInTheCardRevealedThisWay, {{NUMBER}})": "",

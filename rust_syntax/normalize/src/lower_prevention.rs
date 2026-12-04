@@ -445,7 +445,10 @@ impl Context {
                 actions,
             ) => {
                 let sources = self.filter(p)?;
-                return self.prevented_reflexive(Some(sources), actions);
+                let outer = self.state_subject.replace(ObjectRef::Damage(DamageSubject::Source));
+                let result = self.prevented_reflexive(Some(sources), actions);
+                self.state_subject = outer;
+                return result;
             }
             S::Reflexive_RemoveCounters_WhenOneOrMoreAreRemovedThisWay(removals, actions) => {
                 let actor = PlayerSet::One(self.player(&source::Player::You)?);
@@ -521,6 +524,9 @@ impl Context {
     ) -> Result<Program> {
         let mut child = self.clone();
         child.event = crate::semantics::replacement_bindings(event);
+        child.ambiguous_damage_permanent = false;
+        child.damage_permanent_recipient = false;
+        child.state_subject = None;
         let body = child.prevention_actions(actions)?;
         self.result = child.result;
         Ok(body)

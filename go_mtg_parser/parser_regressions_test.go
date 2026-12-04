@@ -142,7 +142,7 @@ func TestParserSemanticRegressions(t *testing.T) {
 		{"Ionize", []string{"Player(ControllerOfSpell(Ref_TargetSpell))"}, []string{"Player(ControllerOfSpell(ThisSpell))"}},
 		{"Mindswipe", []string{"PlayerMayCost(ControllerOfSpell(Ref_TargetSpell),"}, []string{"PlayerMayCost(ControllerOfSpell(ThisSpell),"}},
 		{"Gutter Grime", nil, []string{"SinglePermanent(ThisPermanent)), TheTotalNumberOfCountersOfTypeAmongPermanents(SlimeCounter, SinglePermanent(ThePermanentThatCreatedIt))"}},
-		{"The Master, Gallifrey's End", []string{"PlayerAction(You, CreateTokens([TokenCopyOfExiledCard"}, nil},
+		{"The Master, Gallifrey's End", []string{"FaceAVillianousChoice", "LoseLife(Integer(4))", "CreateTokens([TokenCopyOfExiledCard"}, nil},
 		{"Toralf, God of Fury // Toralf's Hammer", []string{"TapPermanent(ThisPermanent)", "UnattachPermanent(ThisGuest)", "PermanentDealsDamage(ThisGuest, Integer(3), Ref_AnyTarget)", "PutPermanentIntoItsOwnersHand(ThisGuest)"}, []string{"PermanentDealsDamage(ThisPermanent, Integer(3), Ref_AnyTarget)"}},
 		{"Razor Boomerang", []string{"TapPermanent(ThisPermanent)", "UnattachPermanent(ThisGuest)", "PermanentDealsDamage(ThisGuest, Integer(1), Ref_AnyTarget)", "PutPermanentIntoItsOwnersHand(ThisGuest)"}, []string{"PermanentDealsDamage(ThisPermanent, Integer(1), Ref_AnyTarget)"}},
 		{"Offering to Asha", []string{"Unless(CostWasPaid, [CounterSpell(Ref_TargetSpell)]), GainLife(Integer(4))"}, nil},

@@ -26,11 +26,15 @@ impl Context {
                 ..
             }
         );
-        let recipient_alias = legacy_damage_recipient_alias(trigger, actions);
-        self.ambiguous_damage_permanent = legacy_damage_ambiguity(event) && !recipient_alias;
-        self.damage_permanent_recipient = recipient_alias
+        let permanent_alias = legacy_damage_permanent_alias(trigger, actions);
+        self.ambiguous_damage_permanent =
+            legacy_damage_ambiguity(event) && permanent_alias.is_none();
+        self.damage_permanent_recipient = permanent_alias == Some(LegacyPermanentRef::Recipient)
             || legacy_damage_permanent_role(event) == Some(LegacyPermanentRef::Recipient);
         self.state_subject = match trigger {
+            _ if permanent_alias == Some(LegacyPermanentRef::Subject) => {
+                Some(ObjectRef::Damage(DamageSubject::Source))
+            }
             source::Trigger::AtTheBeginningOfAPlayersUpkeepRememberingPermanent(..)
             | source::Trigger::AtTheBeginningOfAPlayersEndStepRememberingPermanent(..) => {
                 Some(ObjectRef::EventOther)
@@ -386,10 +390,6 @@ fn legacy_damage_ambiguity(event: &EventSpec) -> bool {
     }
 }
 
-// Verified production at english_grammar.json5's "Whenever a [creature type]
-// you control deals damage to a creature, that [type] deals that much damage
-// to that creature's controller". The two legacy aliases name different roles.
-// Match its typed output, with arbitrary source/recipient predicates; no names.
 /// "Deals combat damage to its owner": the owner is the owner of what deals it.
 fn owner_of_damage_source(players: PlayerSet) -> PlayerSet {
     match players {
@@ -401,9 +401,16 @@ fn owner_of_damage_source(players: PlayerSet) -> PlayerSet {
     }
 }
 
-fn legacy_damage_recipient_alias(trigger: &source::Trigger, actions: &source::Actions) -> bool {
+// The two Source spellings of "that [type] deals that much damage to that
+// creature's controller" identify the source and the damaged creature.
+fn legacy_damage_permanent_alias(
+    trigger: &source::Trigger,
+    actions: &source::Actions,
+) -> Option<LegacyPermanentRef> {
+    use source::Permanent as P;
+    use LegacyPermanentRef::{Recipient, Subject};
     if let source::Trigger::WithOtherPermanent(trigger, _) = trigger {
-        return legacy_damage_recipient_alias(trigger, actions);
+        return legacy_damage_permanent_alias(trigger, actions);
     }
     // A source that deals damage needn't be a permanent: this is what was dealt it.
     if matches!(
@@ -411,24 +418,34 @@ fn legacy_damage_recipient_alias(trigger: &source::Trigger, actions: &source::Ac
         source::Trigger::WhenASourceDealsNoncombatDamageToAPermanent(..)
             | source::Trigger::WhenASourceDealsAnAmountOfNoncombatDamageToAPermanent(..)
     ) {
-        return true;
+        return Some(Recipient);
     }
     if !matches!(
         trigger,
         source::Trigger::WhenAPermanentDealsDamageToAPermanent(..)
     ) {
-        return false;
+        return None;
     }
     let source::Actions::ActionList(actions) = actions else {
-        return false;
+        return None;
     };
     let [source::Action::PermanentDealsDamage(object, amount, recipient)] = actions.as_slice()
     else {
-        return false;
+        return None;
     };
-    matches!((object.as_ref(), amount.as_ref(), recipient.as_ref()),
-        (source::Permanent::Trigger_ThatCreature, source::GameNumber::Trigger_ThatMuch,
-         source::DamageRecipient::Player(player)) if matches!(player.as_ref(), source::Player::ControllerOfPermanent(p) if matches!(p.as_ref(), source::Permanent::Trigger_ThatPermanent)))
+    let (source::GameNumber::Trigger_ThatMuch, source::DamageRecipient::Player(player)) =
+        (amount.as_ref(), recipient.as_ref())
+    else {
+        return None;
+    };
+    let source::Player::ControllerOfPermanent(controlled) = player.as_ref() else {
+        return None;
+    };
+    match (object.as_ref(), controlled.as_ref()) {
+        (P::Trigger_ThatPermanent, P::Trigger_ThatOtherPermanent) => Some(Subject),
+        (P::Trigger_ThatCreature, P::Trigger_ThatPermanent) => Some(Recipient),
+        _ => None,
+    }
 }
 
 // This legacy name is the recipient in the combat-to-permanent templates,

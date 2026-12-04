@@ -238,3 +238,36 @@ changes and retains the older wire descriptors.
 The single decode failure in the fork regeneration is the Hela preview.
 The unchanged raw export also has the Temple of Khonshu decoding failure.
 The frozen export retains the Last Rites positional decoding failure.
+
+## Published Source compatibility and removed parser overrides
+
+The decoder and lowerer now accept the original December Source for Greatbow
+Doyen, Judgment of Alexander, Stronghold Gambit, Transcendent Archaic,
+Treacherous Urge, and Zara, Renegade Recruiter. The regression fixture copies
+those six rows verbatim from the upstream export. The parser rules for all
+six are back to their upstream forms.
+
+The hand effects retain the public reveal or private look, and run the
+entry follow-ups only after the chosen card reaches the battlefield.
+Stronghold Gambit keeps all choices hidden until the reveal pass.
+Transcendent Archaic checks the actual result of the optional draw before
+discarding. Greatbow Doyen and Judgment of Alexander use the roles encoded
+by their enclosing damage events.
+
+Another 31 records regenerate byte for byte as upstream Source. Davriel's
+named offer and condition selectors use the table in the adapter. The
+Midnight Crusader Shuttle override keeps the target-reference correction
+and uses upstream's actor binding. These 32 additional changes yield
+equivalent Oracle IR. Nine match directly and 23 match after semantic
+normalization. The regenerated corpus has 350 records with Source different
+from the published export.
+
+| Corpus | Source decode failures | Lowering failures | IR validation failures |
+| --- | ---: | ---: | ---: |
+| Exact published `20261203.2` Source | 2 | 9 | 0 |
+| Fork regeneration of all 33,673 records | 1 | 0 | 0 |
+
+All 399 focused Rust tests passed. The Go suite retains the same 25
+failing top-level tests as the previous regeneration. The restored Davriel
+rule passes its Source check and the literal audit has a review for the
+symbolic form.

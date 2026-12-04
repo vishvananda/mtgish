@@ -122,7 +122,16 @@ pub fn source_key(value: ProgramRef<'_>) -> String {
 pub fn rewrite(value: ProgramRef<'_>) -> Option<InstructionRecipe> {
     match value {
         ProgramRef::Action(a) => generated_action(a),
-        ProgramRef::Actions(a) => generated_program(a),
+        ProgramRef::Actions(a) => {
+            if let source::Actions::ActionList(actions) = a {
+                if let Some(expanded) = expand_published_sequence(actions) {
+                    return Some(InstructionRecipe::Sequence(
+                        expanded.iter().map(action_tree).collect(),
+                    ));
+                }
+            }
+            generated_program(a)
+        }
     }
 }
 pub fn action_tree(value: &source::Action) -> InstructionRecipe {
@@ -142,7 +151,118 @@ fn has_row(value: &source::Action) -> bool {
     crate::primitive_spec::lookup(&format!("Action::{variant}")).is_some()
 }
 pub fn program_tree(value: &source::Actions) -> InstructionRecipe {
-    generated_program(value)
+    rewrite(ProgramRef::Actions(value))
         .unwrap_or_else(|| InstructionRecipe::Source(ProgramSource::Actions(value.clone())))
+}
+
+/// Expand bundled Source actions before the recipe binder assigns result slots.
+fn expand_published_sequence(actions: &[source::Action]) -> Option<Vec<source::Action>> {
+    use source::{Action as A, CardInHand as H, Condition as C, Player as P, Players as Ps};
+    let (first, rest) = actions.split_first()?;
+    match (first, rest) {
+        (
+            A::EachPlayerChoosesACardInHand(choosers),
+            [A::EachPlayerAction(revealers, reveal), tail @ ..],
+        ) if matches!(
+            reveal.as_ref(),
+            A::RevealCardFromHand(H::TheCardInHandChosenThisWay)
+        ) && serde_json::to_value(choosers).ok() == serde_json::to_value(revealers).ok() =>
+        {
+            // Every card is chosen privately before the separate reveal pass.
+            let choice = A::SecretlyChooseACardInHand(Box::new(source::CardsInHand::AnyCard));
+            let mut actions = vec![
+                A::EachPlayerAction(choosers.clone(), Box::new(choice)),
+                A::EachPlayerAction(revealers.clone(), Box::new(A::RevealTheSecretlyChosenCard)),
+            ];
+            actions.extend_from_slice(tail);
+            Some(actions)
+        }
+        (A::MayActions(draw), [A::If(condition, followup), tail @ ..])
+            if matches!(draw.as_slice(), [A::DrawNumberCards(_)])
+                && matches!(condition, C::PlayerPassesFilter(player, filter)
+                    if matches!(player.as_ref(), P::You)
+                        && matches!(filter.as_ref(), Ps::DrewACardThisWay)) =>
+        {
+            // Keep the conditional in the scope of the draw's actual receipt,
+            // which only exists if the controller took the optional action.
+            let mut optional = draw.clone();
+            optional.push(A::Unless(C::ACardWasntDrawnThisWay, followup.clone()));
+            let mut actions = vec![A::MayActions(optional)];
+            actions.extend_from_slice(tail);
+            Some(actions)
+        }
+        (A::PlayerAction(owner, action), _) => {
+            let A::RevealHandAndPlayerMayChooseACardToPutOnBattlefield(chooser, cards, flags) =
+                action.as_ref()
+            else {
+                return None;
+            };
+            let reveal = A::PlayerAction(owner.clone(), Box::new(A::RevealHand));
+            Some(expand_hand_placement(
+                reveal, owner, chooser, cards, flags, rest,
+            ))
+        }
+        (A::LookAtPlayersHandAndMayChooseACardToPutOnBattlefield(owner, cards, flags), _) => {
+            let look = A::LookAtPlayersHand(owner.clone());
+            Some(expand_hand_placement(
+                look,
+                owner,
+                &P::You,
+                cards,
+                flags,
+                rest,
+            ))
+        }
+        _ => None,
+    }
+}
+
+fn expand_hand_placement(
+    observation: source::Action,
+    owner: &source::Player,
+    chooser: &source::Player,
+    cards: &source::Cards,
+    flags: &[source::EnterFlag],
+    rest: &[source::Action],
+) -> Vec<source::Action> {
+    use source::{Action as A, CardInHand as H, Condition as C};
+    let dependent = rest
+        .iter()
+        .take_while(|action| hand_placement_followup(action))
+        .count();
+    let mut optional = vec![
+        A::ChooseACardFromPlayersRevealedHand(Box::new(cards.clone()), Box::new(owner.clone())),
+        A::PutCardFromHandOnBattlefield(H::TheCardInHandChosenThisWay, flags.to_vec()),
+    ];
+    if dependent != 0 {
+        optional.push(A::If(
+            C::APermanentWasPutOntoBattlefieldThisWay,
+            rest[..dependent].to_vec(),
+        ));
+    }
+    let mut actions = vec![
+        observation,
+        A::PlayerMayActions(Box::new(chooser.clone()), optional),
+    ];
+    actions.extend_from_slice(&rest[dependent..]);
+    actions
+}
+
+fn hand_placement_followup(action: &source::Action) -> bool {
+    use source::{Action as A, Actions, Permanent};
+    let placed =
+        |object: &Permanent| matches!(object, Permanent::ThePermanentPutOnTheBattlefieldThisWay);
+    match action {
+        A::CreatePermanentLayerEffect(object, _) => placed(object),
+        A::CreateFutureTrigger(_, body) => matches!(
+            body.as_ref(),
+            Actions::ActionList(actions) if matches!(
+                actions.as_slice(),
+                [A::SacrificePermanent(object) | A::PutPermanentIntoItsOwnersHand(object)]
+                    if placed(object)
+            )
+        ),
+        _ => false,
+    }
 }
 include!(concat!(env!("OUT_DIR"), "/pipeline_programs.rs"));

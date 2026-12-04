@@ -1,21 +1,21 @@
-/// MTGish may publish the two selections symbolically. Share the exact
-/// offer and condition table with the producer instead of defining their
-/// rule bodies a second time.
+/// Resolve MTGish's symbolic Davriel offer and condition through the adapter's table.
 fn davriel_offers_and_conditions() -> Result<&'static [source::Action; 2]> {
-    use std::{collections::BTreeMap, sync::OnceLock};
+    use std::sync::OnceLock;
     static PROGRAM: OnceLock<std::result::Result<[source::Action; 2], String>> = OnceLock::new();
-    PROGRAM.get_or_init(|| {
-        let grammar: BTreeMap<String, BTreeMap<String, String>> = serde_json::from_str(include_str!(
-            "../../../grammars/english_grammar-davriel.json5"
-        )).map_err(|error| error.to_string())?;
-        let program = grammar.get("{{DavrielSelections}}")
-            .and_then(|rows| rows.get("Accept one of Davriel's offers, then accept one of Davriel's conditions"))
-            .ok_or_else(|| "Davriel's selection table is missing".to_owned())?;
-        let source::Actions::ActionList(actions) = ron::from_str(program).map_err(|error| error.to_string())? else {
-            return Err("Davriel's selection table must be an action list".into());
-        };
-        actions.try_into().map_err(|_| "Davriel's selection table requires offers and conditions".into())
-    }).as_ref().map_err(|error| invalid(error))
+    PROGRAM
+        .get_or_init(|| {
+            let source::Actions::ActionList(actions) =
+                ron::from_str(include_str!("davriel_selections.ron"))
+                    .map_err(|error| error.to_string())?
+            else {
+                return Err("Davriel's selection table must be an action list".into());
+            };
+            actions
+                .try_into()
+                .map_err(|_| "Davriel's selection table requires offers and conditions".into())
+        })
+        .as_ref()
+        .map_err(|error| invalid(error))
 }
 
 // `Named` forms are built from the inspected source tree, so every enum variant
