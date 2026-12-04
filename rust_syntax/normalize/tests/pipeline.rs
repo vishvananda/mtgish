@@ -2950,8 +2950,10 @@ fn moves_name_the_owners_choice_and_the_depth_under_cards() {
     let choice = ability_json("SpellActions(Targeted([TargetSpell(AnySpell)],ActionList([ReturnSpellToTopOrBottomOfLibrary(Ref_TargetSpell)])))");
     assert!(choice.contains("\"position\":{\"TopOrBottom\""), "{choice}");
     let under = ability_json("SpellActions(Targeted([TargetPermanent(IsCardtype(Creature))],ActionList([PutPermanentInOwnersLibraryBeneathNumberCards(Ref_TargetPermanent,Integer(2))])))");
-    assert!(under.contains("\"position\":{\"FromTop\""), "{under}");
-    assert!(under.contains("\"kind\":\"Add\""), "{under}");
+    assert!(
+        under.contains("\"position\":{\"FromTop\":{\"kind\":\"Constant\",\"args\":3}}"),
+        "{under}"
+    );
 }
 
 #[test]
@@ -3160,10 +3162,43 @@ fn a_play_permission_keeps_its_terms() {
     assert!(text.contains(r#""during":{"kind":"One""#), "{text}");
     let text = ability_json("SpellActions(ActionList([Exile([TheTopCardOfLibrary], []), CreatePlayerEffectUntil(You, [MayPlayOneCardFromAmongExiled(TheCardsExiledThisWay)], UntilEndOfTurn)]))");
     assert!(text.contains(r#""Total":1"#), "{text}");
-    assert!(text.contains(r#""from":"Exile""#), "{text}");
+    assert!(text.contains(r#""origins":["Exile"]"#), "{text}");
     let text = ability_json("PlayerEffect(You, [MayCastSpellsFromGraveyardForAdditionalCostWithEffect(IsCardtype(Creature), You, Forage, [EntersWithACounter(FinalityCounter)])])");
     assert!(text.contains(r#""Additional":{"kind":"Cost""#), "{text}");
     assert!(text.contains("EntersWithACounter"), "{text}");
+}
+
+#[test]
+fn north_star_grants_one_mana_cost_payment_permission() {
+    let line = include_str!("fixtures/pipeline_generated.ronl")
+        .lines()
+        .find(|line| line.starts_with("Card(Name: \"North Star\","))
+        .unwrap();
+    let card = pipeline::finalize(&ron::from_str(line).unwrap()).unwrap();
+    let [Ability::Activated { body, .. }] = card.abilities.as_slice() else {
+        panic!("expected North Star's activated ability");
+    };
+    assert!(matches!(
+        body.instructions.as_slice(),
+        [Instruction::Effect {
+            operation: Operation::CreateContinuousEffect {
+                affected: EffectSubjects::Players(PlayerSet::One(PlayerRef::AbilityController)),
+                changes,
+                duration: Duration::EndOfTurn,
+                evaluation: EffectEvaluation::LiveObjects,
+                ..
+            },
+            ..
+        }] if matches!(
+            changes.as_slice(),
+            [Change::PlayerRule(PlayerRule::SpendManaAsLimited {
+                spend_as: SpendAs::AnyType,
+                on: ManaPayment::Spells(ObjectFilter::Any),
+                component: ManaPaymentComponent::ManaCost,
+                uses: 1,
+            })]
+        )
+    ));
 }
 
 #[test]

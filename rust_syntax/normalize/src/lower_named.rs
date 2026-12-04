@@ -933,7 +933,11 @@ impl Context {
             .perpetual(value, operands.first())
             .unwrap_or_else(|| crate::semantics::reduce_action(actor.clone(), name, operands));
         self.note_yield(&operation, &result);
+        if matches!(operation, Operation::DraftFromSpellbook { .. }) {
+            self.to_hand = Some(result.clone());
+        }
         if let Operation::ChooseObjects { player, .. } = &operation {
+            self.permanent_choice_pair = None;
             self.picks.push((Some(player.clone()), result.clone()));
         }
         if crate::semantics::singular_operation(&operation, |_| false) {

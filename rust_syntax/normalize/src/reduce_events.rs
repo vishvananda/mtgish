@@ -117,7 +117,8 @@ fn reduce_event_number(form: &str, operands: &[Operand]) -> Option<Expr> {
         }),
         ("CurrentStake", []) => value(G::Stake),
         ("TheWinningBid", []) => value(G::WinningBid),
-        ("TheLifePaid" | "WhenAPlayerPaysLife_AmountOfLifePaid", []) => value(G::LifePaid),
+        ("TheLifePaid", []) => Some(Expr::EntryLifePaid(ObjectRef::Source)),
+        ("WhenAPlayerPaysLife_AmountOfLifePaid", []) => value(G::LifePaid),
         ("LifeLostThisWay", _) => value(G::LifeLostThisWay),
         ("AmountOfManaPaidThisWay", _) => value(G::ManaPaidThisWay),
         ("TheNumberOfPlayersThatHaveLostTheGame", []) => value(G::PlayersWhoLost),
@@ -594,7 +595,14 @@ fn reduce_event_form(form: &str, operands: &[Operand]) -> Option<EventSpec> {
             }
         }
         ("WhenAPlayerDrawsTheirNthCardDuringTheirTurn", [Players(players), Compare(c, n)]) => {
-            nth(player(PlayerEvent::DrawsCard, players, None), c, n)
+            let active = PlayerSet::One(PlayerRef::Active);
+            match players {
+                PlayerSet::All => nth(player(PlayerEvent::DrawsCard, &active, None), c, n),
+                _ => EventSpec::Filtered {
+                    event: Box::new(nth(player(PlayerEvent::DrawsCard, players, None), c, n)),
+                    condition: Condition::PlayerIsActive(PlayerRef::EventSubject),
+                },
+            }
         }
         ("WhenTheNthSpellIsCastInATurn", [Filter(spells), Operand::NumberTest(test)]) => EventSpec::NthEachTurn {
             event: Box::new(EventSpec::Spell { event: SpellEvent::Cast, players: PlayerSet::All, spells: spells.clone() }),

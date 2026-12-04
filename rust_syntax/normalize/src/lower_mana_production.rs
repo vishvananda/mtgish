@@ -100,6 +100,11 @@ impl Context {
                     .map(|v| self.mana_sources(v))
                     .collect::<Result<_>>()?,
             ),
+            S::Other(source) => match source.as_ref() {
+                source::AbilitySource::ThisPermanentSource => {
+                    ObjectFilter::Not(Box::new(ObjectFilter::SameObject(ObjectRef::Source)))
+                }
+            },
             S::IsCardtype(ty) => ObjectFilter::CardType(ty.clone()),
             S::IsCreatureType(ty) => ObjectFilter::Subtype(crate::subtype::creature_type(ty)),
             S::IsNonCardtype(ty) => ObjectFilter::Not(Box::new(ObjectFilter::CardType(ty.clone()))),

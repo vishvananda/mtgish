@@ -49,6 +49,7 @@ fn play_terms() -> PlayTerms {
         may_look: false,
         then: None,
         face_down: None,
+        cast_filter: None,
     }
 }
 
@@ -62,7 +63,7 @@ fn play_rule(
     PlayerRule::PlayPermissionWith {
         permission: Box::new(PlayerRule::PlayPermission {
             cards,
-            from,
+            origins: CardPlayOrigins(vec![from]),
             action,
             filter,
         }),
@@ -1363,13 +1364,14 @@ fn reduce_rule_ability(name: &str, operands: &[Operand]) -> Option<Ability> {
     };
     match (bare, operands) {
         ("CardEffect", [Filter(cards), Operand::List(effects)]) => {
-            // These card populations exclude battlefield objects; the separately
-            // printed permanent effect applies there according to control, not ownership.
+            // Separate permanent and spell effects apply according to control.
             let mut filters = match cards.clone() {
                 ObjectFilter::AllOf(filters) => filters,
                 filter => vec![filter],
             };
-            filters.push(ObjectFilter::Not(Box::new(ObjectFilter::InZone(ZoneScope::Shared(EventZone::Battlefield)))));
+            filters.extend([EventZone::Battlefield, EventZone::Stack].map(|zone| {
+                ObjectFilter::Not(Box::new(ObjectFilter::InZone(ZoneScope::Shared(zone))))
+            }));
             Some(everywhere(ObjectFilter::AllOf(filters), graveyard_changes(effects)?))
         }
         ("SelfEffect", effects) => Some(everywhere(source(), graveyard_changes(effects)?)),

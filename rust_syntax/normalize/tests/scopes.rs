@@ -1121,12 +1121,12 @@ fn the_top_card_moves_only_if_it_matches() {
 }
 
 #[test]
-fn a_chosen_colors_read_any_number() {
+fn a_chosen_colors_read_requires_at_least_one() {
     let (kind, terms) = value_choice(
         "SpellActions(Targeted([TargetPermanent(AnyPermanent)], ActionList([ChooseColors, CreatePermanentLayerEffect(Ref_TargetPermanent, [SetColor(TheChosenColors)])])))",
     );
     assert_eq!(kind, ValueKind::Color);
-    assert!(matches!(terms.count, ChoiceCount::AnyNumber));
+    assert!(matches!(terms.count, ChoiceCount::AtLeast(Expr::Constant(1))));
 }
 
 #[test]
@@ -1805,7 +1805,9 @@ fn each_point_of_damage_and_forced_exile_choices_keep_their_shape() {
         "SpellActions(ActionList([Exile([TheTopNumberCardsOfLibrary(Integer(2))], []), MustCost(ChooseAnExiledCard(TheCardsExiledThisWay)), If(CostWasPaid, [CreatePlayerEffectUntil(You, [MayPlayExiledCard(TheExiledCardChosenThisWay)], UntilTheEndOfPlayersNextTurn(You))])]))",
     );
     assert!(giant.contains("ChooseObjects"), "{giant}");
-    assert!(giant.contains("PaymentChosen"), "{giant}");
+    assert!(giant.contains("PlayPermission"), "{giant}");
+    assert!(giant.contains("result: ResultId(1), phase: After, index: 0"), "{giant}");
+    assert!(!giant.contains("PayCost"), "{giant}");
 }
 
 #[test]

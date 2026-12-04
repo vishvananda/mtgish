@@ -1,5 +1,7 @@
 #[path = "support/epoch189.rs"]
 mod epoch189;
+#[path = "support/fresh_producer.rs"]
+mod fresh_producer;
 #[path = "support/query_aliases.rs"]
 mod query_aliases;
 use mtgish_ast::{
@@ -63,7 +65,7 @@ fn default_one_any_number_and_exact_zero_are_distinct() {
         );
     }
     let choices = choices(&card("Dream Coat").1);
-    assert!(matches!(choices[0].1.count, ChoiceCount::AnyNumber));
+    assert!(matches!(choices[0].1.count, ChoiceCount::AtLeast(Expr::Constant(1))));
     let default = serde_json::to_value(ChoiceTerms::default()).unwrap();
     let any = serde_json::to_value(ChoiceTerms::ordinary(0, vec![])).unwrap();
     assert_ne!(default["count"], any["count"]);
@@ -105,11 +107,11 @@ fn full_producer_records_keep_every_operand_except_declared_choice_schema() {
             let filter=objects["args"]["filter"].clone();
             *objects=json!({"kind":"Matching","args":{"objects":{"kind":"InZone","args":{"objects":{"kind":"Observed","args":revealed},"zone":"Hand"}},"filter":{"kind":"AllOf","args":[{"kind":"OwnedBy","args":owner},filter]}}});
         }
-        assert_eq!(
-            serde_json::to_value(&actual).unwrap(),
-            expected,
-            "{}",
-            actual.name
+        fresh_producer::assert_named(
+            "value_choices_before.jsonl",
+            &actual.name,
+            &expected,
+            &serde_json::to_value(&actual).unwrap(),
         );
         validate::card(&actual).unwrap();
         let unified = unified::lower(&source);

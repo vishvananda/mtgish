@@ -119,6 +119,7 @@ impl Context {
             may_look: false,
             then: None,
             face_down: None,
+            cast_filter: None,
         };
         let alternate = has("ForAlternateCastingCost")
             || has("ForAlternateCost")
@@ -130,6 +131,7 @@ impl Context {
         let mut from = zone.clone().unwrap_or(EventZone::Graveyard);
         let mut grave_filter = ObjectFilter::Any;
         let mut owners = PlayerSet::One(PlayerRef::Affected);
+        let mut effect_actor = None;
         for arg in args {
             let kind = arg["enum"].as_str().unwrap_or_default();
             match kind {
@@ -142,14 +144,23 @@ impl Context {
                 }
                 "CardInExile" => {
                     from = EventZone::Exile;
-                    cards = Some(ObjectSet::One(self.exiled_card(&decode_step(arg)?)?));
+                    let card: source::CardInExile = decode_step(arg)?;
+                    cards = Some(match (&card, &self.exile_found) {
+                        (source::CardInExile::TheCardExiledThisWay, Some(filter)) => self
+                            .this_way_set(Done::Exiled, ObjectPhase::After, Some(filter.clone()))?,
+                        _ => ObjectSet::One(self.exiled_card(&card)?),
+                    });
                 }
                 "CardsInGraveyards" => grave_filter = self.grave_filter(&decode_step(arg)?)?,
                 "CardInGraveyards" => {
                     cards = Some(ObjectSet::One(self.grave_card(&decode_step(arg)?)?))
                 }
                 "Player" if turns => {
-                    terms.during = Some(PlayerSet::One(self.player(&decode_step(arg)?)?))
+                    let player: source::Player = decode_step(arg)?;
+                    terms.during = Some(PlayerSet::One(self.player(&player)?));
+                    if has("WithTrigger") && matches!(player, source::Player::EachablePlayer) {
+                        effect_actor = Some(PlayerRef::Affected);
+                    }
                 }
                 "Player" => owners = PlayerSet::One(self.player(&decode_step(arg)?)?),
                 "Players" if turns => terms.during = Some(self.players(&decode_step(arg)?)?),
@@ -160,7 +171,22 @@ impl Context {
                 _ if additional && arg[0]["enum"] == "Action" => {
                     terms.cost = PlayCost::Additional(read(arg)?)
                 }
-                _ if arg.is_array() || kind == "Actions" => terms.effects.push(read(arg)?),
+                _ if arg.is_array() || kind == "Actions" => {
+                    let effect = if let Some(actor) = &effect_actor {
+                        use crate::pipeline::programs::ProgramRef;
+                        let mut scoped = self.nested_program();
+                        scoped.you = Some(actor.clone());
+                        let actions: source::Actions = decode_step(arg)?;
+                        let recipe = scoped.prepared_program(ProgramRef::Actions(&actions))
+                            .ok_or_else(|| unsupported(arg))?;
+                        Operand::Program(scoped.bind_program_recipe(
+                            &recipe, &PlayerSet::One(actor.clone()),
+                        )?)
+                    } else {
+                        read(arg)?
+                    };
+                    terms.effects.push(effect);
+                }
                 _ => return Err(unsupported(arg)),
             }
         }
@@ -181,7 +207,7 @@ impl Context {
         Ok(PlayerRule::PlayPermissionWith {
             permission: Box::new(PlayerRule::PlayPermission {
                 cards,
-                from,
+                origins: CardPlayOrigins(vec![from]),
                 action,
                 filter,
             }),

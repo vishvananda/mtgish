@@ -245,6 +245,23 @@ impl Context {
         self.found = Some(found.clone());
         for (i, action) in actions.iter().enumerate() {
             use source::SearchLibraryAction as S;
+            if let [S::PutPermanentOnBottomOfOwnersLibrary(permanent), S::Shuffle] = &actions[i..] {
+                let objects = ObjectSet::One(self.object(permanent)?);
+                let bottom = self.effect(crate::movement::move_plain(
+                    objects,
+                    Destination::OwnersLibraryBottom,
+                ));
+                let shuffle = self.effect(Operation::Shuffle {
+                    players: PlayerSet::One(library.clone()),
+                    excluding: aside.clone(),
+                });
+                instructions.push(Instruction::If {
+                    condition: Condition::Searched(result.clone()),
+                    then: Program { instructions: vec![bottom, shuffle] },
+                    otherwise: Program::empty(),
+                });
+                break;
+            }
             let operation = match action {
                 S::APlayerChoosesNumberFoundCards(players, _)
                 | S::APlayerChoosesAFoundCard(players) => {
@@ -394,18 +411,36 @@ impl Context {
                 S::PutFoundCardsIntoHand
                 | S::PutFoundCardsIntoGraveyard
                 | S::ExileFoundCards
-                | S::ExileFoundCardsFaceDown => crate::movement::move_to(
-                    found.clone(),
-                    match action {
+                | S::ExileFoundCardsFaceDown => {
+                    let fallback = matches!(action, S::PutFoundCardsIntoHand)
+                        && matches!(&actions[..i], [.., S::If(
+                            source::Condition::ACardOfTypeWasFoundThisWay(_), then,
+                        )] if matches!(then.as_slice(), [S::PutFoundCardsOntoBattlefield(_)]))
+                        && matches!(instructions.first(), Some(Instruction::Effect {
+                            operation: Operation::Search { also, outside: false, .. }, ..
+                        }) if also.is_empty());
+                    let objects = if fallback {
+                        ObjectSet::InZone {
+                            objects: Box::new(found.clone()),
+                            zone: EventZone::Library,
+                        }
+                    } else {
+                        found.clone()
+                    };
+                    let destination = match action {
                         S::PutFoundCardsIntoHand => Destination::OwnersHand,
                         S::PutFoundCardsIntoGraveyard => Destination::OwnersGraveyard,
                         _ => Destination::Exile,
-                    },
-                    EntrySpec::default(),
-                    matches!(action, S::ExileFoundCardsFaceDown),
-                    crate::ir::MovementTerms::default(),
-                )
-                .map_err(|message| invalid(&message))?,
+                    };
+                    crate::movement::move_to(
+                        objects,
+                        destination,
+                        EntrySpec::default(),
+                        matches!(action, S::ExileFoundCardsFaceDown),
+                        crate::ir::MovementTerms::default(),
+                    )
+                    .map_err(|message| invalid(&message))?
+                }
                 S::PutFoundCardsOntoBattlefield(flags) => {
                     let (destination, entry) = self.move_entry(flags, player.clone())?;
                     crate::movement::move_to(
@@ -505,7 +540,14 @@ impl Context {
                 S::PutFoundCardsOnBottomOfLibrary => Operation::ReorderLibrary {
                     chooser: library.clone(),
                     library_owner: library.clone(),
-                    objects: found.clone(),
+                    objects: if matches!(&actions[..i], [.., S::MayPlayFoundCardsWithoutPaying]) {
+                        ObjectSet::InZone {
+                            objects: Box::new(found.clone()),
+                            zone: EventZone::Library,
+                        }
+                    } else {
+                        found.clone()
+                    },
                     end: SequenceEnd::Bottom,
                     order: CardOrder::Chosen,
                 },

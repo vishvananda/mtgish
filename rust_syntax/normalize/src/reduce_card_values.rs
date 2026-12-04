@@ -256,7 +256,7 @@ fn reduce_value_condition(name: &str, operands: &[Operand]) -> Option<Condition>
             some_exist(Expr::EventHistory {
                 event: Box::new(EventSpec::Attack {
                     attackers: ObjectFilter::Any,
-                    by: None,
+                    by: Some(PlayerSet::One(PlayerRef::EventSubject)),
                     defenders: AttackDefenders::PlayersAndPlaneswalkers(PlayerSet::One(
                         defender.clone(),
                     )),

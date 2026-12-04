@@ -1,3 +1,5 @@
+#[path = "support/fresh_producer.rs"]
+mod fresh_producer;
 use mtgish_ast::{change_lists, ir::*, mtg_types::OracleCard, semantics, unified, validate};
 use serde_json::{json, Value};
 #[path = "support/query_aliases.rs"]
@@ -46,10 +48,10 @@ fn complete_old_producer_records_expand_only_inside_their_original_change_lists(
         let mut expected: Value = serde_json::from_str(before).unwrap();
         migration(&mut expected);
         query_aliases::movement_defaults(&mut expected);
-        assert_eq!(
-            serde_json::to_value(&actual.card).unwrap(),
-            expected,
-            "{line}"
+        fresh_producer::assert_matches(
+            "ability_expansion_before.jsonl",
+            &expected,
+            &serde_json::to_value(&actual.card).unwrap(),
         );
         validate::unified(&actual.card).unwrap();
         unified::round_trip(&actual.card).unwrap();

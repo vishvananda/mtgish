@@ -1,6 +1,6 @@
-//! Explicit schema188->189 adjustments for unversioned historical test captures.
+//! Schema adjustments for unversioned historical test captures.
 //! Production persisted cards use the strict typed migration and binding maps.
-use mtgish_ast::ir::{Destination, MovementDestination};
+use mtgish_ast::ir::{CardPlayOrigins, Destination, EventZone, MovementDestination};
 use serde_json::{json, Value};
 fn test(comparison: Value, value: Value) -> Value {
     if value["kind"] == "AnyOf" {
@@ -22,6 +22,7 @@ fn event(value: &mut Value) {
     }
 }
 pub fn json(value: &mut Value) {
+    play_fields(value);
     let kind = value["kind"].as_str().unwrap_or("").to_owned();
     if value["args"].is_array() && matches!(kind.as_str(), "All" | "Either") {
         value["kind"] = json!(if kind == "All" { "AllOf" } else { "AnyOf" });
@@ -74,6 +75,34 @@ pub fn json(value: &mut Value) {
     }
     if let Some(event_value) = value.get_mut("UntilEvent") {
         event(event_value);
+    }
+}
+
+// Current wire fields for fixtures which captured only a program or subtree.
+pub fn play_fields(value: &mut Value) {
+    if let Some(args) = value.get_mut("PlayPermission").and_then(Value::as_object_mut) {
+        if let Some(origin) = args.remove("from") {
+            args.insert("origins".into(), json!([origin]));
+        }
+    }
+    if value["kind"] == "SeparatePiles" {
+        if let Some(args) = value.get_mut("args").and_then(Value::as_object_mut) {
+            args.entry("visibility").or_insert(Value::Null);
+        }
+    }
+    if let Some(fields) = value.as_object_mut() {
+        if fields.contains_key("into_exile") && fields.contains_key("may_look") {
+            fields.entry("cast_filter").or_insert(Value::Null);
+        }
+    }
+}
+
+pub fn play_fields_tree(value: &mut Value) {
+    play_fields(value);
+    match value {
+        Value::Object(fields) => fields.values_mut().for_each(play_fields_tree),
+        Value::Array(items) => items.iter_mut().for_each(play_fields_tree),
+        _ => {}
     }
 }
 
@@ -167,12 +196,32 @@ pub fn ron_text(input: &str) -> String {
             sites.push((at + prefix.len(), kind));
         }
     }
+    let prefix = "PlayPermission(";
+    for (at, _) in m.match_indices(prefix) {
+        sites.push((at + prefix.len(), "PlayPermission"));
+    }
     sites.sort_by_key(|(at, _)| *at);
     for (start, kind) in sites.into_iter().rev() {
         let finish = end(&mask(&out), start);
         let fs = fields(&out[start..finish]);
         let get = |key: &str| fs.iter().find(|(k, _)| *k == key).map(|(_, v)| *v);
-        let body = if kind == "Counter" && get("destination_when").is_none() {
+        let body = if kind == "PlayPermission" {
+            let Some(from) = get("from") else {
+                continue;
+            };
+            let origin: EventZone = ron::from_str(from).unwrap();
+            let origins = ron::to_string(&CardPlayOrigins(vec![origin])).unwrap();
+            fs.iter()
+                .map(|(key, value)| {
+                    if *key == "from" {
+                        format!("origins:{origins}")
+                    } else {
+                        format!("{key}:{value}")
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join(",")
+        } else if kind == "Counter" && get("destination_when").is_none() {
             let d: Destination = ron::from_str(get("destination").unwrap()).unwrap();
             let d: MovementDestination = d.into();
             format!(

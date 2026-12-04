@@ -93,6 +93,63 @@ impl Context {
         }
     }
 
+    fn for_each_death(
+        &mut self,
+        objects: ObjectSet,
+        actions: &[source::Action],
+        actor: &PlayerSet,
+    ) -> Result<Instruction> {
+        if let [source::Action::ReturnACardFromPlayersGraveyardToBattlefield(cards, owner, flags)] =
+            actions
+        {
+            if let ([source::EnterFlag::EntersUnderOwnersControl], PlayerSet::One(chooser)) =
+                (flags.as_slice(), actor)
+            {
+                let destination = MovementDestination::Battlefield {
+                    controller: EntryController::Owner,
+                    arrival: BattlefieldArrival::default(),
+                };
+                // Each run contributes to the loop's one choice result. Move the
+                // gathered cards together after the loop has reserved their IDs.
+                let selected = ResultId(self.result);
+                let gather = self.for_each_object(objects, |context| {
+                    let graveyard = context.private_cards(
+                        EventZone::Graveyard,
+                        PlayerSet::One(context.player(owner)?),
+                        context.card_filter(cards)?,
+                    );
+                    let choice = context.effect(Operation::ChooseObjects {
+                        player: chooser.clone(),
+                        objects: graveyard,
+                        count: Count::AsManyAsCan(Expr::Constant(1)),
+                        constraints: vec![
+                            SelectionConstraint::Unpicked,
+                            SelectionConstraint::CanMoveTo {
+                                destination: destination.clone(),
+                            },
+                        ],
+                    });
+                    Ok(Program { instructions: vec![choice] })
+                })?;
+                let move_cards = self.effect(Operation::Move {
+                    objects: ObjectSet::Selected(selected),
+                    destination,
+                    qualifiers: Vec::new(),
+                });
+                return Ok(Instruction::Group(Program {
+                    instructions: vec![gather, move_cards],
+                }));
+            }
+        }
+        self.for_each_object(objects, |context| {
+            let instructions = actions
+                .iter()
+                .map(|action| context.action(action, actor))
+                .collect::<Result<_>>()?;
+            Ok(Program { instructions })
+        })
+    }
+
     /// Run `lower`'s body once per object; earlier bindings stay readable.
     fn for_each_object(
         &mut self,
@@ -149,10 +206,10 @@ impl Context {
             })?,
             R::Sequence(actions) => {
                 let outer = self.reads_later;
-                let instructions = actions
-                    .iter()
-                    .enumerate()
-                    .map(|(i, a)| {
+                let instructions = (|| {
+                    let mut instructions = Vec::new();
+                    let mut actions_with_index = actions.iter().enumerate().peekable();
+                    while let Some((i, a)) = actions_with_index.next() {
                         // Only a branch something later reads joins its results.
                         self.reads_later = outer
                             || matches!(
@@ -162,10 +219,20 @@ impl Context {
                                         source::Action::ChooseAnAction(..)
                                     ))
                             ) && format!("{:?}", &actions[i + 1..]).contains("ThisWay");
-                        self.program_instruction(a, actor)
-                            .map_err(|e| e.at(format!("actions[{i}]")))
-                    })
-                    .collect::<Result<_>>();
+                        if let Some((_, next)) = actions_with_index.peek() {
+                            if let Some(program) = self.join_token_placements(a, next)? {
+                                instructions.push(program);
+                                actions_with_index.next();
+                                continue;
+                            }
+                        }
+                        let mut instruction = self.program_instruction(a, actor)
+                            .map_err(|e| e.at(format!("actions[{i}]")))?;
+                        Self::bind_sequence_reference(&instructions, &mut instruction);
+                        instructions.push(instruction);
+                    }
+                    Ok(instructions)
+                })();
                 self.reads_later = outer;
                 return Ok(Program {
                     instructions: instructions?,
@@ -304,15 +371,40 @@ impl Context {
                 then,
                 otherwise,
             } => {
+                let from_choice = if matches!(condition, crate::pipeline::operands::CheckRecipe::Payment { negated: false })
+                    && !negated
+                {
+                    self.payment.clone().filter(|result| matches!(
+                        self.required_effect_outcomes.get(&result.0),
+                        Some(RequiredEffectOutcome::Chosen)
+                    ))
+                } else {
+                    None
+                };
                 let mut condition = self.bind_check_recipe(condition)?;
                 if *negated {
-                    condition = Condition::Not(Box::new(condition));
+                    condition = match condition {
+                        Condition::Not(inner) => *inner,
+                        other => Condition::Not(Box::new(other)),
+                    };
                 }
-                self.conditional(
+                let guarded = self.conditional(
                     condition,
                     |c| c.bind_program_recipe(then, actor),
                     |c| c.bind_program_recipe(otherwise, actor),
-                )?
+                )?;
+                // A permission on the chosen card offers nothing when the
+                // mandatory choice had no legal result.
+                if let (Some(choice), Instruction::If { then, otherwise, .. }) =
+                    (from_choice, &guarded)
+                {
+                    if otherwise.instructions.is_empty()
+                        && Self::permission_only_on_choice(then, &choice)
+                    {
+                        return Ok(then.clone());
+                    }
+                }
+                guarded
             }
             R::Payment {
                 player,
@@ -395,16 +487,11 @@ impl Context {
                             let choice = self.effect(choice.clone());
                             if let Instruction::Effect { result, .. } = &choice {
                                 self.exile_choice = Some(result.clone());
+                                self.payment = Some(result.clone());
+                                self.required_effect_outcomes.insert(result.0, RequiredEffectOutcome::Chosen);
                             }
-                            let payment = self.effect(Operation::PayCost {
-                                cost: Cost { parts: vec![] },
-                                player: payer,
-                                optional: false,
-                            });
                             return Ok(Program {
-                                instructions: vec![Instruction::Group(Program {
-                                    instructions: vec![choice, payment],
-                                })],
+                                instructions: vec![choice],
                             });
                         }
                     }
@@ -605,6 +692,147 @@ impl Context {
         Ok(Program {
             instructions: vec![instruction],
         })
+    }
+
+    fn bind_sequence_reference(previous: &[Instruction], instruction: &mut Instruction) {
+        let Instruction::Effect { operation, .. } = instruction else {
+            return;
+        };
+        match (previous, operation) {
+            // Two populations were selected for a simultaneous exchange. The
+            // second count reads the first selection, and neither selection
+            // can be replaced by the player who controls it.
+            (
+                [.., Instruction::Effect {
+                    result: first_pick,
+                    operation: Operation::ChooseObjects { count: Count::UpTo(_), .. },
+                }, Instruction::Effect {
+                    result: second_pick,
+                    operation: Operation::ChooseObjects { count: Count::AsManyAsCan(amount), .. },
+                }],
+                Operation::Exchange { kind: ExchangeKind::Control, first, second, until: None },
+            ) if matches!(amount, Expr::CountObjects(objects) if matches!(
+                objects.as_ref(),
+                ObjectSet::InZone { objects, zone: EventZone::Battlefield }
+                    if matches!(objects.as_ref(), ObjectSet::Selected(pick) if pick.0 == first_pick.0)
+            )) && matches!(first.as_ref(), Operand::Objects(ObjectSet::Selected(pick)) if pick.0 == second_pick.0)
+                && matches!(second.as_ref(), Operand::Player(_)) =>
+            {
+                **first = Operand::Objects(ObjectSet::Selected(first_pick.clone()));
+                **second = Operand::Objects(ObjectSet::Selected(second_pick.clone()));
+            }
+            // After separating one exiled card, the return refers to the
+            // rest of the choice pool even if the chosen card never left exile.
+            (
+                [.., Instruction::Effect {
+                    result: picked,
+                    operation: Operation::ChooseObjects {
+                        objects: candidates, count: Count::AsManyAsCan(Expr::Constant(1)), ..
+                    },
+                }, Instruction::Effect {
+                    operation: Operation::Move {
+                        objects: ObjectSet::InZone { objects: separated, zone: EventZone::Exile },
+                        destination: MovementDestination::Library { position: LibraryPosition::Bottom, .. },
+                        ..
+                    },
+                    ..
+                }],
+                Operation::Move {
+                    objects: ObjectSet::InZone { objects, zone: EventZone::Exile },
+                    destination: MovementDestination::Battlefield { .. },
+                    ..
+                },
+            ) if matches!(separated.as_ref(), ObjectSet::One(ObjectRef::Result {
+                result, phase: ObjectPhase::After, index: 0,
+            }) if result.0 == picked.0)
+                && serde_json::to_value(candidates).ok() == serde_json::to_value(&**objects).ok() =>
+            {
+                **objects = ObjectSet::Unselected(picked.clone());
+            }
+            // A sacrifice from a target group followed by counters on the
+            // other members reads the actual sacrifice's pre-move objects.
+            (
+                [.., Instruction::Effect {
+                    result,
+                    operation: Operation::Sacrifice {
+                        objects: ObjectSet::Targets(sacrificed),
+                        choose: Some(Count::AsManyAsCan(Expr::Constant(1))), ..
+                    },
+                }],
+                Operation::PutCounters { placements },
+            ) => {
+                if let [CounterPlacement {
+                    recipients: Recipients::Objects(ObjectSet::Targets(slot)),
+                    selection: None, ..
+                }] = placements.as_slice() {
+                    if slot.0 == sacrificed.0 {
+                        placements[0].recipients = Recipients::Objects(ObjectSet::Difference {
+                            objects: Box::new(ObjectSet::Targets(slot.clone())),
+                            excluding: Box::new(ObjectSet::Transition {
+                                result: result.clone(),
+                                phase: ObjectPhase::Before,
+                            }),
+                        });
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn join_token_placements(
+        &mut self,
+        first: &crate::pipeline::programs::InstructionRecipe,
+        second: &crate::pipeline::programs::InstructionRecipe,
+    ) -> Result<Option<Instruction>> {
+        use crate::pipeline::programs::{ActorInput, InstructionRecipe as R, ProgramSource};
+        use source::{Action as A, Players, PutCountersAction as Put};
+        let R::Source(ProgramSource::Action(A::EachPlayerCreatesTokens(players, tokens, flags))) = first
+        else { return Ok(None); };
+        let R::Actor { actor: ActorInput::Batch(counter_players), body } = second
+        else { return Ok(None); };
+        let R::Source(ProgramSource::Action(A::PutCounters(placements))) = body.as_ref()
+        else { return Ok(None); };
+        if !matches!((&**players, counter_players), (Players::AnyPlayer, Players::AnyPlayer)) {
+            return Ok(None);
+        }
+        let [placement @ Put::NumberCountersOfTypeOnEachPermanent(_, _, objects)] = placements.as_slice()
+        else { return Ok(None); };
+        if !matches!(&**objects,
+            source::Permanents::TheTokensCreatedByAPlayerThisWay(players)
+                if matches!(&**players, Players::SinglePlayer(player) if matches!(&**player, source::Player::EachablePlayer))
+        ) {
+            return Ok(None);
+        }
+        let create = A::CreateTokens(tokens.clone(), flags.clone());
+        Ok(Some(self.for_each_player(PlayerSet::All, |context, one| {
+            let create = context.action(&create, one)?;
+            let Instruction::Effect { result, .. } = &create else {
+                return Err(invalid("token creation must record its result"));
+            };
+            let mut placement = context.counter_placement(placement, one)?;
+            placement.recipients = Recipients::Objects(ObjectSet::Created(result.clone()));
+            let put = context.effect(Operation::PutCounters { placements: vec![placement] });
+            Ok(Instruction::Group(Program { instructions: vec![create, put] }))
+        })?))
+    }
+
+    fn permission_only_on_choice(body: &Program, choice: &ResultId) -> bool {
+        let [instruction] = body.instructions.as_slice() else { return false; };
+        match instruction {
+            Instruction::Group(body) => Self::permission_only_on_choice(body, choice),
+            Instruction::Effect {
+                operation: Operation::CreateContinuousEffect { changes, .. },
+                ..
+            } => {
+                let [Change::PlayerRule(rule)] = changes.as_slice() else { return false; };
+                matches!(rule, PlayerRule::PlayPermission {
+                    cards: ObjectSet::One(ObjectRef::Result { result, .. }),
+                    ..
+                } if result.0 == choice.0)
+            }
+            _ => false,
+        }
     }
 }
 fn batch_actor_instruction(instruction: &Instruction) -> bool {

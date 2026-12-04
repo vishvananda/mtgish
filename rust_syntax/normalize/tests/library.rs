@@ -86,8 +86,9 @@ fn real_library_families_roundtrip_and_advanced_steps_remain_diagnostics() {
         let c = lower::card(&source).unwrap_or_else(|e| panic!("{name}: {e:?}"));
         let expected = serde_json::to_value(&c).unwrap();
         let bytes = bincode::encode_to_vec(&c, bincode::config::standard()).unwrap();
-        let (binary, used): (Card, usize) =
-            bincode::decode_from_slice(&bytes, bincode::config::standard()).unwrap();
+        let (binary, used): (Card, usize) = corpus::on_large_stack(|| {
+            bincode::decode_from_slice(&bytes, bincode::config::standard()).unwrap()
+        });
         assert_eq!(used, bytes.len());
         for loaded in [
             binary,

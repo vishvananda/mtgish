@@ -1183,21 +1183,24 @@ fn reduce_more_abilities(name: &str, operands: &[Operand]) -> Option<Ability> {
     }
 }
 
+fn group_form(term: &Operand) -> Option<(&str, &[Operand])> {
+    match term {
+        Operand::Term { form, operands, .. } => Some((form, operands)),
+        Operand::Vocabulary { form, .. } => Some((form, &[])),
+        _ => None,
+    }
+}
+
 fn group_constraint(term: &Operand) -> Option<SelectionConstraint> {
     use DistinctProperty as D;
     use SelectionConstraint as C;
-    let (form, operands): (&str, &[Operand]) = match term {
-        Operand::Term { form, operands, .. } => (form, operands),
-        Operand::Vocabulary { form, .. } => (form, &[]),
-        _ => return None,
-    };
+    let (form, operands) = group_form(term)?;
     Some(match (form, operands) {
         ("ShareAColor", []) => C::CommonProperty(D::Colors),
         ("ShareACardType", []) => C::CommonProperty(D::CardTypes),
         ("ShareACreatureType", []) => C::CommonProperty(D::CreatureTypes),
         ("SameNames", []) => C::CommonProperty(D::Names),
         ("ShareAllCardTypes", []) => C::AllSameProperty(D::CardTypes),
-        ("HasAColorNotInCommon", []) => C::NoCommonProperty(D::Colors),
         ("DifferentNames", []) => C::DifferentNames,
         ("TotalPowerIs", [Operand::Comparison(comparison, amount)]) => C::TotalProperty {
             property: Property::Power,
@@ -1424,6 +1427,16 @@ fn reduce_more_conditions(form: &str, operands: &[Operand]) -> Option<Condition>
         }
         ("WhenAPermanentBecomesTapped_NotTappedForAttacking", []) => {
             negated(Condition::Outcome(PriorOutcome::TappedForAttacking))
+        }
+        ("PermanentsPassGroupFilter", [Objects(set), group])
+            if matches!(group_form(group), Some(("HasAColorNotInCommon", []))) =>
+        {
+            negated(Condition::SubsetMeets {
+                objects: set.clone(),
+                comparison: Comparison::Equal,
+                amount: count_of(set.clone()),
+                constraints: vec![SelectionConstraint::AllSameProperty(DistinctProperty::Colors)],
+            })
         }
         ("PermanentsPassGroupFilter", [Objects(set), group]) => subset(
             set.clone(),

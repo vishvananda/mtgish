@@ -62,6 +62,8 @@ fn operations(c: &Card) -> Vec<&Operation> {
                 | Instruction::Repeatable(p)
                 | Instruction::RepeatableWithLimit { body: p, .. }
                 | Instruction::ForEachObject { body: p, .. }
+                | Instruction::ForEachPlayerInTurnOrder { body: p, .. }
+                | Instruction::ForEachPlayerInChosenOrder { body: p, .. }
                 | Instruction::ForEachPlayer { body: p, .. } => program(p, out),
                 Instruction::If {
                     then, otherwise, ..

@@ -2845,6 +2845,7 @@ pub enum ReplacableEventWouldDraw {
 #[ts(export)]
 #[cfg_attr(feature = "write_out_json", serde(tag = "_FutureEventPreventDamage", content = "args"))]
 pub enum FutureEventPreventDamage {
+  NextTimeCombatDamageWouldBeDealtThisTurnByCreatureToAnyNumberOfRecipients(Box<Permanent>, Box<DamageRecipientsList>),
   NextDistributedDamageThisTurn,
 
   NextAmountOfCombatDamageThatWouldBeDealtThisTurnToRecipient(Box<GameNumber>, Box<SingleDamageRecipient>),
@@ -3959,6 +3960,9 @@ pub enum ExchangeOwnershipCard {
 #[ts(export)]
 #[cfg_attr(feature = "write_out_json", serde(tag = "_Permanents", content = "args"))]
 pub enum Permanents {
+  HasDealtDamageThisGame,
+  WasAttachedToDeadPermanent,
+  WasCastFromTheirHand,
   TheTokensCreatedByAPlayerThisWay(Box<Players>),
   IsNonToken,
   IsToken,
@@ -5148,6 +5152,8 @@ pub enum PlayerOrPermanent {
 #[ts(export)]
 #[cfg_attr(feature = "write_out_json", serde(tag = "_Player", content = "args"))]
 pub enum Player {
+  ControllerOfTargetPermanent2,
+  OwnerOfGraveyrdCard(Box<CardInGraveyards>),
   SelfPlayer,
   Trigger_ThatOtherPlayer,
   ThePlayerThatAddedThisAbility,
@@ -5253,6 +5259,7 @@ pub enum Player {
 #[ts(export)]
 #[cfg_attr(feature = "write_out_json", serde(tag = "_Players", content = "args"))]
 pub enum Players {
+  WasDealtDamageByPermanentThisCombat(Box<Permanent>),
   AnyPlayer,
   And(Vec<Players>),
   Or(Vec<Players>),
@@ -6444,6 +6451,7 @@ pub enum CardInGraveyards {
 #[ts(export)]
 #[cfg_attr(feature = "write_out_json", serde(tag = "_CardsInGraveyards", content = "args"))]
 pub enum CardsInGraveyards {
+  WasAttachedToDeadPermanent,
   AnyCardInAnyGraveyard,
 
   And(Vec<CardsInGraveyards>),
@@ -7823,7 +7831,6 @@ pub enum Action {
   Conjure(Vec<ConjureAction>),
   PutInHand(Vec<PuttableInHand>),
   PutInOwnersHand(Vec<PuttableInHand>),
-  PutOnBattlefield(Vec<PuttableOnBattlefield>, Vec<EnterFlag>),
   PutInGraveyard(Vec<PuttableInGraveyard>),
   PutOnBottomOfLibraryInARandomOrder(Vec<PuttableInLibrary>),
 
@@ -9176,6 +9183,7 @@ pub enum Action {
   RememberPlayer(Box<Player>),
   RevealHandAndPlayerChoosesACardToPutOnBattlefield(Box<Player>, Box<Cards>, Vec<EnterFlag>),
   SecretlyChooseANumberBetweenThatHasntBeenChosen(i32, i32),
+  PutOnBattlefield(Vec<PuttableOnBattlefield>, Vec<EnterFlag>),
 }
 
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize, bincode::Encode, bincode::Decode, ts_rs::TS)]
@@ -9467,7 +9475,6 @@ pub enum SpellEffect {
 
   MaySpendManaAsThoughAnyTypeToCast,
 
-  Assist,
   ReplaceCreatureTypeVariableWithNewCreatureTypeVariable(CreatureTypeVariable, CreatureTypeVariable),
   ResolvesIntoExileInsteadOfGraveyardWithACounter(CounterType),
   Wither,
@@ -9766,6 +9773,8 @@ pub enum StaticLayerEffect {
   // A rule change can share a static ability with characteristic changes.
   // Preserve printed order without splitting one ability into several.
   Rule(Box<PermanentRule>),
+  // Explicit loss of prior card types, including artifact-creature changes.
+  ReplaceCardtypes(Vec<CardType>),
 }
 
 // ------------------------------------------------------------------------- //

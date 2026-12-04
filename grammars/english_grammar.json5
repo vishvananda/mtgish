@@ -36217,7 +36217,7 @@
     "Enchanted creature is {{a}} {{Zombie}} and can't attack or block":
       "PermanentLayerEffect(HostPermanent, [SetCreatureType({{Zombie[0]}})]), PermanentRuleEffect(HostPermanent, [CantAttack, CantBlock])",
     "Enchanted creature is {{a}} {{Zombie}} artifact creature with base power and toughness {{PT}} and has {{Hasable}}, and it loses all other abilities, card types, and creature types":
-      "PermanentLayerEffect(HostPermanent, [SetCreatureType({{Zombie[0]}}), AddCardtype(Artifact), AddCardtype(Creature), SetPT({{PT[0]}}), AddAbilityAndLoseAllOtherAbilities([{{Hasable[0]}}])])",
+      "PermanentLayerEffect(HostPermanent, [SetCreatureType({{Zombie[0]}}), ReplaceCardtypes([Artifact, Creature]), SetPT({{PT[0]}}), AddAbilityAndLoseAllOtherAbilities([{{Hasable[0]}}])])",
     "Enchanted creature is {{a}} {{Zombie}} with base power and toughness {{PT}} and loses all abilities":
       "PermanentLayerEffect(HostPermanent, [SetCreatureType({{Zombie[0]}}), SetPT({{PT[0]}}), LosesAllAbilities])",
     "Enchanted creature is {{a}} {{Zombie}} with base power and toughness {{PT}}. It can't attack and loses all abilities":

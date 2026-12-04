@@ -1,4 +1,6 @@
-use mtgish_ast::{corpus, mtg_types::OracleCard, unified, validate};
+use mtgish_ast::{corpus, migrate, mtg_types::OracleCard, unified, validate};
+#[path = "support/epoch189.rs"]
+mod epoch189;
 use serde_json::Value;
 
 #[test]
@@ -28,8 +30,10 @@ fn all_published_021_amendment_operands_are_produced_and_validate() {
                         // dereferencing a deliberately superseded leaf address.
                         if group["id"] == "U0035" && face.name == "Thought Prison" {
                             let reference: mtgish_ast::ir::UnifiedCard = include_str!("fixtures/grammar_adoption_expected.jsonl")
-                                .lines().map(|line| serde_json::from_str::<mtgish_ast::ir::UnifiedCard>(line).unwrap())
-                                .find(|card| card.faces.iter().any(|f| f.name == face.name)).unwrap();
+                                .lines()
+                                .find(|line| line.contains("\"name\": \"Thought Prison\""))
+                                .map(|line| migrate::read_json(line).unwrap())
+                                .unwrap();
                             let mut expected = serde_json::to_value(&reference.faces.iter().find(|f| f.name == face.name).unwrap().abilities).unwrap();
                             let mut actual = abilities.clone();
                             mtgish_ast::canonical::semantic_abilities(&mut actual).unwrap();
@@ -46,7 +50,8 @@ fn all_published_021_amendment_operands_are_produced_and_validate() {
                                 &actual[part.as_str().unwrap()]
                             };
                         }
-                        let expected = change["to"].clone();
+                        let mut expected = change["to"].clone();
+                        epoch189::play_fields_tree(&mut expected);
                         if actual != &expected {
                             errors.push(format!("{}: {} {:?}: {actual:?} != {:?}",
                                 face.name, group["id"], change["path"], expected));

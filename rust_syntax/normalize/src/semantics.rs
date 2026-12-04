@@ -447,6 +447,18 @@ pub fn reduce_entry(name: &str, operands: &[Operand]) -> Option<EntryState> {
     }
 }
 
+fn single_permanent_or_player_target() -> ObjectFilter {
+    ObjectFilter::AllOf(vec![
+        ObjectFilter::OnStack(StackTrait::SingleTarget),
+        ObjectFilter::AnyOf(vec![
+            ObjectFilter::TargetsAny(Box::new(Recipients::Objects(ObjectSet::battlefield(
+                ObjectFilter::Any,
+            )))),
+            ObjectFilter::TargetsAny(Box::new(Recipients::Players(PlayerSet::All))),
+        ]),
+    ])
+}
+
 /// A row's action in generic form, or the row itself when it has none.
 pub fn reduce_action(actor: PlayerSet, name: String, operands: Vec<Operand>) -> Operation {
     if let Some(operation) = reduce_search_action(&actor, &name, &operands) {
@@ -527,11 +539,32 @@ pub fn reduce_action(actor: PlayerSet, name: String, operands: Vec<Operand>) -> 
         .strip_prefix("Action::")
         .or_else(|| name.strip_prefix("ReplacementActionWouldEnter::"))
         .and_then(|form| VALUE_CHOICES.iter().find(|(row, ..)| *row == form));
-    if let Some((_, kind, count)) = choice {
+    if let Some((form, kind, count)) = choice {
+        let mut terms = ChoiceTerms::ordinary(*count, operands);
+        if *form == "ChooseColors" {
+            terms.count = ChoiceCount::AtLeast(Expr::Constant(1));
+        }
+        match (name.as_str(), terms.options.as_slice()) {
+            ("Action::SecretlyChooseLibraryFilter", _) => terms.secret = true,
+            ("Action::ChooseTwoColorWords" | "Action::ChooseTwoBasicLandTypes", _) => {
+                terms.ordered = true;
+            }
+            ("Action::ChooseANumberBetween", [Operand::Integer(first), Operand::Integer(last)]) => {
+                terms.options = if last.checked_sub(*first).is_some_and(|width| width <= 32) {
+                    (*first..=*last).map(Operand::Integer).collect()
+                } else {
+                    vec![
+                        Operand::Comparison(Comparison::GreaterOrEqual, Expr::Constant(*first)),
+                        Operand::Comparison(Comparison::LessOrEqual, Expr::Constant(*last)),
+                    ]
+                };
+            }
+            _ => {}
+        }
         return Operation::ChooseValue {
             choosers: actor,
             kind: *kind,
-            terms: ChoiceTerms::ordinary(*count, operands),
+            terms,
         };
     }
     let action = KEYWORD_ACTIONS
@@ -1596,6 +1629,66 @@ fn simple_color(operand: &Operand) -> Option<ManaColor> {
     }
 }
 
+/// The tested player must be the sole leader in the supplied population.
+fn controls_more_permanents(
+    player: &PlayerRef,
+    players: &PlayerSet,
+    filter: ObjectFilter,
+) -> Condition {
+    let others = PlayerSet::OthersThan(player.clone());
+    let restricted = match players {
+        PlayerSet::All => false,
+        // Older Source rows supplied the comparison set explicitly.
+        PlayerSet::OthersThan(excluded) if same_player(excluded, player) => false,
+        _ => true,
+    };
+    let rivals = if restricted {
+        PlayerSet::Intersection(vec![players.clone(), others])
+    } else {
+        others
+    };
+    let controller = ObjectFilter::ControlledBy(PlayerSet::One(player.clone()));
+    let controlled_filter = match &filter {
+        ObjectFilter::Any => controller,
+        ObjectFilter::AllOf(terms) => {
+            let mut terms = terms.clone();
+            terms.push(controller);
+            ObjectFilter::AllOf(terms)
+        }
+        _ => ObjectFilter::AllOf(vec![filter.clone(), controller]),
+    };
+    // A sole member of a restricted population leads even with zero matches.
+    let no_rivals = restricted.then(|| Condition::Compare {
+        left: Expr::CountPlayers(rivals.clone()),
+        test: NumberTest::Compare {
+            comparison: Comparison::Equal,
+            value: Expr::Constant(0),
+        },
+    });
+    let lead = Condition::Compare {
+        left: Expr::CountObjects(Box::new(ObjectSet::battlefield(controlled_filter))),
+        test: NumberTest::Compare {
+            comparison: Comparison::Greater,
+            value: Expr::AmongPlayers {
+                players: rivals,
+                number: PlayerNumber::Permanents(Box::new(filter)),
+                aggregation: Aggregation::Maximum,
+            },
+        },
+    };
+    if let Some(no_rivals) = no_rivals {
+        Condition::AllOf(vec![
+            Condition::PlayerIn {
+                player: player.clone(),
+                players: players.clone(),
+            },
+            Condition::AnyOf(vec![no_rivals, lead]),
+        ])
+    } else {
+        lead
+    }
+}
+
 /// A row that compares a number the AST can already state.
 fn reduce_comparison(name: &str, operands: &[Operand]) -> Option<Condition> {
     use Operand::{Comparison as Than, Objects, Player};
@@ -1624,15 +1717,7 @@ fn reduce_comparison(name: &str, operands: &[Operand]) -> Option<Condition> {
         (
             "Players::ControlsMorePermanentsThanEachPlayer",
             [Player(p), Operand::Players(players), Objects(s)],
-        ) => compare(
-            count(controlled(p, s)?),
-            &Comparison::Greater,
-            &among(
-                players,
-                PlayerNumber::Permanents(Box::new(event_filter(s)?)),
-                Aggregation::Maximum,
-            ),
-        ),
+        ) => Some(controls_more_permanents(p, players, event_filter(s)?)),
         ("Players::ControlsLessPermanentThanPlayer", [Player(p), Player(other), Objects(s)]) => {
             compare(
                 count(controlled(p, s)?),
@@ -2249,7 +2334,7 @@ pub fn reduce_player_rule(name: String, operands: Vec<Operand>) -> PlayerRule {
         |cards: ObjectSet, from, filter, cost, into_exile| PlayerRule::PlayPermissionWith {
             permission: Box::new(PlayerRule::PlayPermission {
                 cards,
-                from,
+                origins: CardPlayOrigins(vec![from]),
                 action: CardPlayAction::CastSpell,
                 filter,
             }),
@@ -2265,6 +2350,7 @@ pub fn reduce_player_rule(name: String, operands: Vec<Operand>) -> PlayerRule {
                 may_look: false,
                 then: None,
                 face_down: None,
+                cast_filter: None,
             },
         };
     let abilities = |spells: &ObjectFilter, from, nth_each_turn, abilities: &Operand| {
@@ -3697,7 +3783,8 @@ fn stack_filter(operand: &Operand) -> Option<ObjectFilter> {
                 scope: CastScope::Turn,
             }
         }
-        ("HasASingleTarget" | "TargetsOnlyASinglePermanentOrPlayer", []) => is(T::SingleTarget),
+        ("HasASingleTarget", []) => is(T::SingleTarget),
+        ("TargetsOnlyASinglePermanentOrPlayer", []) => single_permanent_or_player_target(),
         ("IsCardtype", [_]) => ObjectFilter::AbilityOf(Box::new(card_term(operand)?)),
         ("TriggeredAbility", []) => is(T::Triggered),
         ("ActivatedAbility", []) => is(T::Activated),
@@ -3748,7 +3835,13 @@ fn stack_filter(operand: &Operand) -> Option<ObjectFilter> {
                 }),
             ])))
         }
-        ("AbilityOfPermanent" | "AbilityOfAPermanent" | "AbilityOfASource", [source]) => {
+        ("AbilityOfAPermanent", [source]) => {
+            ObjectFilter::AbilityOf(Box::new(ObjectFilter::AllOf(vec![
+                objects(source)?,
+                ObjectFilter::InZone(ZoneScope::Shared(EventZone::Battlefield)),
+            ])))
+        }
+        ("AbilityOfPermanent" | "AbilityOfASource", [source]) => {
             ObjectFilter::AbilityOf(Box::new(objects(source)?))
         }
         ("NotAnAbilityOfAPermanent", [source]) => ObjectFilter::Not(Box::new(
@@ -3878,16 +3971,15 @@ fn reduce_attack(name: &str, operands: &[Operand]) -> Option<EventSpec> {
             "WhenASingleCreatureAndANumberOfOtherCreaturesAttack",
             [Operand::Object(one), Compare(c, v), Objects(a)],
         ) => {
-            let Some(EventSpec::Batch {
-                event, per, count, ..
-            }) = batch(attack(Some(a), None, D::Any), BatchPer::Whole, Some((c, v)))
-            else {
-                return None;
-            };
+            let attackers = ObjectFilter::AnyOf(vec![
+                ObjectFilter::SameObject(one.clone()),
+                event_filter(a)?,
+            ]);
+            let total = Expr::add(v.clone(), Expr::Constant(1));
             Some(EventSpec::Batch {
-                event,
-                per,
-                count,
+                event: Box::new(EventSpec::Attack { attackers, by: None, defenders: D::Any }),
+                per: BatchPer::Whole,
+                count: Some((c.clone(), total)),
                 including: Some(one.clone()),
             })
         }
@@ -5188,7 +5280,12 @@ impl Effects {
                         });
                         self.prepared = saved;
                     }
+                    Operation::FirstWillingPayment { cost, .. } => {
+                        self.cost(cost);
+                    }
                     Operation::FlipCoin { .. }
+                    | Operation::NotePlayerFor { .. }
+                    | Operation::AssignOwner { .. }
                     | Operation::ChoosePowerToughness { .. }
                     | Operation::DuplicateCounters { .. }
                     | Operation::DistributeCounters { .. }
@@ -5216,6 +5313,24 @@ impl Effects {
                     | Operation::PutStickers { .. }
                     | Operation::RedistributeLife(_)
                     | Operation::PickFromHand { .. }
+                    | Operation::RemoveMarkedDamage { .. }
+                    | Operation::CreateTriggerRule { .. }
+                    | Operation::ChooseOracleDefinitionAtRandom { .. }
+                    | Operation::CopyOracleDefinition { .. }
+                    | Operation::PlanarRevealAndPlaneswalk { .. }
+                    | Operation::SearchPlanarDeck { .. }
+                    | Operation::ShufflePlanarDeck { .. }
+                    | Operation::PlaneswalkToSearchedPlane { .. }
+                    | Operation::ChoosePlaneAffiliations { .. }
+                    | Operation::CollectPlayerSuggestions { .. }
+                    | Operation::ChooseRevealThenJoinPlaneAffiliations { .. }
+                    | Operation::BecomeHeadChef { .. }
+                    | Operation::JoinRavnicanGuildFromEventSpell { .. }
+                    | Operation::ChooseFavoriteArt { .. }
+                    | Operation::GainPrintedResource { .. }
+                    | Operation::DraftExternalLoyaltyAbilities { .. }
+                    | Operation::GrantSubtypeSetsWhileCounter { .. }
+                    | Operation::PerformPhysicalAction { .. }
                     | Operation::Meld { .. } => {}
                     Operation::Seek { .. } | Operation::DrawThenDiscard { .. } => {
                         self.library = true
@@ -5230,6 +5345,11 @@ impl Effects {
                     }
                     Operation::AddMana { .. } => self.mana = true,
                     Operation::Draw { .. } | Operation::Mill { .. } => self.library = true,
+                    Operation::ExileLibraryUntil { .. } => {
+                        self.library = true;
+                        self.objects.insert(result.0, (true, false));
+                    }
+                    Operation::GiftOutsideCard { on_gift, .. } => self.program(on_gift),
                     Operation::Move {
                         objects,
                         destination,
@@ -5349,6 +5469,10 @@ impl Effects {
                     | Operation::CopyOnStack { .. }
                     | Operation::Retarget { .. }
                     | Operation::Clash { .. }
+                    | Operation::ClashEachOpponent { .. }
+                    | Operation::SearchForFavoriteArt { .. }
+                    | Operation::StartSubgame { .. }
+                    | Operation::ActivateMatchingAbilitiesInResolution { .. }
                     | Operation::Vote { .. }
                     | Operation::ChooseAction { .. }
                     | Operation::EffectOn { .. }
@@ -5378,6 +5502,8 @@ impl Effects {
                 Instruction::RepeatableWithLimit { body, .. }
                 | Instruction::ForEachObject { body, .. }
                 | Instruction::ForEachPlayer { body, .. }
+                | Instruction::ForEachPlayerInTurnOrder { body, .. }
+                | Instruction::ForEachPlayerInChosenOrder { body, .. }
                 | Instruction::Repeatable(body) => self.program(body),
                 Instruction::ChooseOne { options, .. } => {
                     options.iter().for_each(|option| self.program(option));
@@ -5412,6 +5538,10 @@ impl Effects {
             ObjectRef::Target { slot, .. } => self.targets.get(&slot.0).copied().unwrap_or(false),
             ObjectRef::Query { objects, .. } => self.objects_library(objects),
             ObjectRef::Result { result, phase, .. } => self.result_library(result, phase),
+            ObjectRef::MoveArrivalAt { zone, .. } | ObjectRef::MoveArrivalFrom { zone, .. } => {
+                matches!(zone, EventZone::Library)
+            }
+            ObjectRef::CurrentCard(object) => self.object_library(object),
             ObjectRef::ChosenBy { result, .. } => self.result_library(result, &ObjectPhase::After),
             ObjectRef::Recorded { .. }
             | ObjectRef::Earlier { .. }
@@ -5428,6 +5558,8 @@ impl Effects {
             | ObjectRef::Damage(_)
             | ObjectRef::Candidate
             | ObjectRef::AttachedTo(_)
+            | ObjectRef::AttachedToCurrentOrLastKnown(_)
+            | ObjectRef::PermanentFromCast(_)
             | ObjectRef::PairedWith(_)
             | ObjectRef::SoleTargetOf(_)
             | ObjectRef::TheOther { .. }
@@ -5480,16 +5612,40 @@ impl Effects {
             ObjectSet::Take { objects, .. }
             | ObjectSet::DraftRandom { objects, .. }
             | ObjectSet::DraftChosen { objects, .. } => self.objects_library(objects),
-            ObjectSet::Targets(slot) => self.targets.get(&slot.0).copied().unwrap_or(false),
+            ObjectSet::Targets(slot) | ObjectSet::TargetsFor { slot, .. } => {
+                self.targets.get(&slot.0).copied().unwrap_or(false)
+            }
             ObjectSet::Selected(result) | ObjectSet::Unselected(result) => {
                 self.result_library(result, &ObjectPhase::After)
             }
             ObjectSet::Transition { result, phase } | ObjectSet::MovedBy { result, phase, .. } => {
                 self.result_library(result, phase)
             }
+            ObjectSet::TransitionWhere { result, phase, from, to } => {
+                let zone = match phase {
+                    ObjectPhase::Before => from,
+                    ObjectPhase::After => to,
+                };
+                match zone {
+                    Some(zone) => matches!(zone, EventZone::Library),
+                    None => self.result_library(result, phase),
+                }
+            }
             ObjectSet::Created(_)
             | ObjectSet::Copies(_)
             | ObjectSet::Unpaid(_)
+            | ObjectSet::FightParticipants(_)
+            | ObjectSet::EventGroupDeparture
+            | ObjectSet::ExileUntilMatches(_)
+            | ObjectSet::ChosenModeTargets
+            | ObjectSet::EventDepartureAuras
+            | ObjectSet::OracleCopies(_)
+            | ObjectSet::CounterRecipients(_)
+            | ObjectSet::Blighted(_)
+            | ObjectSet::ClashWinningCard
+            | ObjectSet::OutsideGiftedCard
+            | ObjectSet::PhysicalContacts { .. }
+            | ObjectSet::EntryPhysicalContacts
             | ObjectSet::SplicedOnto(_)
             | ObjectSet::TargetsOf(_)
             | ObjectSet::FromHistory { .. }
@@ -5525,6 +5681,8 @@ impl Effects {
                 | CostPart::ManaXBounded { .. }
                 | CostPart::UnattachFrom { .. }
                 | CostPart::EnergyOneOrMore
+                | CostPart::EnergyEqualToOwnManaValue
+                | CostPart::SpendPrintedResource { .. }
                 | CostPart::EachPlayerAction { .. }
                 | CostPart::ManaReducedForEach { .. }
                 | CostPart::ObjectAction { .. }

@@ -391,32 +391,37 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "oracle-ir"
-version = "0.3.0"
+version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0daffe77112ed4891e6862b258458fa15b939aa451950020ede85b0615cac535"
+checksum = "5cc323f1e52356556726ed4e2a42612edd79455b7cfc25815e7e3c92d60780d1"
 dependencies = [
  "bincode",
  "proc-macro2",
  "quote",
  "serde",
+ "serde_json",
+ "sha2",
  "syn",
  "ts-rs",
 ]
 
 [[package]]
 name = "oracle-ir-contract"
-version = "0.3.0"
+version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2bcd90aa8df09794c311e214cea82eb2aba779ba65b280a347593b952f6f5b37"
+checksum = "707e5131cc2938349069fba0ea9124941349c4a9dc6388720ccd184e422ee20d"
 dependencies = [
  "bincode",
+ "itoa",
  "oracle-ir",
  "proc-macro2",
  "quote",
  "ron",
  "serde",
  "serde_json",
+ "smallvec",
  "syn",
+ "zmij",
 ]
 
 [[package]]
@@ -622,6 +627,12 @@ name = "slab"
 version = "0.4.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
+
+[[package]]
+name = "smallvec"
+version = "1.16.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "strsim"

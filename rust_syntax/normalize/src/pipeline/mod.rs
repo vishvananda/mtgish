@@ -467,7 +467,7 @@ pub(crate) fn bind_prepared(
             .map(|r| (r.source_key.clone(), r.expression.clone()))
             .collect(),
     });
-    crate::lower::bind_card(source, prepared)
+    crate::corpus::on_large_stack(|| crate::lower::bind_card(source, prepared))
 }
 pub(crate) fn lower(
     source: &source::OracleCard,

@@ -213,6 +213,16 @@ impl Context {
                 After,
                 Some(self.grave_filter(c)?),
             ),
+            S::TheNumberOfLibraryCardsOfTypeExiledThisWay(c) if self.repeated_exiles.len() > 1 => {
+                let objects = ObjectSet::Union(self.repeated_exiles.iter().map(|result| {
+                    ObjectSet::Transition { result: result.clone(), phase: After }
+                }).collect());
+                let filter = self.card_filter(c)?;
+                Ok(Expr::CountObjects(Box::new(ObjectSet::Matching {
+                    objects: Box::new(objects),
+                    filter,
+                })))
+            }
             S::NumberOfCardsOfTypeExiledThisWay(c)
             | S::TheNumberOfLibraryCardsOfTypeExiledThisWay(c)
             | S::NumGraveyardCardsOfTypeExiledThisWay(c) => {
@@ -265,15 +275,20 @@ impl Context {
                 property: Property::ManaValue,
                 aggregation: Aggregation::Sum,
             }),
-            S::TheNumberOfPermanentsPutIntoAPlayersGraveyardThisWay(p, players) => self
-                .this_way_count(
-                    Done::Graveyard,
-                    Before,
-                    Some(ObjectFilter::AllOf(vec![
+            S::TheNumberOfPermanentsPutIntoAPlayersGraveyardThisWay(p, players) => {
+                Ok(Expr::CountObjects(Box::new(ObjectSet::Matching {
+                    objects: Box::new(ObjectSet::TransitionWhere {
+                        result: self.done(Done::Graveyard)?,
+                        phase: Before,
+                        from: Some(EventZone::Battlefield),
+                        to: Some(EventZone::Graveyard),
+                    }),
+                    filter: ObjectFilter::AllOf(vec![
                         self.filter(p)?,
                         ObjectFilter::OwnedBy(self.players(players)?),
-                    ])),
-                ),
+                    ]),
+                })))
+            }
             S::TheNumberOfPermanentsThatDiedThisWay(p) => {
                 self.this_way_count(Done::Graveyard, Before, permanents(p)?)
             }
@@ -388,7 +403,27 @@ impl Context {
                 };
                 subset()
             }
-            S::ACardWasExiledThisWay(c) => any(self.this_way_count(Done::Exiled, After, cards(c)?)),
+            S::ACardWasExiledThisWay(c) => {
+                let in_exile = ObjectFilter::InZone(ZoneScope::Shared(EventZone::Exile));
+                let filter = cards(c)?.unwrap_or(in_exile);
+                any(self.this_way_count(Done::Exiled, After, Some(filter)))
+            }
+            S::APermanentsAbilityIsCounteredThisWay(permanents) => measured(
+                self.done(Done::Countered).and_then(|result| {
+                    let battlefield = ObjectFilter::InZone(ZoneScope::Shared(EventZone::Battlefield));
+                    let filter = self.filter(permanents)?;
+                    let source = if matches!(filter, ObjectFilter::Any) {
+                        battlefield
+                    } else {
+                        ObjectFilter::AllOf(vec![battlefield, filter])
+                    };
+                    Ok(Expr::CountObjects(Box::new(ObjectSet::Matching {
+                        objects: Box::new(ObjectSet::Recorded(result)),
+                        filter: ObjectFilter::AbilityOf(Box::new(source)),
+                    })))
+                }),
+                &source::Comparison::GreaterThanOrEqualTo(Box::new(source::GameNumber::Integer(1))),
+            ),
             S::APermanentWasExiledThisWay(p) => {
                 any(self.this_way_count(Done::Exiled, Before, permanents(p)?))
             }
@@ -396,6 +431,11 @@ impl Context {
             | S::APermanentOfTypeWasPutOntoTheBattlefieldThisWay(p) => {
                 any(self.this_way_count(Done::Entered, After, permanents(p)?))
             }
+            S::APermanentWasPutOntoBattlefieldThisWay => any(self.this_way_count(
+                Done::Entered,
+                After,
+                Some(ObjectFilter::InZone(ZoneScope::Shared(EventZone::Battlefield))),
+            )),
             S::PermanentWasDestroyedThisWay => {
                 any(self.this_way_count(Done::Destroyed, Before, None))
             }
@@ -429,7 +469,10 @@ impl Context {
             S::NumberPermanentsEnteredTheBattlefieldThisWay(comparison, p) => {
                 measured(self.this_way_count(Done::Entered, After, permanents(p)?), comparison)
             }
-            S::NoCardsWereRevealedThisWay => self.revealed_objects().map(|objects| {
+            S::NoCardsWereRevealedThisWay => self.last_reveal.as_ref().map_or_else(
+                || self.revealed_objects(),
+                |result| Ok(ObjectSet::Observed(result.clone())),
+            ).map(|objects| {
                 self.this_way_compare(Expr::CountObjects(Box::new(objects)), Comparison::Equal, 0)
             }),
             S::NoCardsOfTypeWereRevealedThisWay(c) => {

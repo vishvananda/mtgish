@@ -392,7 +392,7 @@ fn reduce_mana_effect(form: &str, operands: &[Operand]) -> Option<ManaUse> {
             }
         }
         ("CanOnlySpendToCastGraveyardSpells", [Operand::Filter(spells)]) => {
-            cast_limited(spells, graveyard(&PlayerSet::All))
+            cast_limited(spells, graveyard(&PlayerSet::One(PlayerRef::AbilityController)))
         }
         (
             "CanOnlySpendToCastSpellsFromAPlayersGraveyard",

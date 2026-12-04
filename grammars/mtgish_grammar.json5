@@ -2385,7 +2385,6 @@
     "CopyEffects([SetPT({{PT}}), AddColor(SimpleColorList([{{SIMPLE_COLOR}}])), AddCreatureTypes([{{ZOMBIE}}])])": "",
     "CopyEffects([SetPT({{PT}})])": "",
     "NoCopyEffects": "",
-    "CopyEffects([SetName({{QUOTED_NAMED_CARD}}), AddSupertypes([{{SUPERTYPE}}]), AddAbility({{RULES}}), AddAbilityVariable(ThisAbility)])": "",
   },
   "{{COST_LIST}}": {
     "[{{COST}}, {{COST}}, {{COST}}, {{COST}}, {{COST}}]": "",
@@ -6206,6 +6205,7 @@
     "SetArtifactType({{CLUE}})": "",
     "SetCardtype({{CARDTYPE}})": "",
     "SetCardtypes([{{CARDTYPE}}, {{CARDTYPE}}])": "",
+    "ReplaceCardtypes([{{CARDTYPE}}, {{CARDTYPE}}])": "",
     "SetCreatureType({{ZOMBIE}})": "",
     "SetCreatureTypeVariable(TheChosenCreatureType)": "",
     "SetCreatureTypes([{{ZOMBIE}}, {{ZOMBIE}}])": "",

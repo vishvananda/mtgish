@@ -1,7 +1,10 @@
 # Component ownership
 
-The schema and contracts come from published `oracle-ir` 0.3.0 and
-`oracle-ir-contract` 0.3.0 (schema 192). MTGish does not own a second AST.
+The schema and contracts come from published `oracle-ir` 0.12.0 and
+`oracle-ir-contract` 0.12.1 (schema 235). Oracle Grammar owns the AST. The
+comparison reference is the [Grammar 0.14.4 face bundle](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s235-g0.14.4-r3).
+The [0.14.4 audit](oracle-grammar-0144-audit-20261203.md) covers the release delta,
+Source lowering, and the upstream issue review.
 
 | Repository | Responsibility |
 |---|---|

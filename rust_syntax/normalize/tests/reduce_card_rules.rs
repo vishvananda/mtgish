@@ -231,7 +231,7 @@ fn permissions_keep_their_zone_limit_and_player() {
     let realm = lowered(
         "PlayerEffect(You, [MayPlayLandsFromOutsideTheGame(And([IsSupertype(Basic), IsCardtype(Land)]))])",
     );
-    assert!(realm.contains("from: Outside"), "{realm}");
+    assert!(realm.contains("origins: CardPlayOrigins([Outside])"), "{realm}");
     assert!(realm.contains("action: PlayLand"), "{realm}");
     let kagha = lowered(
         "PlayerEffect(You, [MayPlayALandOrCastASpellFromAmongCardsInTheirGraveyardThatWerePutThereFromTheirLibraryOnceEachPlayers(IsCardtype(Land), IsPermanent, AnyCard, You)])",

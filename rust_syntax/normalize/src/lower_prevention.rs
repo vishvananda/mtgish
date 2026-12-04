@@ -16,7 +16,36 @@ enum DamageTo<'a> {
     One(&'a source::SingleDamageRecipient),
 }
 
+fn damage_characteristic_filter(filter: &ObjectFilter) -> bool {
+    match filter {
+        ObjectFilter::CardType(_) | ObjectFilter::Subtype(_) => true,
+        ObjectFilter::AllOf(filters) => filters.iter().any(damage_characteristic_filter),
+        ObjectFilter::AnyOf(filters) => filters.iter().all(damage_characteristic_filter),
+        ObjectFilter::Not(filter) => damage_characteristic_filter(filter),
+        _ => false,
+    }
+}
+
 impl Context {
+    fn chosen_damage_filter(&self, source: &source::SingleDamageSource) -> Result<ObjectFilter> {
+        match source {
+            source::SingleDamageSource::TheChosenDamageSource => {
+                Ok(ObjectFilter::SameObject(ObjectRef::Result {
+                    result: self.chosen_damage_source.clone()
+                        .ok_or_else(|| invalid("no damage source was chosen in this scope"))?,
+                    phase: ObjectPhase::Before,
+                    index: 0,
+                }))
+            }
+            source::SingleDamageSource::CheckedDamageSource(source, filter) => {
+                Ok(ObjectFilter::AllOf(vec![
+                    self.chosen_damage_filter(source)?,
+                    self.damage_sources(filter)?,
+                ]))
+            }
+        }
+    }
+
     fn damage_shape(
         &self,
         from: DamageFrom<'_>,
@@ -26,23 +55,23 @@ impl Context {
         // The prevented recipient is the event's subject, as for "that creature".
         let (source_kind, sources) = match from {
             DamageFrom::Anything => (ObjectKind::Any, ObjectFilter::Any),
-            DamageFrom::Permanents(p) => (ObjectKind::Permanent, self.filter(p)?),
+            DamageFrom::Permanents(p) => {
+                let filter = self.filter(p)?;
+                // A characteristic condition applies to the damage source's
+                // event information, including sources outside the battlefield.
+                let kind = if !matches!(kind, DamageKind::Combat) && damage_characteristic_filter(&filter) {
+                    ObjectKind::Any
+                } else {
+                    ObjectKind::Permanent
+                };
+                (kind, filter)
+            }
             DamageFrom::Permanent(p) => (
                 ObjectKind::Permanent,
                 ObjectFilter::SameObject(self.object(p)?),
             ),
             DamageFrom::Sources(s) => (ObjectKind::Any, self.damage_sources(s)?),
-            DamageFrom::Source(source::SingleDamageSource::TheChosenDamageSource) => (
-                ObjectKind::Any,
-                ObjectFilter::SameObject(ObjectRef::Result {
-                    result: self
-                        .chosen_damage_source
-                        .clone()
-                        .ok_or_else(|| invalid("no damage source was chosen in this scope"))?,
-                    phase: ObjectPhase::Before,
-                    index: 0,
-                }),
-            ),
+            DamageFrom::Source(source) => (ObjectKind::Any, self.chosen_damage_filter(source)?),
             DamageFrom::Spells(s) => (ObjectKind::Spell, self.spell_filter(s)?),
             DamageFrom::Spell(s) => (ObjectKind::Spell, ObjectFilter::SameObject(self.spell(s)?)),
             DamageFrom::Planes(source::Planes::SinglePlane(_)) => {

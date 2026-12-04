@@ -1219,7 +1219,7 @@ impl Context {
             changes: self
                 .rule_changes(&[source::PermanentRule::DoesntUntapDuringControllersUntap])?,
             duration: Duration::DuringControllersNextUntapStep,
-            evaluation: EffectEvaluation::LiveObjects,
+            evaluation: EffectEvaluation::Snapshot,
         })
     }
     fn move_entry(

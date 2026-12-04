@@ -60,18 +60,19 @@ def verify_bundle(directory, manifest_sha256):
 def selected_records(records, population):
     if not isinstance(records, list) or not population.get('policy'):
         raise ValueError('expected source array and explicit population policy')
-    if population.get('kind') == 'all':
+    kind = population.get('kind')
+    if kind == 'all':
         return records
-    if population.get('kind') != 'oracle_ids':
+    if kind not in ('oracle_ids', 'exclude_oracle_ids'):
         raise ValueError('unsupported release population')
-    ids = population.get('oracle_ids', [])
+    exclude = kind == 'exclude_oracle_ids'
+    ids = population.get('excluded_oracle_ids' if exclude else 'oracle_ids', [])
     if not ids or len(ids) != len(set(ids)):
         raise ValueError('missing or repeated selected Oracle IDs')
-    wanted = set(ids)
-    selected = [r for r in records if r.get('oracle_id') in wanted]
-    if {r['oracle_id'] for r in selected} != wanted:
+    specified = set(ids)
+    if not specified <= {r.get('oracle_id') for r in records}:
         raise ValueError('selected Oracle ID absent from snapshot')
-    return selected
+    return [r for r in records if (r.get('oracle_id') in specified) != exclude]
 
 
 def read_gzip(path):

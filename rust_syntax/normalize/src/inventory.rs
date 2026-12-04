@@ -58,6 +58,23 @@ impl Inventory<'_> {
     fn ability(&mut self, a: &Ability) {
         self.form("Ability", a);
         match a {
+            Ability::StartingLife(amount) => self.expr(amount),
+            Ability::LimitedReplacement { replacement, limit } => {
+                self.ability(replacement);
+                self.form("ReplacementLimit", limit);
+                if let ReplacementLimit::TotalDamage(n)
+                | ReplacementLimit::DamageToEach(n)
+                | ReplacementLimit::FirstDamageEachTurn(n) = limit
+                {
+                    self.expr(n);
+                }
+            }
+            Ability::StartingPlayerChooser(player) => self.player(player),
+            Ability::DeckOnlyCards { roles, allowed, .. } => {
+                self.form("DeckSourceRoles", roles);
+                self.filter(allowed);
+            }
+            Ability::LandPlayCost { cost } => self.cost(cost),
             Ability::WithPresentation { ability, .. } => self.ability(ability),
             Ability::Named(_) => {}
             Ability::Primitive { name, .. } => self.primitive(name),
@@ -407,11 +424,27 @@ impl Inventory<'_> {
                     starting_with,
                     body,
                     ..
+                }
+                | Instruction::ForEachPlayerInTurnOrder {
+                    players,
+                    starting_with,
+                    body,
+                    ..
                 } => {
                     if let Some(player) = starting_with {
                         self.player(player);
                     }
                     self.players(players);
+                    self.program(body);
+                }
+                Instruction::ForEachPlayerInChosenOrder {
+                    players,
+                    chooser,
+                    body,
+                    ..
+                } => {
+                    self.players(players);
+                    self.player(chooser);
                     self.program(body);
                 }
                 Instruction::ChooseOne {
@@ -431,6 +464,203 @@ impl Inventory<'_> {
     fn operation(&mut self, op: &Operation) {
         self.form("Operation", op);
         match op {
+            Operation::FirstWillingPayment { players, cost } => {
+                self.players(players);
+                self.cost(cost);
+            }
+            Operation::NotePlayerFor { object, player } => {
+                self.object(object);
+                self.player(player);
+            }
+            Operation::AssignOwner { object, owner } => {
+                self.object(object);
+                self.player(owner);
+            }
+            Operation::RemoveMarkedDamage { objects } => self.objects(objects),
+            Operation::CreateTriggerRule {
+                abilities,
+                rule,
+                duration,
+            } => {
+                self.filter(abilities);
+                self.form("TriggerRule", rule);
+                self.duration(duration);
+            }
+            Operation::ExileLibraryUntil {
+                actor,
+                library,
+                stop,
+            } => {
+                self.player(actor);
+                self.player(library);
+                self.form("ExileLibraryStop", stop);
+                match stop {
+                    ExileLibraryStop::Matching { filter, count } => {
+                        self.filter(filter);
+                        self.expr(count);
+                    }
+                    ExileLibraryStop::CumulativeAtLeast {
+                        property,
+                        threshold,
+                    } => {
+                        self.form("Property", property);
+                        self.expr(threshold);
+                    }
+                }
+            }
+            Operation::ChooseOracleDefinitionAtRandom { chooser, cards } => {
+                self.player(chooser);
+                self.form("Operand", cards);
+            }
+            Operation::CopyOracleDefinition { actor, .. }
+            | Operation::BecomeHeadChef { player: actor }
+            | Operation::JoinRavnicanGuildFromEventSpell { player: actor }
+            | Operation::PlaneswalkToSearchedPlane { player: actor, .. } => self.player(actor),
+            Operation::PlanarRevealAndPlaneswalk {
+                player,
+                planes,
+                return_order,
+                destination_trigger_rule,
+            } => {
+                self.player(player);
+                self.expr(planes);
+                self.form("PlanarReturnOrder", return_order);
+                if let Some(rule) = destination_trigger_rule {
+                    self.form("TriggerRule", rule);
+                }
+            }
+            Operation::SearchPlanarDeck {
+                searcher,
+                deck,
+                eligibility,
+            } => {
+                self.player(searcher);
+                self.planar_deck(deck);
+                self.form("PlanarPlaneEligibility", eligibility);
+                if let PlanarPlaneEligibility::NeverPlaneswalkedTo { traveler, history } =
+                    eligibility
+                {
+                    self.player(traveler);
+                    self.form("PersonalVisitWindow", history);
+                }
+            }
+            Operation::ShufflePlanarDeck { deck } => self.planar_deck(deck),
+            Operation::ChoosePlaneAffiliations { plane, players, .. } => {
+                self.object(plane);
+                self.players(players);
+            }
+            Operation::CollectPlayerSuggestions {
+                players,
+                starting_with,
+                topics,
+            } => {
+                self.players(players);
+                self.player(starting_with);
+                for topic in topics {
+                    self.form("SuggestionTopic", topic);
+                }
+            }
+            Operation::ChooseRevealThenJoinPlaneAffiliations {
+                plane,
+                players,
+                duration_player,
+                ..
+            } => {
+                self.object(plane);
+                self.players(players);
+                self.player(duration_player);
+            }
+            Operation::ChooseFavoriteArt {
+                in_game_choosers,
+                cards,
+                ..
+            } => {
+                self.players(in_game_choosers);
+                self.objects(cards);
+            }
+            Operation::ClashEachOpponent { actor, on_winner } => {
+                self.player(actor);
+                self.program(on_winner);
+            }
+            Operation::GiftOutsideCard {
+                giver,
+                recipients,
+                eligible,
+                on_gift,
+            } => {
+                self.player(giver);
+                self.players(recipients);
+                self.filter(eligible);
+                self.program(on_gift);
+            }
+            Operation::GainPrintedResource {
+                players,
+                resource,
+                amount,
+            } => {
+                self.players(players);
+                self.form("PrintedResource", resource);
+                self.expr(amount);
+            }
+            Operation::SearchForFavoriteArt {
+                searcher,
+                library_owner,
+                qualifying,
+            } => {
+                self.player(searcher);
+                self.player(library_owner);
+                self.filter(qualifying);
+            }
+            Operation::StartSubgame {
+                agreement,
+                retain_in_main,
+            } => {
+                if let Some(players) = agreement {
+                    self.players(players);
+                }
+                for object in retain_in_main {
+                    self.object(object);
+                }
+            }
+            Operation::ActivateMatchingAbilitiesInResolution {
+                actor,
+                holders,
+                written_cost,
+                ..
+            } => {
+                self.player(actor);
+                self.objects(holders);
+                self.cost(written_cost);
+            }
+            Operation::DraftExternalLoyaltyAbilities {
+                actor,
+                catalog,
+                costs,
+            } => {
+                self.player(actor);
+                self.form("ExternalAbilityDraftCatalog", catalog);
+                for cost in costs {
+                    self.expr(cost);
+                }
+            }
+            Operation::GrantSubtypeSetsWhileCounter {
+                counter,
+                creature_types,
+                land_types,
+                dual_type,
+                ..
+            } => {
+                self.counter(counter);
+                self.form("CreatureTypeSet", creature_types);
+                self.form("LandTypeScope", land_types);
+                if let Some(policy) = dual_type {
+                    self.form("DualSubtypePolicy", policy);
+                }
+            }
+            Operation::PerformPhysicalAction { actor, action } => {
+                self.player(actor);
+                self.physical_action(action);
+            }
             Operation::InOrder(actions) => actions.iter().for_each(|op| self.operation(op)),
             Operation::WithSelections { steps, action } => {
                 for step in steps {
@@ -756,6 +986,7 @@ impl Inventory<'_> {
                 self.players(actor);
                 match ballot {
                     Ballot::Words(_) => {}
+                    Ballot::Colors(colors) => colors.iter().for_each(|color| self.form("ManaColor", color)),
                     Ballot::Players(players) => self.players(players),
                     Ballot::Objects(objects) | Ballot::UpToOne(objects) => self.objects(objects),
                     Ballot::GraveyardCards(cards) => self.filter(cards),
@@ -889,6 +1120,9 @@ impl Inventory<'_> {
                 self.form("PlayCost", &terms.cost);
                 if let Some(then) = &terms.then {
                     self.destination(then);
+                }
+                if let Some(filter) = &terms.cast_filter {
+                    self.filter(filter);
                 }
             }
             Operation::DraftChangeZone {
@@ -1031,6 +1265,11 @@ impl Inventory<'_> {
             Operation::ModifyEvent { change } => {
                 self.form("EventChange", change);
                 match change {
+                    EventChange::SetShuffledLibraryDestination(player) => self.player(player),
+                    EventChange::PhysicalEntry { actor, action } => {
+                        self.player(actor);
+                        self.physical_action(action);
+                    }
                     EventChange::ReplaceManaChoices(options) => {
                         for option in options { self.filter(&option.sources); }
                     }
@@ -1151,6 +1390,13 @@ impl Inventory<'_> {
                     self.form("TokenWords", &token.words);
                     let definition = match &token.recipe {
                         TokenRecipe::Defined(definition) => definition,
+                        TokenRecipe::DefinedWithMana { definition, mana_cost } => {
+                            self.form("TokenRecipe", &"DefinedWithMana");
+                            for symbol in mana_cost {
+                                self.form("ManaSymbol", symbol);
+                            }
+                            definition
+                        }
                         TokenRecipe::Copy { object, .. } => {
                             self.form("TokenRecipe", &"Copy");
                             self.object(object);
@@ -1172,6 +1418,24 @@ impl Inventory<'_> {
                         }
                         TokenRecipe::CopyAtRandom { .. } => {
                             self.form("TokenRecipe", &"CopyAtRandom");
+                            continue;
+                        }
+                        TokenRecipe::DraftedAbilitiesWithObjectNameAndColors {
+                            characteristics,
+                            information,
+                            supertypes,
+                            card_types,
+                            ..
+                        } => {
+                            self.form("TokenRecipe", &"DraftedAbilitiesWithObjectNameAndColors");
+                            self.object(characteristics);
+                            self.form("Information", information);
+                            for ty in supertypes {
+                                self.form("SuperType", ty);
+                            }
+                            for ty in card_types {
+                                self.form("CardType", ty);
+                            }
                             continue;
                         }
                         TokenRecipe::Named(_) => {
@@ -1216,10 +1480,14 @@ impl Inventory<'_> {
                 separator,
                 chooser,
                 objects,
+                visibility,
             } => {
                 self.player(separator);
                 self.player(chooser);
                 self.objects(objects);
+                if let Some(visibility) = visibility {
+                    self.form("PileVisibility", visibility);
+                }
             }
             Operation::ChooseObjects {
                 player,
@@ -1433,6 +1701,49 @@ impl Inventory<'_> {
             }
         }
     }
+    fn planar_deck(&mut self, deck: &PlanarDeckSelector) {
+        self.form("PlanarDeckSelector", deck);
+        let PlanarDeckSelector::ApplicableTo(player) = deck;
+        self.player(player);
+    }
+    fn physical_action(&mut self, action: &PhysicalAction) {
+        self.form("PhysicalAction", action);
+        let distance = match action {
+            PhysicalAction::FlipCard {
+                card,
+                minimum_height,
+                surface,
+            } => {
+                self.object(card);
+                if let Some(surface) = surface {
+                    self.form("PhysicalSurface", surface);
+                }
+                minimum_height
+            }
+            PhysicalAction::ThrowCard {
+                card,
+                minimum_distance,
+                surface,
+            } => {
+                self.object(card);
+                self.form("PhysicalSurface", surface);
+                minimum_distance
+            }
+            PhysicalAction::ThrowPieces {
+                minimum_distance,
+                surface,
+                ..
+            } => {
+                self.form("PhysicalSurface", surface);
+                minimum_distance
+            }
+            PhysicalAction::TearCard { card } => return self.object(card),
+            PhysicalAction::RemovePiecesFromGame { .. } => return,
+        };
+        self.form("PhysicalDistance", distance);
+        let PhysicalDistance::Feet(value) = distance;
+        self.expr(value);
+    }
     fn counter(&mut self, kind: &crate::counter::CounterKind) {
         self.form("CounterKind", kind);
         if let crate::counter::CounterKind::Named(name) = kind {
@@ -1442,6 +1753,7 @@ impl Inventory<'_> {
     fn protection(&mut self, quality: &Protection) {
         self.form("Protection", quality);
         match quality {
+            Protection::EachNotedCreatureType | Protection::EachWinningColor => {}
             Protection::Objects { kind, filter } => {
                 self.form("ObjectKind", kind);
                 self.filter(filter);
@@ -1511,6 +1823,10 @@ impl Inventory<'_> {
         for c in &cost.parts {
             self.form("CostPart", c);
             match c {
+                CostPart::SpendPrintedResource { resource, amount } => {
+                    self.form("PrintedResource", resource);
+                    self.expr(amount);
+                }
                 CostPart::Primitive { name, .. } => self.primitive(name),
                 CostPart::ManaWithX { x, .. } => {
                     if let Some(x) = x {
@@ -1609,6 +1925,7 @@ impl Inventory<'_> {
                 | CostPart::ManaAnyNumberOfTimes(_)
                 | CostPart::RevealChoice(_)
                 | CostPart::EnergyOneOrMore
+                | CostPart::EnergyEqualToOwnManaValue
                 | CostPart::ManaFromTreasure(_)
                 | CostPart::ShuffleFromHand
                 | CostPart::ManaCostReduced { .. } => {}
@@ -1759,6 +2076,7 @@ impl Inventory<'_> {
     fn mana_use(&mut self, r: &ManaUse) {
         self.form("ManaUse", r);
         match r {
+            ManaUse::ActivateMatchingAbility(filter) => self.activation_filter(filter),
             ManaUse::CastSpell(f) | ManaUse::ActivateAbility { sources: f, .. } => self.filter(f),
             ManaUse::All(v) | ManaUse::Either(v) => {
                 for r in v {
@@ -1787,7 +2105,8 @@ impl Inventory<'_> {
             ActivationFilter::Is(_)
             | ActivationFilter::Any
             | ActivationFilter::Mana
-            | ActivationFilter::Cycling => {}
+            | ActivationFilter::Cycling
+            | ActivationFilter::HasReminderText => {}
             ActivationFilter::Of(sources) => self.filter(sources),
             ActivationFilter::Not(f) => self.activation_filter(f),
             ActivationFilter::All(v) | ActivationFilter::Either(v) => {
@@ -1843,6 +2162,12 @@ impl Inventory<'_> {
             RuleChange::GoadedBy(player) => self.player(player),
             RuleChange::CantAttackDefenderIf(condition) => self.condition(condition),
             RuleChange::TapPowerBonus { bonus, .. } => self.expr(bonus),
+            RuleChange::TapPowerMultiplier {
+                cost, recipient, ..
+            } => {
+                self.form("TapPowerCost", cost);
+                self.filter(recipient);
+            }
             RuleChange::MayExert(_)
             | RuleChange::BlockedAsThoughLacking(_)
             | RuleChange::CantGainAbility(_) => {}
@@ -1902,6 +2227,7 @@ impl Inventory<'_> {
                 self.form("AttackCheck", ignore);
                 self.defenders(defenders);
             }
+            RuleChange::CantGainControl(players) => self.players(players),
             RuleChange::BlockWhileTapped => {}
             RuleChange::BlockCapacity(capacity) => {
                 self.form("BlockCapacity", capacity);
@@ -1919,6 +2245,8 @@ impl Inventory<'_> {
     fn change(&mut self, c: &Change) {
         self.form("Change", c);
         match c {
+            Change::ChosenName => {}
+            Change::ReplaceCardTypes(types) => types.iter().for_each(|kind| self.form("CardType", kind)),
             Change::Continuing { changes, until } => {
                 self.duration(until);
                 changes.iter().for_each(|c| self.change(c));
@@ -1978,6 +2306,7 @@ impl Inventory<'_> {
             | Change::TextOf { .. }
             | Change::ReplaceWord { .. }
             | Change::AddEnchantmentType(_)
+            | Change::SetEnchantmentTypes(_)
             | Change::SetLandType(_) => {}
             Change::EntersWithCounters { kind, amount } => {
                 self.form("CounterKind", kind);
@@ -2050,25 +2379,75 @@ impl Inventory<'_> {
             self.filter(filter);
         }
     }
+    fn play_permission_terms(&mut self, terms: &PlayTerms) {
+        if let Some(players) = &terms.during {
+            self.players(players);
+        }
+        if let Some(condition) = &terms.condition {
+            self.condition(condition);
+        }
+        if let Some(filter) = &terms.cast_filter {
+            self.filter(filter);
+        }
+    }
     fn player_rule(&mut self, rule: &PlayerRule) {
         self.form("PlayerRule", rule);
         match rule {
             PlayerRule::PlayPermissionWith { permission, terms } => {
                 self.player_rule(permission);
-                if let Some(players) = &terms.during {
-                    self.players(players);
+                self.play_permission_terms(terms);
+            }
+            PlayerRule::PlayPermissionWithCastEffects {
+                permission,
+                terms,
+                effects,
+            } => {
+                self.player_rule(permission);
+                self.play_permission_terms(terms);
+                for effect in effects {
+                    self.form("PermissionCastEffect", effect);
+                    match effect {
+                        PermissionCastEffect::ReplaceStackGraveyard { destination } => {
+                            self.destination(destination)
+                        }
+                        PermissionCastEffect::EnterBattlefieldWithCounters { spell, counters } => {
+                            self.filter(spell);
+                            for (kind, amount) in counters {
+                                self.counter(kind);
+                                self.expr(amount);
+                            }
+                        }
+                    }
                 }
-                if let Some(condition) = &terms.condition {
-                    self.condition(condition);
-                }
+            }
+            PlayerRule::PrintedResourceOwnTurnOnly { resource } => {
+                self.form("PrintedResource", resource)
+            }
+            PlayerRule::PromptAsCast { spells, prompt } => {
+                self.filter(spells);
+                self.form("CastPrompt", prompt);
+            }
+            PlayerRule::PlayPermissionWithCounterPayment {
+                permission,
+                sources,
+                counter,
+                spend_as,
+                ..
+            } => {
+                self.player_rule(permission);
+                self.objects(sources);
+                self.counter(counter);
+                self.form("SpendAs", spend_as);
             }
             PlayerRule::PlayPermission {
                 cards,
-                from,
+                origins,
                 action,
                 filter,
             } => {
-                self.form("EventZone", from);
+                for origin in &origins.0 {
+                    self.form("EventZone", origin);
+                }
                 self.objects(cards);
                 self.form("CardPlayAction", action);
                 self.filter(filter);
@@ -2084,10 +2463,10 @@ impl Inventory<'_> {
                     self.expr(nth);
                 }
             }
-            PlayerRule::SpendManaAs { on, .. } => {
-                if let ManaPayment::Spells(filter) | ManaPayment::Abilities(filter) = on {
-                    self.filter(filter);
-                }
+            PlayerRule::SpendManaAs { on, .. } => self.mana_payment(on),
+            PlayerRule::SpendManaAsLimited { on, component, .. } => {
+                self.mana_payment(on);
+                self.form("ManaPaymentComponent", component);
             }
             PlayerRule::ActivationCost { abilities, .. } => self.filter(abilities),
             PlayerRule::Prohibit(action) => self.player_action(action),
@@ -2164,7 +2543,11 @@ impl Inventory<'_> {
         if let ObjectRef::Query { objects, .. } = r {
             self.objects(objects);
         }
-        if let ObjectRef::AttachedTo(attachment) | ObjectRef::PairedWith(attachment) = r {
+        if let ObjectRef::AttachedTo(attachment)
+            | ObjectRef::AttachedToCurrentOrLastKnown(attachment)
+            | ObjectRef::CurrentCard(attachment)
+            | ObjectRef::PairedWith(attachment) = r
+        {
             self.object(attachment);
         }
         if let ObjectRef::Result { phase, .. } = r {
@@ -2178,10 +2561,29 @@ impl Inventory<'_> {
             self.objects(objects);
             self.form("SequenceEnd", end);
         }
+        if let ObjectRef::MoveArrivalAt { zone, .. } | ObjectRef::MoveArrivalFrom { zone, .. } = r {
+            self.form("EventZone", zone);
+        }
+        if let ObjectRef::MoveArrivalFrom { departure, .. } = r {
+            self.object(departure);
+        }
     }
     fn objects(&mut self, r: &ObjectSet) {
         self.form("ObjectSet", r);
         match r {
+            ObjectSet::TargetsFor { participant, .. } => self.player(participant),
+            ObjectSet::PhysicalContacts { relation, .. } => self.form("PhysicalContact", relation),
+            ObjectSet::FightParticipants(_)
+            | ObjectSet::EventGroupDeparture
+            | ObjectSet::ExileUntilMatches(_)
+            | ObjectSet::ChosenModeTargets
+            | ObjectSet::EventDepartureAuras
+            | ObjectSet::OracleCopies(_)
+            | ObjectSet::CounterRecipients(_)
+            | ObjectSet::Blighted(_)
+            | ObjectSet::ClashWinningCard
+            | ObjectSet::OutsideGiftedCard
+            | ObjectSet::EntryPhysicalContacts => {}
             ObjectSet::Prepared(_) => {}
             ObjectSet::Scoped => {}
             ObjectSet::Recorded(_) => {}
@@ -2259,6 +2661,12 @@ impl Inventory<'_> {
                 }
             }
             ObjectSet::Transition { phase, .. } => self.form("ObjectPhase", phase),
+            ObjectSet::TransitionWhere { phase, from, to, .. } => {
+                self.form("ObjectPhase", phase);
+                for zone in from.iter().chain(to) {
+                    self.form("EventZone", zone);
+                }
+            }
             ObjectSet::MovedBy { phase, player, .. } => {
                 self.form("ObjectPhase", phase);
                 self.player(player);
@@ -2289,16 +2697,39 @@ impl Inventory<'_> {
             self.recipients(recipient);
         }
         if let PlayerRef::AsOf { moment, player } = r {
-            if let Moment::LastEvent { event, window } = moment.as_ref() {
+            self.moment(moment);
+            self.player(player);
+        }
+    }
+    fn moment(&mut self, moment: &Moment) {
+        self.form("Moment", moment);
+        match moment {
+            Moment::LastEvent { event, window } => {
                 self.event(event);
                 self.form("HistoryWindow", window);
             }
-            self.player(player);
+            Moment::StartOfTurnContaining(point) => self.moment(point),
+            _ => {}
         }
     }
     fn players(&mut self, r: &PlayerSet) {
         self.form("PlayerSet", r);
         match r {
+            PlayerSet::OpponentsAttackedBy { attacker, window } => {
+                self.player(attacker);
+                self.form("HistoryWindow", window);
+            }
+            PlayerSet::PlaneAffiliation { plane, .. } => self.object(plane),
+            PlayerSet::RelatedPlaneAffiliation {
+                plane,
+                player,
+                relation,
+            } => {
+                self.object(plane);
+                self.player(player);
+                self.form("AffiliationRelation", relation);
+            }
+            PlayerSet::GainedLifeBy(_) | PlayerSet::SuggestedIn(_) => {}
             PlayerSet::Scoped => {}
             PlayerSet::Intersection(sets) => {
                 for set in sets {
@@ -2350,7 +2781,24 @@ impl Inventory<'_> {
     fn expr(&mut self, e: &Expr) {
         self.form("Expr", e);
         match e {
+            Expr::CountersPlaced {
+                kind, objects, by, ..
+            } => {
+                self.counter(kind);
+                self.filter(objects);
+                self.player(by);
+            }
+            Expr::EventActivationCountersRemoved { kind } => self.counter(kind),
+            Expr::CountNameLetter { objects, .. } => self.objects(objects),
+            Expr::CountDistinctCreatureTypesFrom { objects, allowed }
+            | Expr::CountCreatureTypeMatching { objects, allowed } => {
+                self.objects(objects);
+                for ty in allowed {
+                    self.form("Subtype", ty);
+                }
+            }
             Expr::DamageBy(_)
+            | Expr::DamagePreventedBy(_)
             | Expr::ModesChosen(_)
             | Expr::AdditionalCostPaid(_)
             | Expr::DraftNoted { .. }
@@ -2536,6 +2984,7 @@ impl Inventory<'_> {
                     self.counter(k);
                 }
             }
+            Expr::EntryLifePaid(object) => self.object(object),
             Expr::Constant(_) | Expr::AnnouncedX | Expr::EventAmount | Expr::EventActivationX => {}
         }
     }
@@ -2559,6 +3008,51 @@ impl Inventory<'_> {
     fn filter(&mut self, f: &ObjectFilter) {
         self.form("ObjectFilter", f);
         match f {
+            ObjectFilter::ControlledContinuouslySince { player, since } => {
+                self.player(player);
+                self.moment(since);
+            }
+            ObjectFilter::AssimilatedWith(object) => self.object(object),
+            ObjectFilter::CommanderOf(player) => self.player(player),
+            ObjectFilter::NameMatches(name) => self.form("NameMatch", name),
+            ObjectFilter::PrintingHas(feature) => self.form("PrintingFeature", feature),
+            ObjectFilter::CastPaymentParticipant {
+                participant,
+                actions,
+            } => {
+                self.filter(participant);
+                for action in actions {
+                    self.form("CastPaymentAction", action);
+                }
+            }
+            ObjectFilter::HasUnsharedCreatureTypeFrom { allowed, others } => {
+                self.objects(others);
+                for ty in allowed {
+                    self.form("Subtype", ty);
+                }
+            }
+            ObjectFilter::MatchesAnyCreatureType { allowed } => {
+                for ty in allowed {
+                    self.form("Subtype", ty);
+                }
+            }
+            ObjectFilter::RepresentsAnimal(habitat) => self.form("AnimalHabitat", habitat),
+            ObjectFilter::RepresentsCharacterTrait(character_trait) => {
+                self.form("CharacterTrait", character_trait)
+            }
+            ObjectFilter::SharesPlaneAffiliationColor {
+                plane,
+                player,
+                catalog,
+            } => {
+                self.object(plane);
+                self.player(player);
+                self.form("PlaneAffiliationCatalog", catalog);
+            }
+            ObjectFilter::RepresentsCharacter(_)
+            | ObjectFilter::NameFromChoice(_)
+            | ObjectFilter::IllustratedByChoice(_)
+            | ObjectFilter::HasReminderText => {}
             ObjectFilter::TargetCount(_, value) => self.expr(value),
             ObjectFilter::Noted(_)
             | ObjectFilter::NthChosen(_)
@@ -2599,6 +3093,7 @@ impl Inventory<'_> {
                     | ObjectWindow::SinceLastUpkeepOf(player)
                     | ObjectWindow::SinceLastTurnOf(player)
                     | ObjectWindow::LastCombatOf(player) => self.player(player),
+                    ObjectWindow::TurnOf(moment) => self.moment(moment),
                     _ => {}
                 }
             }
@@ -2757,6 +3252,15 @@ impl Inventory<'_> {
     fn condition(&mut self, c: &Condition) {
         self.form("Condition", c);
         match c {
+            Condition::MovedToOwnersLibrary { end, .. } => self.form("SequenceEnd", end),
+            Condition::InRavnicanGuildColor { player, color } => {
+                self.player(player);
+                self.form("ManaColor", color);
+            }
+            Condition::PhysicalFlip { test, .. } => self.form("PhysicalFlipTest", test),
+            Condition::CastPerformed(_)
+            | Condition::LeftRavnicanGuild(_)
+            | Condition::PlayedSubgame(_) => {}
             Condition::IsPrime(value) => self.expr(value),
             Condition::ChoseNth { .. }
             | Condition::WonSubgame { .. }
@@ -2840,6 +3344,7 @@ impl Inventory<'_> {
                     | ObjectWindow::SinceLastUpkeepOf(player)
                     | ObjectWindow::SinceLastTurnOf(player)
                     | ObjectWindow::LastCombatOf(player) => self.player(player),
+                    ObjectWindow::TurnOf(moment) => self.moment(moment),
                     _ => {}
                 }
             }
@@ -2921,14 +3426,17 @@ impl Inventory<'_> {
                 self.number_test(test);
             }
             Condition::CoinFlip { outcome, .. } => self.form("CoinOutcome", outcome),
+            Condition::PlayerPaymentChosen { player, .. } => self.player(player),
+            Condition::EventWasSacrifice | Condition::PaymentAlternative { .. } => {},
         }
     }
     fn duration(&mut self, d: &Duration) {
         self.form("Duration", d);
         match d {
+            Duration::WhileFaceUpPlane(plane) => self.object(plane),
             Duration::UntilEvent(event) => self.event(event),
             Duration::While(condition) => self.condition(condition),
-            Duration::WhileItMatches(filter) => self.filter(filter),
+            Duration::WhileItMatches(filter) | Duration::WhileCastPermanentMatches { filter, .. } => self.filter(filter),
             Duration::ThroughNextTurn
             | Duration::ExtraCombat(_)
             | Duration::UntilStateBasedActionsChecked
@@ -3068,6 +3576,10 @@ impl Inventory<'_> {
     fn event(&mut self, e: &EventSpec) {
         self.form("EventSpec", e);
         match e {
+            EventSpec::OptionalCostUnpaid { players, cost } => {
+                self.players(players);
+                self.cost(cost);
+            }
             EventSpec::Primitive { name, .. } => self.primitive(name),
             EventSpec::ClassLevel { objects, level } => {
                 self.filter(objects);

@@ -432,7 +432,7 @@ fn library_movement_classification_follows_queries_selections_and_transition_pha
 fn a_graveyard_card_from_an_event_stays_in_the_graveyard() {
     let json = serde_json::to_string(&card("Necropotence")).unwrap();
     assert!(
-        json.contains(r#""objects":{"kind":"One","args":{"kind":"Discarded"}},"zone":"Graveyard""#),
+        json.contains(r#""objects":{"kind":"One","args":{"kind":"EventDestination"}},"zone":"Graveyard""#),
         "{json}"
     );
 }

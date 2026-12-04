@@ -11,38 +11,32 @@ mod operand_spec;
 mod program_spec;
 mod rewrite_spec;
 mod selector_spec;
-/// Enums with only fieldless variants are vocabularies: a value is just its name.
+/// The owned vocabulary can also have data-carrying custom variants. Its
+/// ordinary fieldless variants still lower as vocabulary operands.
 fn write_vocabularies() {
     let path =
         PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../src/mtg_types.rs");
     println!("cargo:rerun-if-changed={}", path.display());
-    let source = format!("{}\n{}", fs::read_to_string(&path).unwrap(), oracle_ir::declarations::SOURCE_VOCABULARY);
-    let names: Vec<String> = syn::parse_file(&source)
-        .unwrap()
-        .items
-        .iter()
-        .filter_map(|item| match item {
-            syn::Item::Enum(e)
-                if !e.variants.is_empty()
-                    && e.variants
-                        .iter()
-                        .all(|v| matches!(v.fields, syn::Fields::Unit)) =>
-            {
-                Some(e.ident.to_string())
-            }
+    let local_source = syn::parse_file(&fs::read_to_string(&path).unwrap()).unwrap();
+    let owned_vocabulary =
+        syn::parse_file(oracle_ir::declarations::SOURCE_VOCABULARY).unwrap();
+    let enums = |items: Vec<syn::Item>| {
+        items.into_iter().filter_map(|item| match item {
+            syn::Item::Enum(item) => Some(item),
             _ => None,
         })
+    };
+    let local: Vec<_> = enums(local_source.items).collect();
+    let owned: Vec<_> = enums(owned_vocabulary.items).collect();
+    let names: Vec<String> = local
+        .iter()
+        .filter(|e| !e.variants.is_empty() && e.variants.iter().all(|v| matches!(v.fields, syn::Fields::Unit)))
+        .chain(owned.iter())
+        .map(|e| e.ident.to_string())
         .collect();
     // Variants whose one field is a list: their JSON args are the list's items,
     // as a tuple variant's are its fields, so only the type tells them apart.
-    let lists: Vec<(String, String)> = syn::parse_file(&source)
-        .unwrap()
-        .items
-        .iter()
-        .filter_map(|item| match item {
-            syn::Item::Enum(e) => Some(e),
-            _ => None,
-        })
+    let lists: Vec<(String, String)> = local.iter().chain(&owned)
         .flat_map(|e| {
             e.variants.iter().filter_map(move |v| match &v.fields {
                 syn::Fields::Unnamed(fields) if fields.unnamed.len() == 1 => {

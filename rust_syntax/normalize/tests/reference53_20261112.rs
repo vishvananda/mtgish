@@ -126,7 +126,7 @@ fn complete_programs_change_only_the_reviewed_meanings_and_normal_forms() {
         let current = cards();
         assert_eq!(expected.len(), 53);
         for (name, wanted) in expected {
-            fresh_producer::assert_named("reference53_20261112_expected.json", &name, &wanted, &current[&name]);
+            fresh_producer::assert_abilities("reference53_20261112_expected.json", &name, &wanted, &current[&name]);
         }
     });
 }

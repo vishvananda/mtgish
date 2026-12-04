@@ -191,9 +191,7 @@ fn reduce_object_trait(form: &str, operands: &[Operand]) -> Option<ObjectFilter>
         ("WasCastFromAmongCardsInExile", [Operand::Objects(objects)]) => {
             ObjectFilter::CastFromAmong(Box::new(objects.clone()))
         }
-        ("TargetsOnlyASinglePermanentOrPlayer", []) => {
-            ObjectFilter::OnStack(StackTrait::SingleTarget)
-        }
+        ("TargetsOnlyASinglePermanentOrPlayer", []) => single_permanent_or_player_target(),
         ("ManaAbility", []) => ObjectFilter::HasActivatedAbility(ActivationFilter::Mana),
         ("NonManaAbility", []) => ObjectFilter::HasActivatedAbility(ActivationFilter::Not(
             Box::new(ActivationFilter::Mana),

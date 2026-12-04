@@ -1,6 +1,30 @@
 //! Complete amended faces, not name-specific substitutions in production.
-use mtgish_ast::{canonical, corpus, ir::UnifiedCard, mtg_types::OracleCard, unified, validate};
+use mtgish_ast::{
+    canonical, corpus,
+    ir::{Card, UnifiedCard},
+    migrate,
+    mtg_types::OracleCard,
+    unified, validate,
+};
+use serde_json::{json, Value};
 use std::collections::BTreeMap;
+
+#[path = "support/fresh_producer.rs"]
+mod fresh_producer;
+
+fn migrate_reference_face(face: Value) -> Card {
+    let record = json!({
+        "schema_version": face["schema_version"],
+        "layout": "Card",
+        "faces": [face],
+        "data": [],
+    });
+    migrate::read_json(&record.to_string())
+        .unwrap()
+        .faces
+        .remove(0)
+}
+
 fn key(card: &UnifiedCard) -> Vec<String> {
     let mut names = card
         .faces
@@ -22,13 +46,61 @@ fn meaning(card: &UnifiedCard) -> serde_json::Value {
     }
     abilities
 }
+
+#[test]
+fn grammar_050_adapter_amendments_agree_with_the_reference() {
+    use mtgish_ast::oracle_export::{self, Request};
+
+    corpus::on_large_stack(|| {
+        let sources = include_str!("fixtures/grammar_050_lowering.ronl")
+            .lines()
+            .map(|line| ron::from_str(line).unwrap())
+            .collect::<Vec<OracleCard>>();
+        let mut requests = include_str!("fixtures/grammar_050_lowering_reference.jsonl")
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect::<Vec<Request>>();
+        let expectations = requests
+            .iter_mut()
+            .find(|request| request.name == "Break Expectations")
+            .unwrap()
+            .expected
+            .as_mut()
+            .unwrap();
+        // U0125 amended the draft receipt. Its older guard also needs
+        // the exile-zone check introduced by U0087 for Corpse Appraiser.
+        let exile_guard = expectations
+            .pointer_mut("/abilities/0/args/body/instructions/1/args/condition/args/filter")
+            .unwrap();
+        assert_eq!(*exile_guard, json!({"kind":"Any"}));
+        *exile_guard = json!({"kind":"InZone","args":{"Shared":"Exile"}});
+        for request in &mut requests {
+            let expected = request.expected.take().unwrap();
+            let expected = serde_json::to_value(migrate_reference_face(expected)).unwrap();
+            let expected = fresh_producer::reviewed(
+                "grammar_050_lowering_reference.jsonl",
+                &request.name,
+                &expected,
+            );
+            request.expected = Some(expected);
+        }
+
+        let report = oracle_export::compare(&sources, &requests).unwrap();
+        assert_eq!(report.input_faces, 41);
+        let differences = report.findings.iter().filter(|row| {
+            !matches!(row["status"].as_str(), Some("equal" | "canonical_only" | "presentation_only"))
+        }).map(|row| (&row["name"], &row["status"], &row["difference"])).collect::<Vec<_>>();
+        assert!(differences.is_empty(), "{differences:#?}");
+    });
+}
+
 #[test]
 fn amendments_align_with_only_explicitly_reported_remaining_differences() {
     corpus::on_large_stack(|| {
         let expected = include_str!("fixtures/grammar_adoption_expected.jsonl")
             .lines()
             .map(|l| {
-                let c: UnifiedCard = serde_json::from_str(l).unwrap();
+                let c = mtgish_ast::migrate::read_json(l).unwrap();
                 (key(&c), c)
             })
             .collect::<BTreeMap<_, _>>();
@@ -53,7 +125,24 @@ fn amendments_align_with_only_explicitly_reported_remaining_differences() {
                 continue;
             };
             let (got, mut want) = (meaning(&actual.card), meaning(gold));
+            want = fresh_producer::reviewed(
+                "grammar_adoption_expected.jsonl",
+                &names.join(" // "),
+                &want,
+            );
             checked += 1;
+            if names == ["Currency Converter"] {
+                // Schema 229 can name the actual destination of one discarded card.
+                let reference = want.pointer_mut(concat!(
+                    "/0/0/args/body/instructions/0/args/body/instructions/0",
+                    "/args/operation/args/objects/args/args/objects/args/objects/args/kind",
+                )).unwrap();
+                assert_eq!(*reference, json!("Discarded"));
+                *reference = json!("EventDestination");
+            }
+            if got == want {
+                continue;
+            }
             // Keep unresolved reference/normalization differences explicit and
             // input checked. Neither production comparison nor gold is repaired.
             for entry in remaining.as_array().unwrap() {
@@ -177,5 +266,32 @@ fn player_iteration_keeps_your_library_and_linked_card_power_keeps_vehicles() {
                 other => panic!("unexpected control {other}"),
             }
         }
+    });
+}
+
+#[test]
+fn schema_193_corrections_agree_with_prepared_reference() {
+    corpus::on_large_stack(|| {
+        let mut gold = include_str!("fixtures/grammar_050_expected.jsonl")
+            .lines()
+            .map(|line| {
+                let card = migrate_reference_face(serde_json::from_str(line).unwrap());
+                (card.name.clone(), card)
+            })
+            .collect::<BTreeMap<_, _>>();
+        for line in include_str!("fixtures/grammar_050.ronl").lines() {
+            let source: OracleCard = ron::from_str(line).unwrap();
+            let lowered = unified::lower(&source);
+            assert!(lowered.diagnostics.is_empty(), "{:?}", lowered.diagnostics);
+            for face in lowered.card.faces {
+                if let Some(expected) = gold.remove(&face.name) {
+                    let semantic = |card: &mtgish_ast::ir::Card| {
+                        serde_json::to_value(canonical::semantic_card(card).unwrap()).unwrap()
+                    };
+                    assert_eq!(semantic(&face), semantic(&expected), "{}", face.name);
+                }
+            }
+        }
+        assert!(gold.is_empty(), "Missing faces: {:?}", gold.keys());
     });
 }

@@ -38,6 +38,7 @@ impl Context {
                     separator: splitter,
                     chooser: separator(self),
                     objects,
+                    visibility: None,
                 });
                 let Instruction::Effect { result, .. } = &piles else {
                     unreachable!()

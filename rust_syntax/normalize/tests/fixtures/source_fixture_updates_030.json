@@ -10,5 +10,9 @@
   {
     "before": "Card(Name: \"Patrician's Scorn\", Typeline: (Supertypes: [], Cardtypes: [Instant], Subtypes: []), ManaCost: [ManaCostGeneric(3), ManaCostW], Rules: [CastEffect(MayCastWithoutPayingIf(PlayerPassesFilter(You, CastASpellThisTurn(IsColor(White))))), SpellActions(ActionList([DestroyEachPermanent(IsCardtype(Enchantment))]))])",
     "after": "Card(Name: \"Patrician's Scorn\", Typeline: (Supertypes: [], Cardtypes: [Instant], Subtypes: []), ManaCost: [ManaCostGeneric(3), ManaCostW], Rules: [CastEffect(MayCastWithoutPayingIf(PlayerPassesFilter(You, CastASpellThisTurn(And([Other(ThisSpell), IsColor(White)]))))), SpellActions(ActionList([DestroyEachPermanent(IsCardtype(Enchantment))]))])"
+  },
+  {
+    "before": "Card(Name: \"Darksteel Mutation\", Typeline: (Supertypes: [], Cardtypes: [Enchantment], Subtypes: [Aura]), ManaCost: [ManaCostGeneric(1), ManaCostW], Rules: [EnchantPermanent(IsCardtype(Creature)), PermanentLayerEffect(HostPermanent, [SetCreatureType(Insect), AddCardtype(Artifact), AddCardtype(Creature), SetPT(PT(0, 1)), AddAbilityAndLoseAllOtherAbilities([Indestructible])])])",
+    "after": "Card(Name: \"Darksteel Mutation\", Typeline: (Supertypes: [], Cardtypes: [Enchantment], Subtypes: [Aura]), ManaCost: [ManaCostGeneric(1), ManaCostW], Rules: [EnchantPermanent(IsCardtype(Creature)), PermanentLayerEffect(HostPermanent, [SetCreatureType(Insect), ReplaceCardtypes([Artifact, Creature]), SetPT(PT(0, 1)), AddAbilityAndLoseAllOtherAbilities([Indestructible])])])"
   }
 ]
