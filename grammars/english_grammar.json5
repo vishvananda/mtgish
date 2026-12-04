@@ -19938,7 +19938,7 @@
     "You get {{Energy}}, then you may pay one or more {{EnergyCounters}}. If you do, each creature you control with power equal to the amount of {{EnergyCounters}} paid this way gains {{Hasable}} until end of turn.\nDestroy all {{Permanents}}.":
       "SpellActions(ActionList([GetEnergy(Integer({{Energy[0]}})), MayCost(PayOneOrMoreEnergy), If(CostWasPaid, [CreateEachPermanentLayerEffectUntil(And([IsCardtype(Creature), ControlledByAPlayer(SinglePlayer(You)), PowerIs(EqualTo(TheAmountOfEnergyPaidThisWay))]), [AddAbility([{{Hasable[0]}}])], UntilEndOfTurn)]), DestroyEachPermanent({{Permanents[0]}})]))",
     "{{~Spell}} deals {{Digits}} damage to each {{Creature}}.\nAwaken {{Digits}}-{{ManaCost}}":
-      "SpellActions_Awaken(PayMana({{ManaCost[0]}}), WasAwakened(Targeted([TargetPermanent(And([IsCardtype(Land), ControlledByAPlayer(SinglePlayer(You))]))], ActionList([SpellDealsDamage(ThisSpell, {{Digits[0]}}, EachPermanent({{Creature[0]}})), AwakenPermanent({{Digits[1]}}, Ref_TargetPermanent2)]))), WasntAwakened(ActionList([SpellDealsDamage(ThisSpell, {{Digits[0]}}, EachPermanent({{Creature[0]}}))])))"
+      "SpellActions_Awaken(PayMana({{ManaCost[0]}}), WasAwakened(Targeted([TargetPermanent(And([IsCardtype(Land), ControlledByAPlayer(SinglePlayer(You))]))], ActionList([SpellDealsDamage(ThisSpell, {{Digits[0]}}, EachPermanent({{Creature[0]}})), AwakenPermanent({{Digits[1]}}, Ref_TargetPermanent)]))), WasntAwakened(ActionList([SpellDealsDamage(ThisSpell, {{Digits[0]}}, EachPermanent({{Creature[0]}}))])))"
   },
   "{{NonBlack}}": {
     "Nonblack":
@@ -29386,7 +29386,7 @@
     "Each player antes the top card of their library":
       "ActionList([EachPlayerAction(AnyPlayer, AnteTopCardOfLibrary)])",
     "Each player chooses a card in their hand. Then each player reveals their chosen card. The owner of each creature card revealed this way with the lowest mana value puts it onto the battlefield":
-      "ActionList([EachPlayerChoosesACardInHand(AnyPlayer), EachPlayerAction(AnyPlayer, RevealCardFromHand(TheCardInHandChosenThisWay)), EachPlayerAction(OwnerOfACardWithTheLowestManaValueRevealedThisWay(IsCardtype(Creature)), PutCardFromHandOnBattlefield(TheCardRevealedFromHandThisWay, [EntersNormally]))])",
+      "ActionList([EachPlayerAction(AnyPlayer, SecretlyChooseACardInHand(AnyCard)), EachPlayerAction(AnyPlayer, RevealTheSecretlyChosenCard), EachPlayerAction(OwnerOfACardWithTheLowestManaValueRevealedThisWay(IsCardtype(Creature)), PutCardFromHandOnBattlefield(TheCardRevealedFromHandThisWay, [EntersNormally]))])",
     "Each player chooses a color. Then exile each permanent unless it's colorless or it's only the color its controller chose":
       "ActionList([EachPlayerAction(AnyPlayer, ChooseAColor(AnyColor)), Exile([EachPermanent(And([IsPermanent, Not(Or([IsColorless, And([IsMonocolored, IsColor(TheColorChosenByItsController)])]))]))], [])])",
     "Each player chooses a creature type. Destroy all {{Creatures}} that aren't of a type chosen this way. They can't be regenerated":
@@ -30714,7 +30714,7 @@
     "Prevent all damage that would be dealt to you this turn by a source of your choice. Whenever damage from {{a}} {{Black}} or {{Black}} source is prevented this way this turn, you gain that much life":
       "ActionList([ChooseADamageSource(AnyDamageSource), CreatePreventDamageUntil(DamageWouldBeDealtBySourceToRecipient(TheChosenDamageSource, Player(You)), [Reflexive_PreventThatDamage_WhenDamageFromASourceIsPreventedThisWay(Or([IsColor({{Black[0]}}), IsColor({{Black[1]}})]), ActionList([GainLife(TheAmountOfDamagePreventedThisWay)]))], UntilEndOfTurn)])",
     "Prevent all damage that would be dealt to you this turn by sources your opponents control. Whenever damage from a creature is prevented this way, each commander creature you control deals damage equal to its power to that creature":
-      "ActionList([CreatePreventDamageUntil(DamageWouldBeDealtByASourceToRecipient(ControlledByAPlayer(Opponent), Player(You)), [Reflexive_PreventThatDamage_WhenDamageFromAPermanentSourceIsPreventedThisWay(IsCardtype(Creature), ActionList([EachPermanentDealsDamage(And([IsACommander, IsCardtype(Creature), ControlledByAPlayer(SinglePlayer(You))]), PowerOfPermanent(EachablePermanent), Permanent(Trigger_ThatPermanent))]))], UntilEndOfTurn)])",
+      "ActionList([CreatePreventDamageUntil(DamageWouldBeDealtByASourceToRecipient(ControlledByAPlayer(Opponent), Player(You)), [Reflexive_PreventThatDamage_WhenDamageFromAPermanentSourceIsPreventedThisWay(IsCardtype(Creature), ActionList([EachPermanentDealsDamage(And([IsACommander, IsCardtype(Creature), ControlledByAPlayer(SinglePlayer(You))]), PowerOfPermanent(EachablePermanent), Permanent(WouldDealDamage_DamageSourceAsPermanent))]))], UntilEndOfTurn)])",
     "Prevent all damage that would be dealt to you this turn by {{Permanents}}":
       "ActionList([CreatePreventDamageUntil(DamageWouldBeDealtByAPermanentToRecipient({{Permanents[0]}}, Player(You)), [PreventThatDamage], UntilEndOfTurn)])",
     "Prevent all damage that would be dealt to {{Creatures}} this turn":
@@ -48143,7 +48143,7 @@
     "each opponent discards a card, then each opponent mills a card":
       "ActionList([EachPlayerAction(Opponent, DiscardACard), EachPlayerAction(Opponent, MillACard)])",
     "each opponent discards a card, then each opponent who didn't discard {{a}} {{SpecificCard}} this way loses {{Digits}} life":
-      "ActionList([EachPlayerMustCost(Opponent, DiscardACard), EachPlayerAction(And([Opponent, DidntDiscardACardOfTypeThisWay({{SpecificCard[0]}})]), LoseLife({{Digits[0]}}))])",
+      "ActionList([EachPlayerAction(Opponent, DiscardACard), EachPlayerAction(And([Opponent, DidntDiscardACardOfTypeThisWay({{SpecificCard[0]}})]), LoseLife({{Digits[0]}}))])",
     "each opponent discards a card, you draw a card, and you gain {{Digits}} life":
       "ActionList([EachPlayerAction(Opponent, DiscardACard), DrawACard, GainLife({{Digits[0]}})])",
     "each opponent discards a card. Each opponent who can't loses {{Digits}} life":
@@ -50171,7 +50171,7 @@
     "surveil {{Digits}}. If you put a card with mana value less than or equal to {{GameNumber}} into your graveyard this way, put that card into your hand":
       "ActionList([Surveil({{Digits[0]}}), If(ACardWasSurveiledIntoGraveyardThisWay(ManaValueIs(LessThanOrEqualTo({{GameNumber[0]}}))), [PutEachGraveyardCardIntoHand(TheGraveyardCardsSurveiledThisWay)])])",
     "surveil {{Digits}}. Then for each card you put on top of your library, you draw a card and you lose {{Digits}} life":
-      "ActionList([Surveil({{Digits[0]}}), DrawNumberCards(TheNumberOfCardsScryedOnTopOfLibraryThisWay), LoseLifeForEach({{Digits[1]}}, TheNumberOfCardsScryedOnTopOfLibraryThisWay)])",
+      "ActionList([Surveil({{Digits[0]}}), DrawNumberCards(TheNumberOfCardsSurveilledOnTopOfLibraryThisWay), LoseLifeForEach({{Digits[1]}}, TheNumberOfCardsSurveilledOnTopOfLibraryThisWay)])",
     "surveil {{Digits}}. Then you may cast {{a}} {{PotentialSpell}} from your graveyard without paying its mana cost. If that spell would be put into your graveyard, exile it instead":
       "ActionList([Surveil({{Digits[0]}}), MayAction(CastASpellFromPlayersGraveyardWithoutPayingIntoExile({{PotentialSpell[0]}}, You))])",
     "surveil {{Digits}}. When you do, you may return target {{Permanent}} to its owner's hand":
@@ -52975,7 +52975,7 @@
     "When {{ThisPermanent}} enters, you lose all but {{Digits}} life.\nWhen {{ThisPermanent}} leaves the battlefield, you gain life equal to the life you lost when it entered":
       "TriggerA(WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)), ActionList([LoseLife(Minus(LifeTotalOfPlayer(You), {{Digits[0]}}))])), TriggerA(WhenAPermanentLeavesTheBattlefield(SinglePermanent(ThisPermanent)), ActionList([GainLife(LifeLostThisWay)]))",
     "When {{ThisPermanent}} enters, you may draw X cards, where X is the number of colors of mana spent to cast this spell. If you draw one or more cards this way, discard {{Number}} cards":
-      "TriggerA(WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)), ActionList([MayActions([DrawNumberCards(NumColorsManaSpentToCastEnteringPermanent)]), If(PlayerPassesFilter(You, DrewACardThisWay), [DiscardNumberCards({{Number[0]}})])]))",
+      "TriggerA(WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)), ActionList([MayActions([DrawNumberCards(NumColorsManaSpentToCastEnteringPermanent), Unless(ACardWasntDrawnThisWay, [DiscardNumberCards({{Number[0]}})])])]))",
     "When {{ThisPermanent}} enters, you may have it fight target creature you don't control":
       "TriggerA(WhenAPermanentEntersTheBattlefield(SinglePermanent(ThisPermanent)), Targeted([TargetPermanent(And([IsCardtype(Creature), ControlledByAPlayer(Other(You))]))], ActionList([MayAction(Fight(ThisPermanent, Ref_TargetPermanent))])))",
     "When {{ThisPermanent}} enters, {{TriggerActions(OtherThanThisPlayer)}}":
