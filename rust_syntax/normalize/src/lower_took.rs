@@ -32,6 +32,19 @@ impl Context {
             let filter = ObjectFilter::ControlledBy(PlayerSet::One(player.clone()));
             self.this_way_set(done, Before, Some(filter)).map(some)
         };
+        // A discard that arrived in a hidden zone without being revealed
+        // has no characteristics for follow-up checks (CR 701.9c).
+        let discarded_type = |filter| {
+            self.moved_by(
+                Done::Discarded,
+                After,
+                player,
+                Some(ObjectFilter::AllOf(vec![
+                    filter,
+                    ObjectFilter::HasDefinedCharacteristics,
+                ])),
+            )
+        };
         let took = || -> Result<Condition> {
             let result = self
                 .took
@@ -58,33 +71,19 @@ impl Context {
                 Some(self.filter(filter)?),
             )?),
             S::DiscardedACardThisWay => some(self.moved_by(Done::Discarded, After, player, None)?),
-            S::DiscardedACardOfTypeThisWay(filter) => some(self.moved_by(
-                Done::Discarded,
-                After,
-                player,
-                Some(self.card_filter(filter)?),
-            )?),
-            S::DidntDiscardedACardOfTypeThisWay(filter) => none(self.moved_by(
-                Done::Discarded,
-                After,
-                player,
-                Some(self.card_filter(filter)?),
-            )?),
+            S::DiscardedACardOfTypeThisWay(filter) => {
+                some(discarded_type(self.card_filter(filter)?)?)
+            }
+            S::DidntDiscardedACardOfTypeThisWay(filter) => {
+                none(discarded_type(self.card_filter(filter)?)?)
+            }
             S::DrewACardThisWay => some(self.moved_by(Done::Drew, After, player, None)?),
             S::DidntDiscardACardThisWay => none(self.moved_by(Done::Discarded, After, player, None)?),
-            S::DidntDiscardACardOfTypeThisWay(cards) => none(self.moved_by(
-                Done::Discarded,
-                Before,
-                player,
-                Some(self.hand_filter(cards)?),
-            )?),
+            S::DidntDiscardACardOfTypeThisWay(cards) => {
+                none(discarded_type(self.hand_filter(cards)?)?)
+            }
             S::DidntDiscardNumberCardsOfTypeThisWay(comparison, cards) => {
-                let discarded = self.moved_by(
-                    Done::Discarded,
-                    Before,
-                    player,
-                    Some(self.hand_filter(cards)?),
-                )?;
+                let discarded = discarded_type(self.hand_filter(cards)?)?;
                 Condition::Not(Box::new(Condition::Compare {
                     left: Expr::CountObjects(Box::new(discarded)),
                     test: self.number_test(comparison)?,

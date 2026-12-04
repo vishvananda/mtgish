@@ -296,3 +296,35 @@ The adapter lowers `CDA_Color(TheChosenColor)` to a characteristic-defining
 `ChosenColor` change. The characteristic test reads the original published
 Alloy Golem row. Restoring the upstream parser template changes only that
 record in regeneration, and the result matches upstream Source exactly.
+
+## Oracle Grammar 0.16.0
+
+The adapter pins the published `oracle-ir` and `oracle-ir-contract` 0.14.0
+crates and the 0.16.0 schema 237 face bundle. The release uses the same
+November 26 Oracle snapshot and adds both Hela // Dark Tutor faces. The
+adapter keeps the MTGish `Avenger` layout as a namespaced extension so
+consumers can distinguish Vengeance from Adventure.
+
+The two IR proposals from the earlier Git dependency were developed
+against a different schema 237 candidate. The release has neither form.
+The released adapter retains the Source rules as explicit lowering gaps
+for Duplicant's latest matching linked creature and Quarum Trench Gnomes'
+color-specific mana substitution.
+
+[0.16.0 face bundle](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s237-g0.16.0-r4)
+[Duplicant reference fix](https://github.com/vishvananda/oracle-grammar/issues/45)
+[Quarum Trench Gnomes reference fix](https://github.com/vishvananda/oracle-grammar/issues/46)
+
+All ten new or changed faces since 0.15.0 agree semantically, including
+both Hela faces, the draw/discard, object-payment, and discard-characteristic
+updates, and Alloy Golem. Nine match after canonicalization. Kroxa matches
+after presentation normalization as well.
+
+| Source corpus | Records | Decode failures | Strict lowering failures | Unified validation failures |
+| --- | ---: | ---: | ---: | ---: |
+| Fork regeneration | 33,673 | 0 | 2 | 0 |
+| Exact published MTGish `20261203.2` | 33,673 | 1 | 10 | 0 |
+
+The fork regeneration has the two reported shared IR gaps. The exact
+MTGish export also retains the eight previously filed parser defects and
+Temple of Khonshu's `IsLandType(Dimension)` decode failure.

@@ -242,10 +242,6 @@ impl Context {
         use source::CardInExile as S;
         match value {
             S::TheCardConjuredIntoExileThisWay => self.conjured_object(),
-            S::TheLastExiledCardOfType(cards) => Ok(ObjectRef::LastLinkedExile {
-                source: Box::new(ObjectRef::Source),
-                filter: Box::new(self.exile_filter(cards)?),
-            }),
             S::TheExiledDeadPermanent if self.paid_exile().is_some() => Ok(ObjectRef::Query {
                 objects: Box::new(self.paid_exile().unwrap().0),
                 index: 0,

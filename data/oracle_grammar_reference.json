@@ -2,25 +2,25 @@
   "format_version": 1,
   "release": {
     "repository": "vishvananda/oracle-grammar",
-    "tag": "faces-oracle-20261126100203-s235-g0.14.4-r3",
-    "url": "https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s235-g0.14.4-r3",
-    "manifest_url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261126100203-s235-g0.14.4-r3/manifest.json",
-    "manifest_sha256": "2f632e6bfbfe7ff94967123b1fd3954c4045f18eca4e1fbeffcd8887fef32640",
-    "published_at": "2026-12-03T04:57:07Z"
+    "tag": "faces-oracle-20261126100203-s237-g0.16.0-r4",
+    "url": "https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s237-g0.16.0-r4",
+    "manifest_url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261126100203-s237-g0.16.0-r4/manifest.json",
+    "manifest_sha256": "240918b152251850b801330f1c773f752f38ecf115e0c74998b010385ff0f10a",
+    "published_at": "2026-12-04T06:24:30Z"
   },
   "grammar": {
-    "commit": "ec553ca194f192a16c9dfd114eaa1f348754bdf7",
+    "commit": "b6bc4b2e7378e1560ff619495a0758a5c0b0ac09",
     "crate": "oracle-ir-grammar",
-    "inputs_sha256": "3db01fcdf09ac2ac11dd0d83b5edd762e07751a938b7a8092370755f3a60d27c",
-    "version": "0.14.4"
+    "inputs_sha256": "a557281edfc8a5fe82de1a09ece73ae92de20f5b24bf6e02a1b927bf27f43908",
+    "version": "0.16.0"
   },
   "model": {
     "packages": {
-      "oracle-ir": "0.12.0",
-      "oracle-ir-contract": "0.12.1",
-      "oracle-ir-grammar": "0.14.4"
+      "oracle-ir": "0.14.0",
+      "oracle-ir-contract": "0.14.0",
+      "oracle-ir-grammar": "0.16.0"
     },
-    "schema_version": 235
+    "schema_version": 237
   },
   "source_oracle": {
     "encoding": "jsonl-gzip",
@@ -31,21 +31,21 @@
   },
   "population": {
     "kind": "exclude_oracle_ids",
-    "policy": "Original Scryfall Oracle records after the reviewed MTGish exclusions at e8faef56112ef0c979f6174acadcfe3e21505dd6, with physical-action-only exclusions removed and the four standard Dungeon faces included. The Initiative reminder reverse is omitted. Baldur's Gate Wilderness is an event-specific dungeon with no room paths in this snapshot.",
+    "policy": "Original Scryfall Oracle records after the reviewed MTGish exclusions at e8faef56112ef0c979f6174acadcfe3e21505dd6, with physical-action-only exclusions removed and the four standard Dungeon faces and both Hela, Mistress of Darkness // Dark Tutor faces included. The Initiative reminder reverse is omitted. Baldur's Gate Wilderness is an event-specific dungeon with no room paths in this snapshot.",
     "require_unique": true,
-    "sha256": "0a399234351d1e2830b8e6bae5beec8d19b89740b09fc55e7ed6e7b94ba361b9",
-    "excluded_oracle_id_count": 5383
+    "sha256": "fee04e856005a28c272a1e456e6b92a8de91d4c603b6f21cdc58540b2700b2e2",
+    "excluded_oracle_id_count": 5382
   },
   "exporter": {
-    "commit": "ec553ca194f192a16c9dfd114eaa1f348754bdf7",
-    "revision": 3
+    "commit": "b6bc4b2e7378e1560ff619495a0758a5c0b0ac09",
+    "revision": 4
   },
   "counts": {
     "counts": {
       "ambiguous": 0,
       "limit": 0,
       "refused": 0,
-      "unique": 34894
+      "unique": 34896
     },
     "gates": {
       "exact_wording": "not_run",
@@ -54,7 +54,7 @@
       "typed_validation": true,
       "whole_input_native_parse": true
     },
-    "input_faces": 34894
+    "input_faces": 34896
   },
   "purpose": "Optional native-export audit; this bundle does not replace the frozen MTGish Oracle input.",
   "active_mtgish_source": {

@@ -416,13 +416,6 @@ fn reduce_more_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
             },
             optional: false,
         },
-        ("DrawNumberCardsThenDiscardNumberOfThem", [Number(draw), Number(discard)]) => {
-            Operation::DrawThenDiscard {
-                players: actor.clone(),
-                draw: draw.clone(),
-                discard: discard.clone(),
-            }
-        }
         ("RedistributeLifeTotalsOfPlayers", [Players(players)]) => {
             Operation::RedistributeLife(players.clone())
         }

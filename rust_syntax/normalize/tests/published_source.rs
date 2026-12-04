@@ -90,3 +90,104 @@ fn published_december_source_preserves_the_original_bindings() {
     }
     assert_eq!(checked, 6);
 }
+
+#[test]
+fn vengeance_record_has_distinct_layout_and_two_lowered_faces() {
+    let source: OracleCard = ron::from_str(include_str!("fixtures/vengeance.ronl").trim()).unwrap();
+    let lowered = mtgish_ast::unified::lower(&source);
+    assert!(lowered.diagnostics.is_empty(), "{:?}", lowered.diagnostics);
+    validate::unified(&lowered.card).unwrap();
+    assert_eq!(
+        lowered.card.layout,
+        mtgish_ast::ir::Layout::Extension {
+            namespace: "org.mtgish.source".into(),
+            name: "Avenger".into(),
+        },
+    );
+    let [hela, tutor] = lowered.card.faces.as_slice() else {
+        panic!("expected both faces");
+    };
+    assert_eq!(hela.name, "Hela, Mistress of Darkness");
+    assert_eq!(tutor.name, "Dark Tutor");
+    assert_eq!(
+        serde_json::to_value(&tutor.characteristics.subtypes).unwrap(),
+        json!(["Vengeance"]),
+    );
+    let abilities = serde_json::to_value(&hela.abilities).unwrap();
+    let offered = args_of(&abilities, "PlayersDo").unwrap();
+    assert_eq!(offered["once_each_turn"], true);
+    assert!(args_of(&offered["body"], "PlayersDo").is_none());
+
+    let spells = serde_json::to_value(&tutor.abilities).unwrap();
+    let choice = args_of(&spells, "ChooseAction").unwrap();
+    let options = choice["options"].as_array().unwrap();
+    assert_eq!(options.len(), 2);
+    for (option, destination) in options.iter().zip(["OwnersHand", "OwnersGraveyard"]) {
+        let movement = args_of(option, "Move").unwrap();
+        assert_eq!(args_of(movement, "Selected").unwrap(), 0);
+        assert!(movement["destination"].get(destination).is_some());
+    }
+}
+
+#[test]
+fn payments_and_discards_use_their_resolution_receipts() {
+    let mut checked = 0;
+    for row in include_str!("fixtures/resolution_receipts.ronl").lines() {
+        let source: OracleCard = ron::from_str(row).unwrap();
+        let card = pipeline::finalize(&source)
+            .unwrap_or_else(|diagnostics| panic!("{row}\n{diagnostics:?}"));
+        validate::card(&card).unwrap();
+        let abilities = serde_json::to_value(&card.abilities).unwrap();
+        let body = &abilities.as_array().unwrap().last().unwrap()["args"]["body"]["instructions"];
+        let body = match body.as_array().unwrap().as_slice() {
+            [group] if group["kind"] == "Group" => &group["args"]["instructions"],
+            _ => body,
+        };
+        match card.name.as_str() {
+            "Casting of Bones" => {
+                let choice = args_of(&body[1], "ChooseObjects").unwrap();
+                let candidates = args_of(&choice["objects"], "InZone").unwrap();
+                assert_eq!(candidates["zone"], "Hand");
+                assert_eq!(
+                    args_of(candidates, "Transition").unwrap()["result"],
+                    body[0]["args"]["result"],
+                );
+                let discard = args_of(&body[2], "DiscardObjects").unwrap();
+                assert_eq!(
+                    args_of(discard, "Selected").unwrap(),
+                    &body[1]["args"]["result"],
+                );
+            }
+            "Cleansing" => {
+                assert!(args_of(&body[0], "AllocateObjectPayments").is_some());
+                assert_eq!(
+                    args_of(&body[1], "Unpaid").unwrap(),
+                    &body[0]["args"]["result"],
+                );
+            }
+            "Strongarm Tactics" => {
+                let discard = args_of(&body[0], "Discard").unwrap();
+                assert_eq!(discard["players"]["kind"], "All");
+                let losers = args_of(&body[1], "LoseLife").unwrap();
+                let records = args_of(losers, "MovedBy").unwrap();
+                assert_eq!(records["result"], body[0]["args"]["result"]);
+                assert_eq!(records["phase"], "After");
+                let cards = args_of(losers, "Matching").unwrap();
+                assert!(cards.to_string().contains("HasDefinedCharacteristics"));
+            }
+            "Tidal Flats" => {
+                let payments = args_of(&body[0], "ForEachObject").unwrap();
+                assert!(args_of(payments, "PayCost").is_some());
+                let effect = args_of(&body[1], "CreateContinuousEffect").unwrap();
+                assert_eq!(
+                    args_of(effect, "Unpaid").unwrap(),
+                    &payments["body"]["instructions"][0]["args"]["result"],
+                );
+                assert_eq!(effect["evaluation"], "Snapshot");
+            }
+            name => panic!("unexpected Source fixture {name}"),
+        }
+        checked += 1;
+    }
+    assert_eq!(checked, 4);
+}

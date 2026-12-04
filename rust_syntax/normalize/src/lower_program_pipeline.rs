@@ -150,6 +150,70 @@ impl Context {
         })
     }
 
+    /// The payment decisions cover all attackers before one effect grants
+    /// first strike to the blockers of unpaid attackers (Tidal Flats).
+    fn payments_before_blocker_effect(
+        &mut self,
+        attackers: &ObjectSet,
+        actions: &[source::Action],
+    ) -> Option<Result<Instruction>> {
+        use source::{Action, Condition, Permanent, Permanents, Player};
+
+        let [Action::PlayerMayCost(payer, cost), Action::Unless(Condition::CostWasPaid, fallback)] =
+            actions
+        else {
+            return None;
+        };
+        let Player::ControllerOfPermanent(attacker) = payer.as_ref() else {
+            return None;
+        };
+        if !matches!(attacker.as_ref(), Permanent::EachablePermanent) {
+            return None;
+        }
+        let [Action::CreateEachPermanentLayerEffectUntil(blockers, changes, duration)] =
+            fallback.as_slice()
+        else {
+            return None;
+        };
+        let Permanents::And(filters) = blockers.as_ref() else {
+            return None;
+        };
+        let [other, Permanents::IsBlockingAttacker(blocked)] = filters.as_slice() else {
+            return None;
+        };
+        if !matches!(blocked.as_ref(), Permanent::EachablePermanent) {
+            return None;
+        }
+        Some((|| {
+            let paid = ResultId(self.result);
+            let payments = self.for_each_object(attackers.clone(), |context| {
+                let player = context.player(payer)?;
+                let cost = context.cost_for(cost, &player)?;
+                let payment = context.effect(Operation::PayCost {
+                    player,
+                    cost,
+                    optional: true,
+                });
+                Ok(Program { instructions: vec![payment] })
+            })?;
+            let blocker_filter = ObjectFilter::BlockingAny(Box::new(ObjectFilter::InSet(
+                Box::new(ObjectSet::Unpaid(paid)),
+            )));
+            let effect = self.effect(Operation::CreateContinuousEffect {
+                source: ObjectRef::Source,
+                affected: EffectSubjects::Objects(ObjectSet::Zone {
+                    scope: ZoneScope::Shared(EventZone::Battlefield),
+                    kind: ObjectKind::Permanent,
+                    filter: ObjectFilter::AllOf(vec![self.filter(other)?, blocker_filter]),
+                }),
+                changes: self.changes(changes)?,
+                duration: self.duration(duration)?,
+                evaluation: EffectEvaluation::Snapshot,
+            });
+            Ok(Instruction::Group(Program { instructions: vec![payments, effect] }))
+        })())
+    }
+
     /// Run `lower`'s body once per object; earlier bindings stay readable.
     fn for_each_object(
         &mut self,

@@ -5285,6 +5285,10 @@ impl Effects {
                     Operation::FirstWillingPayment { cost, .. } => {
                         self.cost(cost);
                     }
+                    Operation::AllocateObjectPayments { objects, cost, .. } => {
+                        self.library |= self.objects_library(objects);
+                        self.cost(cost);
+                    }
                     Operation::FlipCoin { .. }
                     | Operation::NotePlayerFor { .. }
                     | Operation::AssignOwner { .. }
@@ -5547,7 +5551,6 @@ impl Effects {
             ObjectRef::ChosenBy { result, .. } => self.result_library(result, &ObjectPhase::After),
             ObjectRef::Recorded { .. }
             | ObjectRef::Earlier { .. }
-            | ObjectRef::LastLinkedExile { .. }
             | ObjectRef::SourceOf(_)
             | ObjectRef::Scoped
             | ObjectRef::RingBearer(_)

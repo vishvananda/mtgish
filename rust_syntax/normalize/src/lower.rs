@@ -1402,12 +1402,30 @@ impl Context {
             S::Other(player) => PlayerSet::OthersThan(self.player(player)?),
             S::IsTheirTurn => PlayerSet::One(PlayerRef::Active),
             S::Ref_TargetPlayers => PlayerSet::Targets(self.target(TargetKind::Player, 0, 0)?),
-            S::And(values) => PlayerSet::Intersection(
-                values
-                    .iter()
-                    .map(|p| self.players(p))
-                    .collect::<Result<_>>()?,
-            ),
+            S::And(values) => {
+                let mut members = Vec::with_capacity(values.len());
+                for source in values {
+                    let lowered = self.players(source)?;
+                    let sets = match lowered {
+                        PlayerSet::Intersection(sets) => sets,
+                        single => vec![single],
+                    };
+                    for set in sets {
+                        // A receipt predicate already includes the group from its
+                        // preceding batch. Keep an explicit opponent domain once.
+                        if let PlayerSet::OpponentsOf(player) = &set {
+                            if members.iter().any(|other| {
+                                matches!(other, PlayerSet::OpponentsOf(other)
+                                    if crate::semantics::same_player(player, other))
+                            }) {
+                                continue;
+                            }
+                        }
+                        members.push(set);
+                    }
+                }
+                PlayerSet::Intersection(members)
+            }
             _ => {
                 let binding = LoopBinding(self.binding_depth);
                 let mut child = self.clone();
@@ -4350,6 +4368,9 @@ impl Context {
             }
             S::ActionForEachPermanent(objects, actions) => {
                 let objects = self.objects(objects)?;
+                if let Some(program) = self.payments_before_blocker_effect(&objects, actions) {
+                    return program;
+                }
                 return self.for_each_object(objects, |context| {
                     let instructions = actions
                         .iter()
@@ -4705,6 +4726,38 @@ impl Context {
                     ),
                 };
                 crate::movement::move_to(objects, destination, entry, false, crate::ir::MovementTerms::default()).map_err(|message| invalid(&message))?
+            }
+            S::DrawNumberCardsThenDiscardNumberOfThem(draw, discard) => {
+                let PlayerSet::One(player) = actor else {
+                    return Err(invalid("discarding from drawn cards needs one player"));
+                };
+                let amount = self.number(draw)?;
+                let count = Count::AsManyAsCan(self.number(discard)?);
+                let draw = self.effect(Operation::Draw {
+                    players: actor.clone(),
+                    amount,
+                });
+                let choice = self.effect(Operation::ChooseObjects {
+                    player: player.clone(),
+                    objects: ObjectSet::InZone {
+                        objects: Box::new(ObjectSet::Transition {
+                            result: self.done(Done::Drew)?,
+                            phase: ObjectPhase::After,
+                        }),
+                        zone: EventZone::Hand,
+                    },
+                    count,
+                    constraints: vec![],
+                });
+                let Instruction::Effect { result, .. } = &choice else {
+                    unreachable!()
+                };
+                let discard = self.effect(Operation::DiscardObjects {
+                    objects: ObjectSet::Selected(result.clone()),
+                });
+                return Ok(Instruction::Group(Program {
+                    instructions: vec![draw, choice, discard],
+                }));
             }
             S::DiscardAnyNumberOfCards | S::DiscardAnyNumberOfCardsOfType(_) => {
                 let PlayerSet::One(player) = actor else {
@@ -5520,21 +5573,30 @@ impl Context {
                     at_most,
                 }
             }
+            S::ForEachPermanentAnyPlayerMayCost(objects, players, cost)
+                if matches!(players.as_ref(), source::Players::AnyPlayer) =>
+            {
+                let objects = self.objects(objects)?;
+                let cost = self.cost_for(cost, &PlayerRef::Acting)?;
+                self.took = Some(ResultId(self.result));
+                Operation::AllocateObjectPayments {
+                    players: PlayerSet::All,
+                    objects,
+                    cost,
+                }
+            }
             S::ForEachPermanentAnyPlayerMayCost(objects, players, cost) => {
                 let objects = self.objects(objects)?;
-                let mut took = None;
+                let paid = ResultId(self.result);
                 let offer = self.for_each_object(objects, |context| {
                     let players = context.players(players)?;
                     let cost = context.cost_for(cost, &PlayerRef::Acting)?;
                     let offer = context.effect(Operation::FirstWillingPayment { players, cost });
-                    if let Instruction::Effect { result, .. } = &offer {
-                        took = Some(result.clone());
-                    }
                     Ok(Program {
                         instructions: vec![offer],
                     })
                 })?;
-                self.took = took;
+                self.took = Some(paid);
                 return Ok(offer);
             }
             S::EachPlayerMayCreateTokens(players, tokens, flags) => {
@@ -7424,13 +7486,13 @@ impl Context {
                 let optional = |list: &[Step]| {
                     // The trigger supplies the shared allowance. Recent Source
                     // can repeat the limit on the action or payment itself.
-                    let steps = if let [Step::MayActionsOnceEachTurn(steps)] = list {
-                        steps.clone()
-                    } else {
-                        list.iter().map(|step| match step {
+                    let steps = match list {
+                        [Step::MayActionsOnceEachTurn(steps)] => steps.clone(),
+                        [Step::MayActionOnceEachTurn(step)] => vec![step.as_ref().clone()],
+                        _ => list.iter().map(|step| match step {
                             Step::MayCostOnceEachTurn(cost) => Step::MustCost(cost.clone()),
                             other => other.clone(),
-                        }).collect()
+                        }).collect(),
                     };
                     A::ActionList(vec![Step::MayActions(steps)])
                 };

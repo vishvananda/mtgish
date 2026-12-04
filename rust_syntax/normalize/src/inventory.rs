@@ -464,6 +464,11 @@ impl Inventory<'_> {
     fn operation(&mut self, op: &Operation) {
         self.form("Operation", op);
         match op {
+            Operation::AllocateObjectPayments { players, objects, cost } => {
+                self.players(players);
+                self.objects(objects);
+                self.cost(cost);
+            }
             Operation::FirstWillingPayment { players, cost } => {
                 self.players(players);
                 self.cost(cost);
@@ -1310,7 +1315,6 @@ impl Inventory<'_> {
                     | EventChange::AddMana(_)
                     | EventChange::ReplaceMana(_)
                     | EventChange::ReplaceColoredMana(_)
-                    | EventChange::ReplaceManaColor { .. }
                     | EventChange::RollExtraDie(_)
                     | EventChange::ReplaceTokens { .. } => {}
                 }
@@ -2546,10 +2550,6 @@ impl Inventory<'_> {
         if let ObjectRef::Query { objects, .. } = r {
             self.objects(objects);
         }
-        if let ObjectRef::LastLinkedExile { source, filter } = r {
-            self.object(source);
-            self.filter(filter);
-        }
         if let ObjectRef::AttachedTo(attachment)
             | ObjectRef::AttachedToCurrentOrLastKnown(attachment)
             | ObjectRef::CurrentCard(attachment)
@@ -3236,7 +3236,8 @@ impl Inventory<'_> {
             | ObjectFilter::Blocking
             | ObjectFilter::State(_)
             | ObjectFilter::Chosen(_)
-            | ObjectFilter::Modified => {}
+            | ObjectFilter::Modified
+            | ObjectFilter::HasDefinedCharacteristics => {}
         }
     }
     fn number_test(&mut self, test: &NumberTest) {

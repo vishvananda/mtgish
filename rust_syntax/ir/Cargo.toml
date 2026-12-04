@@ -5,4 +5,4 @@ edition = "2021"
 description = "Compatibility re-exports of Oracle Grammar's owned model"
 
 [dependencies]
-oracle-ir = { git = "https://github.com/vishvananda/oracle-grammar.git", rev = "da3bd5c5d71b6e5f66df039c6d7d51eca9576d98", default-features = false }
+oracle-ir = { version = "=0.14.0", default-features = false }

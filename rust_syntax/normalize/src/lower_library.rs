@@ -411,6 +411,33 @@ impl Context {
                     }
                     continue;
                 }
+                S::ChooseAnAction(options)
+                    if options.iter().all(|option| {
+                        matches!(option, S::PutFoundCardsIntoHand | S::PutFoundCardsIntoGraveyard)
+                    }) =>
+                {
+                    let options = options
+                        .iter()
+                        .map(|option| {
+                            let destination = match option {
+                                S::PutFoundCardsIntoHand => Destination::OwnersHand,
+                                _ => Destination::OwnersGraveyard,
+                            };
+                            let movement = self.effect(crate::movement::move_plain(
+                                found.clone(),
+                                destination,
+                            ));
+                            Operand::Program(Program {
+                                instructions: vec![movement],
+                            })
+                        })
+                        .collect();
+                    Operation::ChooseAction {
+                        actor: PlayerSet::One(player.clone()),
+                        options,
+                        villainous: false,
+                    }
+                }
                 S::RevealFoundCards => Operation::Reveal {
                     objects: found.clone(),
                 },

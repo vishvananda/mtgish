@@ -108,8 +108,16 @@ fn lower_record(value: &OracleCard) -> Lowered {
     );
     let card = UnifiedCard {
         schema_version: SCHEMA_VERSION,
-        layout: Layout::from_name(inspected["variant"].as_str().expect("layout"))
-            .expect("known Source layout"),
+        layout: match value {
+            // Vengeance has its own cast and resolution rules. Keep the
+            // Source layout distinct until Oracle IR has a built-in layout.
+            OracleCard::Avenger { .. } => Layout::Extension {
+                namespace: "org.mtgish.source".into(),
+                name: "Avenger".into(),
+            },
+            _ => Layout::from_name(inspected["variant"].as_str().expect("layout"))
+                .expect("known Source layout"),
+        },
         faces: walk.faces,
         data: walk.data,
     };
