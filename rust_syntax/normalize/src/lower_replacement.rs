@@ -160,6 +160,17 @@ impl Context {
                         },
                     }
                 }
+                S::Exile(cards, flags) if matches!(flags.as_slice(), [source::ExileFlag::ChooseAnOrder]) => {
+                    let [source::ExilableCost::TwoCardsInGraveyards(cards)] = cards.as_slice() else {
+                        return Err(unsupported(value));
+                    };
+                    // The two selections are read in the chosen order by the
+                    // copy and counter steps that consume this payment receipt.
+                    return self.entry_cost(&S::ExileTwoCardsFromAmongPlayersGraveyards(
+                        cards.clone(),
+                        Box::new(source::Players::AnyPlayer),
+                    ));
+                }
                 S::ExileTwoCardsFromAmongPlayersGraveyards(c, players) => {
                     let (entry, face_down) = self.exile_entry(&[])?;
                     crate::movement::cost_move(
@@ -191,6 +202,14 @@ impl Context {
             return Ok(instruction);
         }
         let change = match value {
+            S::ForEachPlayerRememberMostPrevalentCreatureTypesInTheirLibrary(players) => {
+                let players = self.players(players)?;
+                return self.for_each_player(players, |context, player| {
+                    Ok(context.effect(Operation::Note(NoteKind::MostCommonCreatureType(
+                        player.clone(),
+                    ))))
+                });
+            }
             S::Reflexive_EnterAsACopyOfAPermanent_WhenYouDo(objects, effects, actions) => {
                 let base = S::EnterAsACopyOfAPermanent(objects.clone(), effects.clone());
                 let base = self.entry_action(&base)?;

@@ -3445,3 +3445,42 @@ fn reflexive_mana_and_life_are_parts_of_one_payment() {
     ));
     assert_eq!(result.0, performed.0);
 }
+
+#[test]
+fn optional_creations_across_players_share_one_delayed_exile() {
+    let source = custom(
+        "SpellActions(ActionList([ForEachPlayerMayCreateTokens(Opponent,[TreasureToken],[]),CreateFutureTrigger(AtTheBeginningOfTheNextEndStep,ActionList([Exile([EachPermanent(ThePermanentsPutOnTheBattlefieldThisWay)],[])]))]))",
+    );
+    let lowered = mtgish_ast::unified::lower(&source);
+    assert!(lowered.diagnostics.is_empty(), "{:?}", lowered.diagnostics);
+    validate::unified(&lowered.card).unwrap();
+    let Ability::Spell { body, .. } = &lowered.card.faces[0].abilities[0] else {
+        panic!("expected a spell");
+    };
+    let [
+        Instruction::ForEachPlayer { body: iterations, .. },
+        Instruction::Effect {
+            operation: Operation::CreateDelayedTrigger { body: delayed, .. },
+            ..
+        },
+    ] = body.instructions.as_slice() else {
+        panic!("expected one loop and one delayed trigger");
+    };
+    let [Instruction::Optional { body: optional, .. }] = iterations.instructions.as_slice() else {
+        panic!("expected an optional creation for each opponent");
+    };
+    let [Instruction::Effect { result, operation: Operation::CreateTokens { .. } }] =
+        optional.instructions.as_slice()
+    else {
+        panic!("expected one creation receipt");
+    };
+    let expected = serde_json::json!({"kind": "Created", "args": result.0});
+    fn has_node(tree: &serde_json::Value, node: &serde_json::Value) -> bool {
+        tree == node || match tree {
+            serde_json::Value::Object(fields) => fields.values().any(|value| has_node(value, node)),
+            serde_json::Value::Array(items) => items.iter().any(|value| has_node(value, node)),
+            _ => false,
+        }
+    }
+    assert!(has_node(&serde_json::to_value(delayed).unwrap(), &expected));
+}

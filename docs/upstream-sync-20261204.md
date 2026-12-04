@@ -148,10 +148,9 @@ Preserve a nonwhite component when a Plains produces both white and
 nonwhite mana in one event.
 [Oracle Grammar 0.15.0 face bundle](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s236-g0.15.0-r3)
 
-Kharasha Foothills still needs to collect tokens from each optional
+Kharasha Foothills required collecting tokens from each optional
 creation into one delayed exile trigger. Moving the trigger into the
-player loop would create separate delayed triggers. The producer's
-scope is preserved while that receipt support remains open.
+player loop would create separate delayed triggers.
 
 | Corpus | Decoding failures | Lowering failures |
 | --- | ---: | ---: |
@@ -172,3 +171,44 @@ Thunderous Debut, Treacherous Urge, Turf War, and Zara, Renegade Recruiter.
 The three current modal forms have coverage in the corpus fixture, and
 the affected Rust fixture tests pass. The remaining full-suite failures
 come from the published corpus and historical Source comparisons.
+
+## Remaining December lowering cases
+
+The next regeneration still parses all 33,673 records and changes four
+Source rows. Sylvan Library applies each life payment to the specific
+selected card. Thunderous Debut reveals its chosen cards in either branch
+and moves them only to the destination determined by bargain. Treacherous
+Urge and Zara keep the entry and its follow-up inside the optional
+placement, with a public reveal for Treacherous Urge and a private look
+for Zara.
+
+The typed lowerer now handles Kharasha Foothills with one delayed trigger
+and the gathered creation receipt. Nihiloor's reflexive targets read both
+the player assigned to the tap and the tapped creature. Enter the
+Eternities keys its draft to the printing's external catalog and uses
+the direct exile arrival for the token's name, colors, and loyalty.
+
+| Corpus | Decoding failures | Lowering failures |
+| --- | ---: | ---: |
+| Exact published `20261203.2` Source | 2 | 17 |
+| Fork regeneration of all 33,673 records | 1 | 2 |
+| Frozen `20261001.1` Source | 1 | 0 |
+
+Duplicant must select the latest **matching** card exiled with this
+ability. If a later linked exile is a noncreature card in exile, an
+earlier linked creature card still supplies the characteristics.
+Quarum Trench Gnomes replaces only white mana from the qualifying Plains
+and preserves the other mana produced by the same event. These need
+shared Oracle IR support.
+
+Hela // Dark Tutor is a *Marvel: Darkhold Destiny* preview scheduled
+for April 9, 2027. The verified November 26, 2026 Scryfall snapshot
+contains it under Oracle ID `203f6f4a-1cf5-4ddc-b60f-676832eeff6b`.
+Oracle Grammar's release manifest explicitly excludes that ID. The
+exclusion came from the audited population based on an older MTGish
+revision and has no card-specific reason recorded in the manifest.
+MTGish emits the printed `Vengeance` subtype. Both the pinned Oracle IR
+and current Oracle Grammar lack that subtype, and Avenger handling
+needs a shared contract for the graveyard-only spell face.
+[Population manifest](https://github.com/vishvananda/oracle-grammar/blob/276c591e/releases/oracle-source.json#L688)
+[Card preview](https://commanderview.app/card/7750d4bb-0463-43fd-bdf3-a14271cace20)

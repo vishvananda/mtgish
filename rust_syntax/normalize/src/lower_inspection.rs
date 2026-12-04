@@ -706,7 +706,9 @@ impl Context {
             }
             S::LeaveRemainingCardsOnTopOfLibraryInSameOrder => return Ok(()),
             S::PutFoundCardIntoHand
+            | S::PutFoundCardsIntoHand
             | S::PutFoundCardOntoBattlefield(_)
+            | S::PutFoundCardsOntoBattlefield(_)
             | S::MayPutFoundCardOntoBattlefield(_) => {
                 let mut objects = state
                     .found
@@ -714,6 +716,7 @@ impl Context {
                     .ok_or_else(|| invalid("inspection has no preceding found-card choice"))?;
                 let (destination, entry) = match action {
                     S::PutFoundCardOntoBattlefield(flags)
+                    | S::PutFoundCardsOntoBattlefield(flags)
                     | S::MayPutFoundCardOntoBattlefield(flags) => {
                         self.move_entry(flags, player.clone())?
                     }

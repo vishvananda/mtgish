@@ -737,6 +737,27 @@ impl Context {
             _ => None,
         };
         let objects = match (value, subject) {
+            (S::CreatePerpetualCardInHandEffect(source::CardInHand::TheCardInHandBeheldThisWay, _), _)
+            | (S::CreatePerpetualPermanentEffect(_, _), _) if match value {
+                S::CreatePerpetualPermanentEffect(permanent, _) => {
+                    matches!(permanent.as_ref(), source::Permanent::ThePermanentBeheldThisWay)
+                }
+                _ => true,
+            } => {
+                let binding = self.paid_binding(crate::number_spec::PaymentAction::Choose).ok()?;
+                ObjectSet::InZone {
+                    objects: Box::new(ObjectSet::CostObjects {
+                        payment: binding.payment.clone(),
+                        component: binding.component.clone(),
+                        view: CostObjectView::Inputs,
+                        phase: ObjectPhase::Before,
+                    }),
+                    zone: match value {
+                        S::CreatePerpetualCardInHandEffect(..) => EventZone::Hand,
+                        _ => EventZone::Battlefield,
+                    },
+                }
+            }
             (S::CreatePerpetualDeadCardEffect(_), _) if self.event.moved => {
                 ObjectSet::One(self.grave_card(&source::CardInGraveyards::Trigger_ThatGraveyardCard).ok()?)
             }

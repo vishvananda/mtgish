@@ -3211,7 +3211,7 @@
     {"source": "FutureTrigger::WhenPlayerCastsTheirNextSpellOrActivatesTheirNextAbilityThisTurn", "text": "next", "cards": ["Magus Lucea Kane", "Repeated Reverberation"]},
     {"source": "Player::Trigger_DefendingPlayer", "text": "defending", "cards": ["Nuka-Nuke Launcher"]},
     {"source": "Spell::TheSpellCastThisWay", "text": "spell", "cards": ["Ogre Battlecaster"]},
-    {"source": "GameNumber::EachableNumber", "text": "number|between", "cards": ["Ornate Imitations"]},
+    {"source": "GameNumber::EachableNumber", "text": "number|between", "cards": ["Ornate Imitations", "Salvaged Imitations"]},
     {"source": "LookAtTopOfLibraryCost::PutTheRemainingCardsOnTheBottomOfLibraryInAnyOrder", "text": "bottom", "cards": ["Petals of Insight"]},
     {"source": "Action::ActionForEachPlayerInTurnOrder", "text": "turn", "cards": ["Protection Racket"]},
     {"source": "Player::EachablePlayer", "text": "that", "cards": ["Protection Racket", "Order of Succession", "Juggle the Performance"]},

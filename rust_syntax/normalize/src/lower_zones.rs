@@ -134,7 +134,9 @@ impl Context {
                     index: 0,
                 })
             }
-            S::TheGraveyardCardChosenThisWay | S::TheChosenGraveyardCard
+            S::TheGraveyardCardChosenThisWay
+            | S::TheChosenGraveyardCard
+            | S::TheFormerGraveyardCardChosenThisWay
                 if self.grave_choice.is_some() =>
             {
                 return self.result_object(self.grave_choice.as_ref(), 0);

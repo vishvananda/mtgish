@@ -65,6 +65,14 @@ impl Context {
                 Protection::Each(qualities)
             }
             S::FromEverything => objects(ObjectKind::Any, ObjectFilter::Any),
+            S::FromTypes(filter)
+                if matches!(
+                    filter.as_ref(),
+                    source::Cards::IsCreatureTypeVariable(source::CreatureTypeVariable::TheRememberedCreatureTypes),
+                ) =>
+            {
+                Protection::EachNotedCreatureType
+            }
             S::FromTypes(filter) => objects(ObjectKind::Any, self.card_filter(filter)?),
             S::FromPermanents(filter) => objects(ObjectKind::Permanent, self.filter(filter)?),
             S::FromSpells(filter) => objects(ObjectKind::Spell, self.spell_filter(filter)?),

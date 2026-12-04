@@ -39,6 +39,117 @@ impl Context {
         }
     }
 
+    /// Keep a printing-specific draft and the token it defines in one
+    /// resolution. Its name, colors, and power use the same exile arrival.
+    fn draft_loyalty_token(
+        &mut self,
+        targets: &[source::Target],
+        actions: &[source::Action],
+    ) -> Option<Result<Program>> {
+        use source::{
+            Action as A, CreatableToken::TokenWithCopyEffects, Exilable,
+            GameNumber::PowerOfPermanent, NameVariable::NameOfPermanent,
+            PutCountersAction::NumberCountersOfTypeOnEachPermanent,
+            TokenColorList::ColorsOfPermanent, TokenCopyEffect as Copy,
+            TokenCopyEffects::TokenCopyEffects, TokenSubtypes::SubtypesList,
+        };
+        let [
+            exile @ A::Exile(items, exile_flags),
+            A::DraftAbilitiesFromAbilityBook(costs, book),
+            A::CreateTokens(tokens, flags),
+            A::PutCounters(placements),
+        ] = actions else {
+            return None;
+        };
+        let [Exilable::Permanent(exiled)] = items.as_slice() else { return None };
+        let [TokenWithCopyEffects(ColorsOfPermanent(colors), supertypes, types, SubtypesList(subtypes), rules, TokenCopyEffects(changes))] =
+            tokens.as_slice()
+        else {
+            return None;
+        };
+        let [Copy::SetNameVariable(name), Copy::AddTheDraftedAbilities] = changes.as_slice() else {
+            return None;
+        };
+        let NameOfPermanent(name) = name.as_ref();
+        let [NumberCountersOfTypeOnEachPermanent(power, kind, recipients)] = placements.as_slice() else {
+            return None;
+        };
+        let PowerOfPermanent(power) = power.as_ref() else { return None };
+        if !exile_flags.is_empty()
+            || !subtypes.is_empty()
+            || !rules.is_empty()
+            || !matches!(recipients.as_ref(), source::Permanents::TheTokensCreatedThisWay)
+            || book.as_str() != self.card.as_ref()
+        {
+            return None;
+        }
+
+        Some((|| {
+            self.targets(targets)?;
+            let target = self.object(exiled)?;
+            let ObjectRef::Target { slot, index: 0 } = target else {
+                return Err(invalid("the drafted token needs one exiled target"));
+            };
+            for reference in [colors, name, power] {
+                if !matches!(self.object(reference)?, ObjectRef::Target { slot: other, index: 0 } if other.0 == slot.0) {
+                    return Err(invalid("the drafted token's characteristics must read the exiled target"));
+                }
+            }
+
+            let actor = self.player(&source::Player::You)?;
+            let players = PlayerSet::One(actor.clone());
+            let exile = self.action(exile, &players)?;
+            let result = self.done(Done::Exiled)?;
+            let characteristics = ObjectRef::MoveArrivalAt { result, zone: EventZone::Exile };
+            let costs = costs.iter().map(|cost| match cost {
+                source::Cost::Loyalty(value) => Ok(Expr::Constant(i64::from(*value))),
+                _ => Err(unsupported(cost)),
+            }).collect::<Result<_>>()?;
+            let ability_index = self.source_rule_index
+                .ok_or_else(|| invalid("ability draft has no source printing rule"))?;
+            let draft = self.effect(Operation::DraftExternalLoyaltyAbilities {
+                actor,
+                catalog: ExternalAbilityDraftCatalog::SourcePrintingAbility {
+                    source: ObjectRef::Source,
+                    ability_index,
+                    instruction_index: 1,
+                },
+                costs,
+            });
+            let Instruction::Effect { result: ability_draft, .. } = &draft else { unreachable!() };
+            let creation = self.effect(Operation::CreateTokens {
+                players,
+                tokens: vec![TokenSpec {
+                    amount: Expr::Constant(1),
+                    words: TokenWords::CreatingEffect,
+                    recipe: TokenRecipe::DraftedAbilitiesWithObjectNameAndColors {
+                        characteristics: characteristics.clone(),
+                        information: Information::CurrentOrLastKnown,
+                        ability_draft: ability_draft.clone(),
+                        supertypes: supertypes.clone(),
+                        card_types: types.clone(),
+                    },
+                }],
+                entry: crate::movement::battlefield_from_parts(&self.token_entry(flags)?)
+                    .map_err(|message| invalid(&message))?,
+            });
+            let Instruction::Effect { result: created, .. } = &creation else { unreachable!() };
+            let counters = self.effect(Operation::PutCounters {
+                placements: vec![CounterPlacement {
+                    recipients: Recipients::Objects(ObjectSet::Created(created.clone())),
+                    kind: crate::counter::lower(kind)?,
+                    amount: Expr::ObjectProperty {
+                        object: characteristics,
+                        property: Property::Power,
+                        information: Information::CurrentOrLastKnown,
+                    },
+                    selection: None,
+                }],
+            });
+            Ok(Program { instructions: vec![exile, draft, creation, counters] })
+        })())
+    }
+
     fn token(&self, value: &source::CreatableToken, depth: usize) -> Result<TokenSpec> {
         use source::CreatableToken as S;
         if depth > 64 {

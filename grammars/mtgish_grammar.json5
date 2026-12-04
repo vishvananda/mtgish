@@ -7380,6 +7380,7 @@
     "LookAtTheTopNumberCardsOfLibrary({{NUMBER}}, [MayPutAnyNumberOfGroupCardsOntoTheBattlefield({{CARDS}}, {{GROUP_FILTER}}, {{ENTER_FLAGS}}), PutTheRemainingCardsOnTheBottomOfLibraryInARandomOrder])": "",
     "LookAtTheTopNumberCardsOfLibrary({{NUMBER}}, [MayPutUptoNumberCardsOntoTheBattlefield({{NUMBER}}, {{CARDS}}, {{ENTER_FLAGS}}), PutTheRemainingCardsOnTheBottomOfLibraryInARandomOrder])": "",
     "LookAtTheTopNumberCardsOfLibrary({{NUMBER}}, [MayRevealUptoNumberCards({{NUMBER}}, {{CARDS}}), PutFoundCardsOntoBattlefield({{ENTER_FLAGS}}), PutFoundCardsIntoHand, PutTheRemainingCardsBackIntoLibraryAndShuffle])": "",
+    "LookAtTheTopNumberCardsOfLibrary({{NUMBER}}, [MayRevealUptoNumberCards({{NUMBER}}, {{CARDS}}), PutFoundCardsOntoBattlefield({{ENTER_FLAGS}}), PutTheRemainingCardsBackIntoLibraryAndShuffle])": "",
 
     "LookAtTheTopNumberCardsOfLibraryNEW({{NUMBER}}), MayAction(Reflexive_PutOnBattlefield_WhenYouPutAnyNumberOfPermanentsOnTheBattlefieldThisWay([AnyNumberOfCardsFromLibrary({{CARDS_IN_LIBRARY}})], {{ENTER_FLAGS}}, {{TOP_LEVEL_ACTIONS}})), PutTheRemainingLibraryCardsOnTheBottomOfLibraryInARandomOrder": "",
     "LookAtTheTopNumberCardsOfLibraryNEW({{NUMBER}}), MayAction(Reflexive_PutOnBattlefield_WhenAPermanentIsPutOnTheBattlefieldThisWay([ACardOfTypeFromLibrary({{CARDS_IN_LIBRARY}})], {{ENTER_FLAGS}}, {{TOP_LEVEL_ACTIONS}})), PutTheRemainingLibraryCardsOnTheBottomOfLibraryInARandomOrder": "",

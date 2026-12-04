@@ -871,6 +871,9 @@ impl Context {
 
     /// Every `Rule::Replace...` over a would-be event has one shape: event and body.
     fn replacement_rule(&mut self, value: &source::Rule) -> Option<Result<Ability>> {
+        if let source::Rule::ReplaceWouldEmpowerJace(event, steps) = value {
+            return Some(self.empower_replacement(event, steps));
+        }
         if let source::Rule::ReplaceWouldProduceManaBySource(options) = value {
             return Some((|| {
                 let options = options.iter().map(|(sources, mana)| {
@@ -931,6 +934,73 @@ impl Context {
                 body,
             })
         })())
+    }
+
+    fn empower_replacement(
+        &mut self,
+        event: &source::ReplacableEventWouldEmpowerJace,
+        steps: &[source::ReplacementActionWouldEmpowerJace],
+    ) -> Result<Ability> {
+        use source::{
+            GameNumber::WouldEmpowerJace_EmpowerAmount,
+            PutCountersAction::NumberCountersOfTypeOnAPermanent,
+            ReplacableEventWouldEmpowerJace::APlayerWouldEmpowerJace,
+            ReplacementActionWouldEmpowerJace as Step,
+        };
+        let APlayerWouldEmpowerJace(players) = event;
+        let [Step::ChooseAnAction(options)] = steps else {
+            return Err(invalid("empower replacement needs the original event and one alternative"));
+        };
+        let [retain, replace] = options.as_slice() else {
+            return Err(invalid("empower replacement needs two choices"));
+        };
+        let ([Step::EmpowerJace(original)], [Step::PutCounters(placements)]) =
+            (retain.as_slice(), replace.as_slice())
+        else {
+            return Err(invalid("only keeping the empower or placing counters is supported"));
+        };
+        let [NumberCountersOfTypeOnAPermanent(amount, kind, objects)] = placements.as_slice() else {
+            return Err(invalid("empower replacement needs one counter placement"));
+        };
+        if !matches!(original.as_ref(), WouldEmpowerJace_EmpowerAmount)
+            || !matches!(amount.as_ref(), WouldEmpowerJace_EmpowerAmount)
+        {
+            return Err(invalid("empower replacement needs the original event amount"));
+        }
+
+        let player = self.player(&source::Player::You)?;
+        let actor = PlayerSet::One(player.clone());
+        let objects = self.objects(objects)?;
+        let legal = Condition::Compare {
+            left: Expr::CountObjects(Box::new(objects.clone())),
+            test: NumberTest::Compare { comparison: Comparison::Greater, value: Expr::Constant(0) },
+        };
+        let (choose, picked) = self.pick(&actor, objects, Count::Exactly(Expr::Constant(1)), vec![])?;
+        // Declining has no instructions, so the original event proceeds once.
+        let cancel = self.effect(Operation::ModifyEvent { change: EventChange::Cancel });
+        let counters = self.effect(Operation::PutCounters {
+            placements: vec![CounterPlacement {
+                recipients: Recipients::Objects(ObjectSet::Selected(picked)),
+                kind: crate::counter::lower(kind)?,
+                amount: Expr::EventAmount,
+                selection: None,
+            }],
+        });
+        Ok(Ability::Replacement {
+            active: ReplacementActive::Battlefield,
+            event: ReplacementEvent::Player {
+                event: ReplacedPlayerEvent::EmpowerJace,
+                players: self.players(players)?,
+            },
+            body: Program { instructions: vec![Instruction::If {
+                condition: legal,
+                then: Program { instructions: vec![Instruction::Optional {
+                    decider: player,
+                    body: Program { instructions: vec![choose, cancel, counters] },
+                }] },
+                otherwise: Program::empty(),
+            }] },
+        })
     }
 
     /// `Action::CreateReplaceWould...Until` and `Action::CreateFutureReplaceWould...`.
