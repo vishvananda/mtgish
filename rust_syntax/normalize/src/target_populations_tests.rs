@@ -90,6 +90,8 @@ fn optional_population_normal_form_is_independent_of_operation_and_destination()
             source: ObjectRef::Source,
             recipients: Recipients::Objects(scalar()),
             amount: Expr::Constant(1),
+            rider: None,
+            additional: vec![],
             preventable: true,
         },
         Operation::PutCounters {
@@ -211,6 +213,8 @@ fn scalar_identity_fields_remain_scalar_while_player_and_damage_populations_norm
                     index: 0,
                 },
                 amount: Expr::Constant(1),
+                rider: None,
+                additional: vec![],
                 preventable: true,
             },
             Operation::Attach {

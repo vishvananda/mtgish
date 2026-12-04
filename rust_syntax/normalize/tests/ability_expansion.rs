@@ -144,8 +144,8 @@ fn base_card() -> Card {
 fn ordinary_replacement_cannot_smuggle_an_intrinsic_definition_but_copiable_text_can() {
     let definition = static_ability(
         vec![Change::SetBasePowerToughness {
-            power: Expr::Constant(2),
-            toughness: Expr::Constant(3),
+            power: Some(Expr::Constant(2)),
+            toughness: Some(Expr::Constant(3)),
         }],
         StaticKind::CharacteristicDefining {
             keyword: None,
@@ -207,6 +207,6 @@ fn canonical_change_binary_tags_require_the_new_schema() {
         bincode::config::standard(),
     )
     .unwrap();
-    // Schema 174 removes OnlyAbilities before this binary discriminant.
-    assert_eq!(bytes[0], 42);
+    // Schema 239 consolidates characteristic changes before this discriminant.
+    assert_eq!(bytes[0], 36);
 }

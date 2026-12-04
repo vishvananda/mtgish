@@ -395,10 +395,10 @@ impl Context {
                     .map_err(|_| unsupported(value))?;
                 return self.action(&action, &PlayerSet::One(PlayerRef::AbilityController));
             }
-            S::PreventThatDamage => EventChange::PreventDamage,
-            S::PreventSomeOfThatDamage(n) => EventChange::PreventSomeDamage(self.number(n)?),
+            S::PreventThatDamage => EventChange::PreventDamage(DamagePrevention::All),
+            S::PreventSomeOfThatDamage(n) => EventChange::PreventDamage(DamagePrevention::UpTo(self.number(n)?)),
             S::PreventAllButSomeOfThatDamage(n) => {
-                EventChange::PreventAllButDamage(self.number(n)?)
+                EventChange::PreventDamage(DamagePrevention::AllBut(self.number(n)?))
             }
             S::If(condition, then) | S::Unless(condition, then) => {
                 let mut condition = self.condition(condition)?;
@@ -460,6 +460,8 @@ impl Context {
                     source: self.object(p)?,
                     recipients: self.recipients(r)?,
                     amount: self.number(n)?,
+                    rider: None,
+                    additional: vec![],
                     preventable: true,
                 }))
             }
@@ -468,6 +470,8 @@ impl Context {
                     source: self.spell(s)?,
                     recipients: self.recipients(r)?,
                     amount: self.number(n)?,
+                    rider: None,
+                    additional: vec![],
                     preventable: true,
                 }))
             }
@@ -511,7 +515,7 @@ impl Context {
         actions: &source::Actions,
     ) -> Result<Instruction> {
         let prevent = self.effect(Operation::ModifyEvent {
-            change: EventChange::PreventDamage,
+            change: EventChange::PreventDamage(DamagePrevention::All),
         });
         let condition = sources.map(|s| self.prevented_from(s)).transpose()?;
         self.reflexive_after(vec![prevent], condition, actions)

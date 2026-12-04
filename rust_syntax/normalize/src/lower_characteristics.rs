@@ -39,11 +39,11 @@ impl Context {
         use source::Rule as S;
         let mut keyword = None;
         let changes = match value {
-            S::CDA_Power(power) => vec![Change::SetPower(self.number(power)?)],
-            S::CDA_Toughness(toughness) => vec![Change::SetToughness(self.number(toughness)?)],
+            S::CDA_Power(power) => vec![Change::SetBasePowerToughness { power: Some(self.number(power)?), toughness: None }],
+            S::CDA_Toughness(toughness) => vec![Change::SetBasePowerToughness { power: None, toughness: Some(self.number(toughness)?) }],
             S::CDA_PowerToughness(power, toughness) => vec![Change::SetBasePowerToughness {
-                power: self.number(power)?,
-                toughness: self.number(toughness)?,
+                power: Some(self.number(power)?),
+                toughness: Some(self.number(toughness)?),
             }],
             S::CDA_Color(color) | S::CDA_ColorButNotColorIdentity(color) => {
                 if matches!(color, source::SettableColor::Devoid) {
@@ -72,15 +72,9 @@ impl Context {
                     if matches!(types, source::CDA_Types::Changeling) {
                         keyword = Some(Keyword::Changeling);
                     }
-                    Change::CreatureTypes {
-                        mode: ChangeMode::Set,
-                        types: CreatureTypeSet::All,
-                    }
+                    Change::AllCreatureTypes
                 }
-                source::CDA_Types::AddCreatureTypes(types) => Change::CreatureTypes {
-                    mode: ChangeMode::Add,
-                    types: CreatureTypeSet::Listed(types.clone()),
-                },
+                source::CDA_Types::AddCreatureTypes(types) => Change::Subtypes(SubtypeEdit::Add(types.iter().map(crate::subtype::creature_type).collect())),
                 source::CDA_Types::AddCreatureTypeVariable(variable) => self
                     .primitive_change(&source::LayerEffect::AddCreatureTypeVariable(
                         variable.clone(),

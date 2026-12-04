@@ -2,25 +2,25 @@
   "format_version": 1,
   "release": {
     "repository": "vishvananda/oracle-grammar",
-    "tag": "faces-oracle-20261126100203-s238-g0.17.0-r4",
-    "url": "https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s238-g0.17.0-r4",
-    "manifest_url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261126100203-s238-g0.17.0-r4/manifest.json",
-    "manifest_sha256": "a0f96e682452768aef57bb141f16e8730158a99dd16e3e068cd93ba160741b3c",
-    "published_at": "2026-12-04T07:13:47Z"
+    "tag": "faces-oracle-20261126100203-s239-g0.18.0-r4",
+    "url": "https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s239-g0.18.0-r4",
+    "manifest_url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261126100203-s239-g0.18.0-r4/manifest.json",
+    "manifest_sha256": "dafac422162e0a8c53f951bc0e6762fdb8b0050b169a1408737ddc50505cd5fc",
+    "published_at": "2026-12-04T17:22:31Z"
   },
   "grammar": {
-    "commit": "8d02373e58f4d8cc07d9a002a1bc5b997354d06e",
+    "commit": "b2bad48c9095c4fd8bf4003fc9b8f884885c946b",
     "crate": "oracle-ir-grammar",
-    "inputs_sha256": "956e9452be17d1ed90368ee5fab5427510083462c164c4f4194c74cb08d79425",
-    "version": "0.17.0"
+    "inputs_sha256": "2629f3dfc77c0ed4a39a9d47b1727b2ee4184c6a08b7cc49797934bf26b522b2",
+    "version": "0.18.0"
   },
   "model": {
     "packages": {
-      "oracle-ir": "0.15.0",
-      "oracle-ir-contract": "0.15.0",
-      "oracle-ir-grammar": "0.17.0"
+      "oracle-ir": "0.16.0",
+      "oracle-ir-contract": "0.16.0",
+      "oracle-ir-grammar": "0.18.0"
     },
-    "schema_version": 238
+    "schema_version": 239
   },
   "source_oracle": {
     "encoding": "jsonl-gzip",
@@ -37,7 +37,7 @@
     "excluded_oracle_id_count": 5382
   },
   "exporter": {
-    "commit": "8d02373e58f4d8cc07d9a002a1bc5b997354d06e",
+    "commit": "b2bad48c9095c4fd8bf4003fc9b8f884885c946b",
     "revision": 4
   },
   "counts": {

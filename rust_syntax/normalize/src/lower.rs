@@ -306,16 +306,12 @@ enum Done {
 }
 impl Done {
     fn of(operation: &Operation) -> Option<Self> {
-        Some(match operation {
+        Some(match operation.action() {
             Operation::DealDamage { .. }
-            | Operation::DealDamageParts { .. }
-            | Operation::DealDamageFromEach { .. }
-            | Operation::DealDamageWith { .. } => Self::Damage,
+            | Operation::DealDamageFromEach { .. } => Self::Damage,
             Operation::ModifyEvent {
                 change:
-                    EventChange::PreventDamage
-                    | EventChange::PreventSomeDamage(_)
-                    | EventChange::PreventAllButDamage(_),
+                    EventChange::PreventDamage(_),
             } => Self::Prevented,
             Operation::Destroy { .. } => Self::Destroyed,
             Operation::Counter { .. } => Self::Countered,
@@ -462,7 +458,7 @@ impl Context {
 
     /// What a move leaves for a later "this way" to name.
     fn note_move(&mut self, operation: &Operation, result: ResultId) {
-        let (destination, objects) = match operation {
+        let (destination, objects) = match operation.action() {
             Operation::Move {
                 destination,
                 objects,
@@ -739,6 +735,9 @@ impl Context {
         if let Operation::PayRepeatedly { at_most, .. } = &operation {
             self.payment = Some(ResultId(self.result));
             self.repeated = Some(at_most.clone());
+        }
+        if matches!(operation, Operation::BatchOptionalPayments { .. }) {
+            self.payment = Some(ResultId(self.result));
         }
         if let Operation::PayCost { cost, .. } = &operation {
             self.payment = Some(ResultId(self.result));
@@ -2870,8 +2869,8 @@ impl Context {
                         }]
                     }
                     S::SetPT(source::PT::PT(p, t)) => vec![Change::SetBasePowerToughness {
-                        power: Expr::Constant((*p).into()),
-                        toughness: Expr::Constant((*t).into()),
+                        power: Some(Expr::Constant((*p).into())),
+                        toughness: Some(Expr::Constant((*t).into())),
                     }],
                     S::SetPT(source::PT::PTX(power, toughness, x)) => {
                         let x = self.number(x)?;
@@ -2880,31 +2879,28 @@ impl Context {
                             source::PTXValue::X => x.clone(),
                         };
                         vec![Change::SetBasePowerToughness {
-                            power: component(power),
-                            toughness: component(toughness),
+                            power: Some(component(power)),
+                            toughness: Some(component(toughness)),
                         }]
                     }
                     S::SetPT(source::PT::ManualPT(p, t)) => vec![Change::SetBasePowerToughness {
-                        power: self.number(p)?,
-                        toughness: self.number(t)?,
+                        power: Some(self.number(p)?),
+                        toughness: Some(self.number(t)?),
                     }],
                     S::SetPowerAndToughnessBoth(n) => {
                         let n = self.number(n)?;
                         vec![Change::SetBasePowerToughness {
-                            power: n.clone(),
-                            toughness: n,
+                            power: Some(n.clone()),
+                            toughness: Some(n),
                         }]
                     }
-                    S::SetPower(n) => vec![Change::SetPower(self.number(n)?)],
-                    S::SetToughness(n) => vec![Change::SetToughness(self.number(n)?)],
+                    S::SetPower(n) => vec![Change::SetBasePowerToughness { power: Some(self.number(n)?), toughness: None }],
+                    S::SetToughness(n) => vec![Change::SetBasePowerToughness { power: None, toughness: Some(self.number(n)?) }],
                     S::SetController(p) => vec![Change::SetController(self.player(p)?)],
-                    S::SetCreatureType(ty) => vec![Change::CreatureTypes { mode:ChangeMode::Set,types:CreatureTypeSet::Listed(vec![ty.clone()]) }],
-                    S::SetCreatureTypes(types) => vec![Change::CreatureTypes { mode:ChangeMode::Set,types:CreatureTypeSet::Listed(types.clone()) }],
-                    S::AddCreatureType(ty) => vec![Change::CreatureTypes { mode:ChangeMode::Add,types:CreatureTypeSet::Listed(vec![ty.clone()]) }],
-                    S::AddCreatureTypes(types) => vec![Change::CreatureTypes {
-                        mode: ChangeMode::Add,
-                        types: CreatureTypeSet::Listed(types.clone()),
-                    }],
+                    S::SetCreatureType(ty) => vec![Change::Subtypes(SubtypeEdit::Replace(SubtypeReplacement::Creature(vec![ty.clone()])))],
+                    S::SetCreatureTypes(types) => vec![Change::Subtypes(SubtypeEdit::Replace(SubtypeReplacement::Creature(types.clone())))],
+                    S::AddCreatureType(ty) => vec![Change::Subtypes(SubtypeEdit::Add(vec![crate::subtype::creature_type(&ty.clone())]))],
+                    S::AddCreatureTypes(types) => vec![Change::Subtypes(SubtypeEdit::Add(types.iter().map(crate::subtype::creature_type).collect()))],
                     S::SetCopiablePT(pt) => vec![Change::Copiable(
                         self.layer_changes(&[S::SetPT(pt.clone())])?,
                     )],
@@ -2932,16 +2928,11 @@ impl Context {
                     S::RemoveCardtype(ty) => vec![Change::RemoveCardType(ty.clone())],
                     S::AddSupertype(ty) => vec![Change::AddSupertype(ty.clone())],
                     S::RemoveSupertype(ty) => vec![Change::RemoveSupertype(ty.clone())],
-                    S::AddLandType(ty) => {
-                        // This operation specifically requires a shared land type.
-                        let word = serde_json::to_value(ty).map_err(|error| invalid(&error.to_string()))?;
-                        let land = serde_json::from_value(word).map_err(|_| unsupported(value))?;
-                        vec![Change::AddLandType(land)]
-                    }
-                    S::AddArtifactType(ty) => vec![Change::AddArtifactType(ty.clone())],
-                    S::SetArtifactType(ty) => vec![Change::SetArtifactType(ty.clone())],
+                    S::AddLandType(ty) => vec![Change::Subtypes(SubtypeEdit::Add(vec![ty.subtype()]))],
+                    S::AddArtifactType(ty) => vec![Change::Subtypes(SubtypeEdit::Add(vec![crate::subtype::artifact_type(ty)]))],
+                    S::SetArtifactType(ty) => vec![Change::Subtypes(SubtypeEdit::Replace(SubtypeReplacement::Artifact(vec![ty.clone()])))],
                     S::SetEnchantmentTypes(types) => {
-                        vec![Change::SetEnchantmentTypes(types.clone())]
+                        vec![Change::Subtypes(SubtypeEdit::Replace(SubtypeReplacement::Enchantment(types.clone())))]
                     }
                     S::SetCardtype(ty) => vec![Change::SetCardTypes(vec![ty.clone()])],
                     S::SetCardtypes(types) => vec![Change::SetCardTypes(types.clone())],
@@ -2983,8 +2974,8 @@ impl Context {
                         crate::semantics::reduce_changes(name, operands)
                     }
                     S::SetColor(c) | S::AddColor(c) => vec![Change::Colors { mode:if matches!(value,S::SetColor(_)) {ChangeMode::Set} else {ChangeMode::Add},colors:self.fixed_colors(c)? }],
-                    S::HasAllCreatureTypes => vec![Change::CreatureTypes {mode:ChangeMode::Set,types:CreatureTypeSet::All}],
-                    S::RemoveAllCreatureTypes => vec![Change::CreatureTypes {mode:ChangeMode::Set,types:CreatureTypeSet::Listed(vec![])}],
+                    S::HasAllCreatureTypes => vec![Change::AllCreatureTypes],
+                    S::RemoveAllCreatureTypes => vec![Change::Subtypes(SubtypeEdit::Replace(SubtypeReplacement::Creature(vec![])))],
                     S::LosesAllAbilities => vec![Change::RemoveAllAbilities],
                     _ => return Err(unsupported(value)),
                 })
@@ -3182,6 +3173,7 @@ impl Context {
                     Ok(DamagePart {
                         recipients: self.recipients(recipient)?,
                         amount: self.number(n)?,
+                        rider: None,
                     })
                 },
             )
@@ -3523,7 +3515,7 @@ impl Context {
                 let hand = self.private_cards(EventZone::Hand, actor.clone(), ObjectFilter::Any);
                 let result = ResultId(self.result);
                 let reveal = self.effect(Operation::Reveal { objects: hand });
-                let play = self.effect(Operation::PlayWith {
+                let play = self.effect(Operation::PlayCards {
                     actor: PlayerSet::One(self.player(player)?),
                     action: CardPlayAction::CastSpell,
                     cards: ObjectSet::Matching {
@@ -4402,6 +4394,11 @@ impl Context {
                     _ => Done::Graveyard,
                 };
                 let objects = self.this_way_set(done, ObjectPhase::Before, None)?;
+                if matches!(value, S::ActionForEachPermanentDestroyedThisWay(_)) {
+                    if let Some(batch) = self.destroyed_land_payments(&objects, actions) {
+                        return batch;
+                    }
+                }
                 return self.for_each_object(objects, |context| {
                     let instructions = actions
                         .iter()
@@ -4485,6 +4482,9 @@ impl Context {
                 });
             }
             S::ActionNumberTimes(amount, actions) => {
+                if let Some(batch) = self.repeated_optional_payments(amount, actions) {
+                    return batch;
+                }
                 return self.action(
                     &S::RepeatableActionsNumTimes(amount.clone(), actions.clone()),
                     actor,
@@ -5588,6 +5588,7 @@ impl Context {
                     players: PlayerSet::All,
                     objects,
                     cost,
+                    controllers_only: false,
                 }
             }
             S::ForEachPermanentAnyPlayerMayCost(objects, players, cost) => {
@@ -5856,6 +5857,8 @@ impl Context {
                                     binding,
                                 ))),
                                 amount: context.number(n)?,
+                                rider: None,
+                                additional: vec![],
                                 preventable: true,
                             })],
                         })
@@ -5864,11 +5867,7 @@ impl Context {
                 let preventable = matches!(value, S::SpellDealsDamage(_, _, _));
                 return self.damage_each_recipient(ObjectRef::Source, n, r, preventable);
             }
-            S::PermanentDealsMultipleDamage(permanent, parts) => Operation::DealDamageParts {
-                source: self.object(permanent)?,
-                parts: self.damage_parts(parts)?,
-                preventable: true,
-            },
+            S::PermanentDealsMultipleDamage(permanent, parts) => crate::semantics::deal_damage_parts(self.object(permanent)?, self.damage_parts(parts)?, true).ok_or_else(|| invalid("damage requires at least one part"))?,
             S::SpellDealsDamageForEach(spell, amount, recipients, each) => {
                 return self.action(
                     &S::SpellDealsDamage(
@@ -5883,11 +5882,7 @@ impl Context {
                 if !matches!(spell.as_ref(), source::Spell::ThisSpell) {
                     return Err(unsupported(spell));
                 }
-                Operation::DealDamageParts {
-                    source: ObjectRef::Source,
-                    parts: self.damage_parts(parts)?,
-                    preventable: true,
-                }
+                crate::semantics::deal_damage_parts(ObjectRef::Source, self.damage_parts(parts)?, true).ok_or_else(|| invalid("damage requires at least one part"))?
             }
             // Each source aims at something of its own, so each deals its own.
             S::EachPermanentDealsDamage(permanents, n, recipient)
@@ -5901,6 +5896,8 @@ impl Context {
                             source: ObjectRef::Bound(binding),
                             recipients: context.recipients(recipient)?,
                             amount: context.number(n)?,
+                            rider: None,
+                            additional: vec![],
                             preventable: true,
                         })],
                     })
@@ -5926,6 +5923,8 @@ impl Context {
                     source: self.hand_card(c)?,
                     recipients: self.recipients(r)?,
                     amount: self.number(n)?,
+                    rider: None,
+                    additional: vec![],
                     preventable: true,
                 }
             }
@@ -5943,6 +5942,8 @@ impl Context {
                     source,
                     recipients: self.recipients(r)?,
                     amount: self.number(n)?,
+                    rider: None,
+                    additional: vec![],
                     preventable: true,
                 }
             }
@@ -6066,6 +6067,8 @@ impl Context {
                     source,
                     recipients: Recipients::Players(each.clone()),
                     amount: amount?,
+                    rider: None,
+                    additional: vec![],
                     preventable,
                 }))
             });
@@ -6080,6 +6083,8 @@ impl Context {
             source,
             recipients: self.recipients(recipients)?,
             amount: amount?,
+            rider: None,
+            additional: vec![],
             preventable,
         };
         Ok(self.effect(operation))
@@ -6633,6 +6638,8 @@ impl Context {
             source,
             recipients,
             amount,
+            rider: None,
+            additional: vec![],
             preventable: true,
         })
     }
@@ -6648,6 +6655,11 @@ impl Context {
         // Read these previously exported sequences with the same guards as
         // the current Source forms.
         use source::{Action as A, Condition as C, SearchLibraryAction as Search};
+        if let source::Actions::ActionList(actions) = value {
+            if let Some(batch) = self.multiplayer_payment_then(actions) {
+                return batch;
+            }
+        }
         if let source::Actions::Targeted(targets, body) = value {
             if let source::Actions::ActionList(actions) = body.as_ref() {
                 if let Some(program) = self.draft_loyalty_token(targets, actions) {
@@ -7704,6 +7716,8 @@ fn keyword(value: &source::Rule) -> Result<Keyword> {
 
 pub fn card(value: &source::OracleCard) -> std::result::Result<Card, Vec<Diagnostic>> {
     crate::corpus::on_large_stack(|| crate::pipeline::lower(value)).and_then(|card| {
+        let mut card = card;
+        crate::source_selections::prepare(&mut card);
         let mut card = crate::movement::normalize_card(card);
         crate::producer_forms::normalize_card(&mut card);
         crate::coin_policies::source_card(&mut card).map_err(|message| vec![invalid(&message)])?;

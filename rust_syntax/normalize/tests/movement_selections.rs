@@ -1,3 +1,5 @@
+#[path = "../src/source_selections.rs"]
+mod source_selections;
 #[path = "support/fresh_producer.rs"]
 mod fresh_producer;
 #[path = "support/generated_locals.rs"]
@@ -5,11 +7,11 @@ mod generated_locals;
 #[path = "support/legacy_entries.rs"]
 mod legacy_entries;
 use mtgish_ast::{
-    ir::*,
+    ir::{self, *},
     movement,
     mtg_types::OracleCard,
     validate,
-    visit::{Visitor, Walk},
+    visit::{self, Visitor, Walk},
 };
 fn you() -> PlayerSet {
     PlayerSet::One(PlayerRef::AbilityController)
@@ -18,11 +20,7 @@ fn field() -> ObjectSet {
     ObjectSet::battlefield(ObjectFilter::Any)
 }
 fn picked(objects: ObjectSet) -> ObjectSet {
-    ObjectSet::DraftChosen {
-        chooser: you(),
-        objects: Box::new(objects),
-        count: Count::Exactly(Expr::Constant(1)),
-    }
+    source_selections::choose(Some(you()), objects, Count::Exactly(Expr::Constant(1)))
 }
 fn effect(result: u32, operation: Operation) -> Instruction {
     Instruction::Effect {
@@ -58,11 +56,9 @@ fn action(instruction: &Instruction) -> &Operation {
 fn nested_choices_are_prepared_in_dependency_order_with_distinct_result_provenance() {
     let mut p = program(vec![effect(
         0,
-        tap(picked(ObjectSet::DraftRandom {
-            objects: Box::new(field()),
-            count: Expr::Constant(3),
-        })),
+        tap(picked(source_selections::random(field(), Expr::Constant(3)))),
     )]);
+    source_selections::prepare(&mut p);
     movement::normalize_program(&mut p);
     let Operation::WithSelections { steps, action } = action(&p.instructions[0]) else {
         panic!("{p:?}")
@@ -89,6 +85,7 @@ fn nested_choices_are_prepared_in_dependency_order_with_distinct_result_provenan
     ));
     validate::card(&card(p.clone())).unwrap();
     let before = serde_json::to_value(&p).unwrap();
+    source_selections::prepare(&mut p);
     movement::normalize_program(&mut p);
     assert_eq!(before, serde_json::to_value(&p).unwrap());
 }
@@ -115,6 +112,7 @@ fn preparation_stays_at_the_nearest_nested_operation_and_future_program() {
             delayed,
         ]),
     )]);
+    source_selections::prepare(&mut p);
     movement::normalize_program(&mut p);
     let Operation::InOrder(ops) = action(&p.instructions[0]) else {
         panic!("{p:?}")
@@ -132,10 +130,7 @@ fn preparation_stays_at_the_nearest_nested_operation_and_future_program() {
 }
 #[test]
 fn costs_targets_and_filter_predicates_do_not_become_resolution_picks() {
-    let random = ObjectSet::DraftRandom {
-        objects: Box::new(field()),
-        count: Expr::Constant(2),
-    };
+    let random = source_selections::random(field(), Expr::Constant(2));
     let mut p = program(vec![
         effect(
             1,
@@ -158,6 +153,7 @@ fn costs_targets_and_filter_predicates_do_not_become_resolution_picks() {
         ),
     ]);
     let before = serde_json::to_value(&p).unwrap();
+    source_selections::prepare(&mut p);
     movement::normalize_program(&mut p);
     assert_eq!(before, serde_json::to_value(&p).unwrap());
 }
@@ -269,6 +265,7 @@ fn complete_captured_old_records_keep_all_operands_except_reviewed_domain_correc
         for f in &mut expected.faces {
             f.schema_version = SCHEMA_VERSION;
         }
+        source_selections::prepare(&mut expected);
         movement::normalize_unified(&mut expected);
         // Preserve the captured historical IR. These exact filters were emitted
         // by the old Permanents::IsPermanent rule; its six-type restriction
@@ -319,6 +316,7 @@ fn granted_ability_local_choices_stay_inside_their_independent_program() {
         evaluation: EffectEvaluation::Snapshot,
     };
     let mut p = program(vec![effect(0, grant)]);
+    source_selections::prepare(&mut p);
     movement::normalize_program(&mut p);
     let Operation::CreateContinuousEffect { changes, .. } = action(&p.instructions[0]) else {
         panic!("{p:?}")
@@ -347,6 +345,7 @@ fn simultaneous_members_prepare_all_choices_before_mutation_without_aliasing_bin
             },
         ]),
     )]);
+    source_selections::prepare(&mut p);
     movement::normalize_program(&mut p);
     let Operation::WithSelections { steps, action } = action(&p.instructions[0]) else {
         panic!("{p:?}")
@@ -371,6 +370,7 @@ fn simultaneous_members_prepare_all_choices_before_mutation_without_aliasing_bin
     ));
     validate::card(&card(p.clone())).unwrap();
     let before = serde_json::to_value(&p).unwrap();
+    source_selections::prepare(&mut p);
     movement::normalize_program(&mut p);
     assert_eq!(before, serde_json::to_value(&p).unwrap());
 }

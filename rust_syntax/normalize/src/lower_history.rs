@@ -1183,6 +1183,8 @@ impl Context {
                         source: self.dead_object()?,
                         recipients: self.recipients(recipients)?,
                         amount: self.number(amount)?,
+                        rider: None,
+                        additional: vec![],
                         preventable: true,
                     })
                 })();

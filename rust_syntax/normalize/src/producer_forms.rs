@@ -375,7 +375,7 @@ fn stable_subject(event: &EventSpec) -> Option<ObjectRef> {
 
 /// Pure prevention does not observe which branch matched. Use recipient-before-source order.
 fn prevention_order(event: &mut ReplacementEvent, body: &Program) {
-    if !matches!(body.instructions.as_slice(),[Instruction::Effect {operation:Operation::ModifyEvent {change:EventChange::PreventDamage},..}]) { return; }
+    if !matches!(body.instructions.as_slice(),[Instruction::Effect {operation:Operation::ModifyEvent {change:EventChange::PreventDamage(DamagePrevention::All)},..}]) { return; }
     let ReplacementEvent::Either(events)=event else{return};
     if events.len()!=2{return;}
     if matches!(&events[0],ReplacementEvent::Damage(DamageEvent {source_kind:ObjectKind::Permanent,recipients:DamageRecipients::Any,..}))

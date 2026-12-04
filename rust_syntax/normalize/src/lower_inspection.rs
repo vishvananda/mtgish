@@ -252,7 +252,7 @@ impl Context {
         instructions: &mut Vec<Instruction>,
     ) {
         let into_hand = matches!(
-            operation,
+            operation.action(),
             Operation::Move {
                 destination: MovementDestination::OwnersHand(_),
                 ..
@@ -767,10 +767,22 @@ impl Context {
         ) {
             self.inspection_assignment(operation, state, instructions);
         } else {
-            let to_hand = crate::semantics::yields(&operation) == Some("hand");
+            // A prepared move evaluates against the same live library cohort;
+            // leaving that zone already removes the old incarnation from it.
+            // Retain the separate receipt for "cards put into your hand" reads.
+            let prepared_hand = matches!(
+                operation.action(),
+                Operation::Move { destination: MovementDestination::OwnersHand(_), .. }
+            );
+            let to_hand = prepared_hand || crate::semantics::yields(&operation) == Some("hand");
             let instruction = self.effect(operation);
             if let (true, Instruction::Effect { result, .. }) = (to_hand, &instruction) {
                 self.to_hand = Some(result.clone());
+                if prepared_hand {
+                    if let Some(results) = &mut self.inspection_hand {
+                        results.push(result.clone());
+                    }
+                }
             }
             let shown = match (action, &instruction) {
                 (

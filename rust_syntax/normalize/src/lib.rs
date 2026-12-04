@@ -54,6 +54,7 @@ pub mod rewrite_spec;
 #[cfg(feature = "legacy")]
 pub mod selector_spec;
 pub mod semantics;
+mod source_selections;
 #[cfg(feature = "legacy")]
 pub mod unified;
 #[cfg(feature = "legacy")]

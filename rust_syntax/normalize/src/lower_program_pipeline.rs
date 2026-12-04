@@ -935,3 +935,176 @@ fn batch_actor_instruction(instruction: &Instruction) -> bool {
         }
     )
 }
+
+impl Context {
+    fn optional_payment_batch(
+        &mut self,
+        players: &source::Players,
+        opportunities: Expr,
+        payment: &source::Cost,
+        declined: Option<&source::Action>,
+    ) -> Result<Instruction> {
+        let players = self.players(players)?;
+        let binding = LoopBinding(self.binding_depth);
+        let payer = PlayerRef::Bound(binding.clone());
+        let mut child = self.clone();
+        child.binding_depth = self
+            .binding_depth
+            .checked_add(1)
+            .ok_or_else(|| invalid("player payment nesting is too deep"))?;
+        child.iterated = Some(payer.clone());
+        let cost = child.cost_for(payment, &payer)?;
+        let declined = if let Some(action) = declined {
+            let Instruction::Effect { operation, .. } =
+                child.action(action, &PlayerSet::One(payer))?
+            else {
+                return Err(invalid("a declined offer requires one effect"));
+            };
+            Some(Box::new(operation))
+        } else {
+            None
+        };
+        Ok(self.effect(Operation::BatchOptionalPayments {
+            players,
+            opportunities,
+            binding,
+            cost,
+            declined,
+        }))
+    }
+
+    fn multiplayer_payment_then(&mut self, actions: &[source::Action]) -> Option<Result<Program>> {
+        use source::{Action, Condition, Cost, Players};
+        let [Action::AnyPlayerMayCost(players, cost), after @ Action::If(Condition::CostWasPaid, _)] =
+            actions
+        else {
+            return None;
+        };
+        match (players.as_ref(), cost.as_ref()) {
+            (Players::Opponent, Cost::SacrificeAPermanent(filter))
+                if matches!(
+                    filter.as_ref(),
+                    source::Permanents::IsCardtype(source::CardType::Creature)
+                ) => {}
+            (Players::Opponent, Cost::HavePermanentDealDamage(..)) => {}
+            (Players::AnyPlayer, Cost::Or(options))
+                if matches!(
+                    options.as_slice(),
+                    [
+                        Cost::SacrificeNumberPermanents(..),
+                        Cost::HavePermanentDealDamage(..)
+                    ]
+                ) => {}
+            _ => return None,
+        }
+        Some((|| {
+            let payment = self.optional_payment_batch(players, Expr::Constant(1), cost, None)?;
+            let after = self.action(after, &PlayerSet::One(PlayerRef::AbilityController))?;
+            Ok(Program {
+                instructions: vec![payment, after],
+            })
+        })())
+    }
+
+    fn repeated_optional_payments(
+        &mut self,
+        count: &source::GameNumber,
+        actions: &[source::Action],
+    ) -> Option<Result<Instruction>> {
+        use source::{Action, Condition, Player};
+        let [Action::ActionForEachPlayer(players, steps)] = actions else {
+            return None;
+        };
+        let [Action::PlayerMayCost(payer, cost), Action::Unless(Condition::CostWasPaid, declined)] =
+            steps.as_slice()
+        else {
+            return None;
+        };
+        let [Action::PlayerAction(player, action)] = declined.as_slice() else {
+            return None;
+        };
+        if !matches!(
+            (payer.as_ref(), player.as_ref()),
+            (Player::EachablePlayer, Player::EachablePlayer)
+        ) {
+            return None;
+        }
+        Some((|| {
+            self.optional_payment_batch(players, self.number(count)?, cost, Some(action))
+        })())
+    }
+
+    fn destroyed_land_payments(
+        &mut self,
+        destroyed: &ObjectSet,
+        actions: &[source::Action],
+    ) -> Option<Result<Instruction>> {
+        use source::{Action, Condition, DamageRecipient, Permanent, Player, Spell};
+        let [Action::If(Condition::PermanentPassesFilter(object, filter), steps)] = actions else {
+            return None;
+        };
+        if !matches!(object.as_ref(), Permanent::EachablePermanent) {
+            return None;
+        }
+        let [Action::PlayerMayCost(payer, cost), Action::Unless(Condition::CostWasPaid, declined)] =
+            steps.as_slice()
+        else {
+            return None;
+        };
+        let [Action::SpellDealsDamage(spell, damage, recipient)] = declined.as_slice() else {
+            return None;
+        };
+        let (Player::ControllerOfPermanent(paid_by), DamageRecipient::Player(damaged)) =
+            (payer.as_ref(), recipient.as_ref())
+        else {
+            return None;
+        };
+        let Player::ControllerOfPermanent(damaged) = damaged.as_ref() else {
+            return None;
+        };
+        if !matches!(
+            (paid_by.as_ref(), damaged.as_ref(), spell.as_ref()),
+            (
+                Permanent::EachablePermanent,
+                Permanent::EachablePermanent,
+                Spell::ThisSpell
+            )
+        ) {
+            return None;
+        }
+        Some((|| {
+            let objects = ObjectSet::Matching {
+                objects: Box::new(destroyed.clone()),
+                filter: self.filter(filter)?,
+            };
+            let receipt = ResultId(self.result);
+            let payment = self.effect(Operation::AllocateObjectPayments {
+                players: PlayerSet::All,
+                objects,
+                cost: self.cost_for(cost, &PlayerRef::Acting)?,
+                controllers_only: true,
+            });
+            let damage = self.number(damage)?;
+            let deal = self.for_each_player(PlayerSet::All, |context, each| {
+                let by_player = ObjectSet::Matching {
+                    objects: Box::new(ObjectSet::Unpaid(receipt)),
+                    filter: ObjectFilter::ControlledBy(each.clone()),
+                };
+                Ok(context.effect(Operation::DealDamage {
+                    source: ObjectRef::Source,
+                    recipients: Recipients::Players(each.clone()),
+                    amount: Expr::Multiply(
+                        Box::new(damage),
+                        Box::new(Expr::CountObjects(Box::new(by_player))),
+                    ),
+                    rider: None,
+                    additional: vec![],
+                    preventable: true,
+                }))
+            })?;
+            Ok(Instruction::Group(Program {
+                instructions: vec![payment, deal],
+            }))
+        })())
+    }
+}

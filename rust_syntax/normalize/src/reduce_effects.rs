@@ -145,30 +145,27 @@ fn reduce_layer(form: &str, operands: &[Operand]) -> Option<Change> {
             (None, "SetLandTypeVariable") => Change::SetLandType(Box::new(variable.clone())),
             (change, _) => return change,
         },
-        ("RemoveAllLandTypes", []) => Change::RemoveAllLandTypes,
+        ("RemoveAllLandTypes", []) => Change::Subtypes(SubtypeEdit::Clear(mtgish_ir::vocabulary::SubtypeDomain::Land)),
         ("HasAllLandTypes", []) => Change::LandTypes {
             scope: LandTypeScope::All,
             mode: ChangeMode::Add,
         },
-        ("HasAllCreatureTypes", []) => Change::CreatureTypes {
-            mode: ChangeMode::Set,
-            types: CreatureTypeSet::All,
-        },
-        ("AddCreatureType", [kind]) => Change::CreatureTypes {
-            mode: ChangeMode::Add,
-            types: CreatureTypeSet::Listed(vec![vocabulary_value(kind)?]),
-        },
+        ("HasAllCreatureTypes", []) => Change::AllCreatureTypes,
+        ("AddCreatureType", [kind]) => Change::Subtypes(SubtypeEdit::Add(vec![crate::subtype::creature_type(&vocabulary_value(kind)?)])),
         ("RemoveCreatureType", [kind]) => {
-            Change::RemoveSubtype(crate::subtype::creature_type(&vocabulary_value(kind)?))
+            Change::Subtypes(SubtypeEdit::Remove(vec![crate::subtype::creature_type(&vocabulary_value(kind)?)]))
         }
         ("RemoveArtifactType", [kind]) => {
-            Change::RemoveSubtype(crate::subtype::artifact_type(&vocabulary_value(kind)?))
+            Change::Subtypes(SubtypeEdit::Remove(vec![crate::subtype::artifact_type(&vocabulary_value(kind)?)]))
         }
         ("AddCardtype", [kind]) => Change::AddCardType(vocabulary_value(kind)?),
         ("SetColor", [color]) => return settable_color(color, ChangeMode::Set),
         ("AddColor", [color]) => return settable_color(color, ChangeMode::Add),
         ("SetLandTypes", kinds) if !kinds.is_empty() => {
-            Change::SetLandType(Box::new(Operand::List(kinds.to_vec())))
+            kinds.iter().map(vocabulary_value).collect::<Option<Vec<_>>>().map_or_else(
+                || Change::SetLandType(Box::new(Operand::List(kinds.to_vec()))),
+                |kinds| Change::Subtypes(SubtypeEdit::Replace(SubtypeReplacement::Land(kinds))),
+            )
         }
         (
             "ReplaceCreatureTypeVariableWithNewCreatureType"

@@ -200,8 +200,8 @@ impl Context {
                 filter,
             },
             count: Count::UpTo(Expr::Constant(1)),
-            cost: PlayCost::Free,
-            into_exile: false,
+            terms: Box::new(PlayTerms { cost: PlayCost::Free, into_exile: false, ..PlayTerms::default() }),
+            group: None,
         }));
         Ok(Instruction::Group(Program { instructions }))
     }

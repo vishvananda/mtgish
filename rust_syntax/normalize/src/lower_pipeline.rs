@@ -195,10 +195,7 @@ impl Context {
             // preparation, like the other random-zone movement producers. It
             // has no independent observation/choice receipt for later effects.
             if let (true, Count::AsManyAsCan(amount)) = (random, &count) {
-                objects = ObjectSet::DraftRandom {
-                    objects: Box::new(objects),
-                    count: amount.clone(),
-                };
+                objects = crate::source_selections::random(objects, amount.clone());
             } else {
                 let choose = self.effect(Operation::ChooseObjects {
                     player: player.clone(),

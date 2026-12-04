@@ -2156,7 +2156,7 @@ fn free_and_flash_are_one_permission() {
 #[test]
 fn any_other_color_leaves_colorless_mana_alone() {
     let text = ability_json("SpellActions(ActionList([ChooseAColor(AnyColor),CreateReplaceWouldProduceManaUntil(TappingAPermanentWouldProduceMana(IsCardtype(Land)),[WouldProduceMana_ReplaceColorWithTheChosenColor],UntilEndOfTurn)]))");
-    assert!(text.contains("ReplaceColoredMana"), "{text}");
+    assert!(text.contains(r#""ReplaceMana":{"units":"Colored""#), "{text}");
 }
 
 #[test]
@@ -2170,8 +2170,8 @@ fn a_card_put_from_hand_as_a_cost_comes_from_the_payers_hand() {
 #[test]
 fn split_damage_is_one_batch_and_each_part_keeps_its_target() {
     let text = ability_json("SpellActions(Targeted([TargetPermanent(IsCardtype(Creature)),TargetPermanent(IsCardtype(Land))],ActionList([SpellDealsMultipleDamage(ThisSpell,[DamageToRecipients(Integer(2),Permanent(Ref_TargetPermanent1)),DamageToRecipients(Integer(3),Permanent(Ref_TargetPermanent2))])])))");
-    assert!(text.contains("DealDamageParts"), "{text}");
-    assert!(!text.contains(r#""DealDamage""#), "{text}");
+    assert!(text.contains(r#""additional":[{"recipients""#), "{text}");
+    assert_eq!(text.matches(r#""DealDamage""#).count(), 1, "{text}");
     let parts = text.split(r#""recipients""#).skip(1).collect::<Vec<_>>();
     assert_eq!(parts.len(), 2, "{text}");
     assert_ne!(

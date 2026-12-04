@@ -183,9 +183,9 @@ fn a_card_at_random_is_a_search_with_no_choice() {
         ops[1],
         Operation::PlayCards {
             action: CardPlayAction::Either,
-            cost: PlayCost::Free,
+            terms,
             ..
-        }
+        } if matches!(terms.cost, PlayCost::Free)
     ));
     assert!(matches!(
         ops[2],
@@ -408,9 +408,9 @@ fn a_chooser_offers_cards_and_another_may_cast_one() {
         ops[2],
         Operation::PlayCards {
             action: CardPlayAction::CastSpell,
-            cost: PlayCost::Free,
+            terms,
             ..
-        }
+        } if matches!(terms.cost, PlayCost::Free)
     ));
 }
 
@@ -485,7 +485,7 @@ fn a_cast_with_an_extra_cost_records_the_spell_for_its_reflexive_trigger() {
     let ops = operations(&c, 0);
     assert!(matches!(
         ops[0],
-        Operation::PlayWith {
+        Operation::PlayCards {
             terms, ..
         } if matches!(terms.as_ref(), PlayTerms { cost: PlayCost::Additional(_), into_exile: true, .. })
     ));

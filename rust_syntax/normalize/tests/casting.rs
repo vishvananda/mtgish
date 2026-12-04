@@ -128,7 +128,7 @@ fn reductions_share_expressions_and_keep_typed_target_queries() {
     );
     let c = card("Academy Journeymage");
     assert!(
-        matches!(casting(&c), CastingRule::If { condition: Condition::Controls { player: PlayerRef::AbilityController, .. }, rule } if matches!(rule.as_ref(), CastingRule::ReduceCost(_)))
+        matches!(casting(&c), CastingRule::If { condition: Condition::Compare { left: Expr::CountObjects(_), .. }, rule } if matches!(rule.as_ref(), CastingRule::ReduceCost(_)))
     );
     let c = card("No One Left Behind");
     assert!(

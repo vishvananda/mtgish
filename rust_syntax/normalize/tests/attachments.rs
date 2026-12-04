@@ -90,13 +90,10 @@ fn enchant_keeps_host_legality_and_static_changes_follow_the_current_host() {
     assert!(matches!(
         changes.as_slice(),
         [
-            Change::CreatureTypes {
-                mode: ChangeMode::Set,
-                ..
-            },
+            Change::Subtypes(SubtypeEdit::Replace(SubtypeReplacement::Creature(_))),
             Change::SetBasePowerToughness {
-                power: Expr::Constant(0),
-                toughness: Expr::Constant(4)
+                power: Some(Expr::Constant(0)),
+                toughness: Some(Expr::Constant(4))
             },
             Change::RemoveAllAbilities
         ]

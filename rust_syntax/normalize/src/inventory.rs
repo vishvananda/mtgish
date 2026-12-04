@@ -461,13 +461,30 @@ impl Inventory<'_> {
             }
         }
     }
+    fn damage_part(&mut self, recipients: &Recipients, amount: &Expr, rider: Option<&DamageRider>) {
+        self.recipients(recipients);
+        self.expr(amount);
+        match rider {
+            Some(DamageRider::ExcessTo(player) | DamageRider::DividedBy(player)) => self.player(player),
+            Some(DamageRider::Prevented(amount)) => self.expr(amount),
+            Some(DamageRider::DividedEvenly(_)) | None => {}
+        }
+    }
     fn operation(&mut self, op: &Operation) {
         self.form("Operation", op);
         match op {
-            Operation::AllocateObjectPayments { players, objects, cost } => {
+            Operation::AllocateObjectPayments { players, objects, cost, .. } => {
                 self.players(players);
                 self.objects(objects);
                 self.cost(cost);
+            }
+            Operation::BatchOptionalPayments { players, opportunities, cost, declined, .. } => {
+                self.players(players);
+                self.expr(opportunities);
+                self.cost(cost);
+                if let Some(operation) = declined {
+                    self.operation(operation);
+                }
             }
             Operation::FirstWillingPayment { players, cost } => {
                 self.players(players);
@@ -1103,20 +1120,6 @@ impl Inventory<'_> {
                 action,
                 cards,
                 count,
-                cost,
-                ..
-            } => {
-                self.players(actor);
-                self.form("CardPlayAction", action);
-                self.objects(cards);
-                self.count(count);
-                self.form("PlayCost", cost);
-            }
-            Operation::PlayWith {
-                actor,
-                action,
-                cards,
-                count,
                 terms,
                 ..
             } => {
@@ -1131,20 +1134,6 @@ impl Inventory<'_> {
                 if let Some(filter) = &terms.cast_filter {
                     self.filter(filter);
                 }
-            }
-            Operation::DraftChangeZone {
-                actor,
-                cards,
-                count,
-                destination,
-                ..
-            } => {
-                self.players(actor);
-                self.objects(cards);
-                if let Some(count) = count {
-                    self.count(count);
-                }
-                self.destination(destination);
             }
             Operation::CopyCards {
                 actor,
@@ -1298,24 +1287,28 @@ impl Inventory<'_> {
                         self.player(decider);
                         self.object(object);
                     }
-                    EventChange::PreventDamage
+                    EventChange::PreventDamage(DamagePrevention::All)
                     | EventChange::Cancel
                     | EventChange::SetDestination(_) => {}
                     EventChange::LeaveLoyalty(amount)
-                    | EventChange::PreventSomeDamage(amount)
-                    | EventChange::PreventAllButDamage(amount)
+                    | EventChange::PreventDamage(DamagePrevention::UpTo(amount) | DamagePrevention::AllBut(amount))
                     | EventChange::SetAmount(amount) => self.expr(amount),
-                    EventChange::RedirectDamage(recipients) => self.recipients(recipients),
-                    EventChange::RedirectSomeDamage(amount, recipients) => {
-                        self.expr(amount);
+                    EventChange::RedirectDamage { recipients, amount } => {
                         self.recipients(recipients);
+                        if let DamageRedirectAmount::UpTo(amount) = amount {
+                            self.expr(amount);
+                        }
+                    }
+                    EventChange::ReplaceMana { units, replacement } => {
+                        self.form("ManaUnitFilter", units);
+                        self.form("ManaUnitReplacement", replacement);
+                        if let ManaUnitReplacement::Production(mana) = replacement {
+                            self.mana(mana);
+                        }
                     }
                     EventChange::Then(body) => self.program(body),
                     EventChange::Entry(_)
                     | EventChange::AddMana(_)
-                    | EventChange::ReplaceMana(_)
-                    | EventChange::ReplaceColoredMana(_)
-                    | EventChange::ReplaceManaColor { .. }
                     | EventChange::RollExtraDie(_)
                     | EventChange::ReplaceTokens { .. } => {}
                 }
@@ -1532,42 +1525,11 @@ impl Inventory<'_> {
                     self.mana_use(r);
                 }
             }
-            Operation::DealDamage {
-                source,
-                recipients,
-                amount,
-                preventable: _,
-            } => {
+            Operation::DealDamage { source, recipients, amount, rider, additional, .. } => {
                 self.object(source);
-                self.recipients(recipients);
-                self.expr(amount);
-            }
-            Operation::DealDamageWith {
-                source,
-                recipients,
-                amount,
-                rider,
-            } => {
-                self.object(source);
-                self.recipients(recipients);
-                self.expr(amount);
-                match rider {
-                    DamageRider::DividedEvenly(_) => {}
-                    DamageRider::ExcessTo(player) | DamageRider::DividedBy(player) => {
-                        self.player(player)
-                    }
-                    DamageRider::Prevented(prevented) => self.expr(prevented),
-                }
-            }
-            Operation::DealDamageParts {
-                source,
-                parts,
-                preventable: _,
-            } => {
-                self.object(source);
-                for part in parts {
-                    self.recipients(&part.recipients);
-                    self.expr(&part.amount);
+                self.damage_part(recipients, amount, rider.as_ref());
+                for part in additional {
+                    self.damage_part(&part.recipients, &part.amount, part.rider.as_ref());
                 }
             }
             Operation::DealDamageFromEach {
@@ -2263,12 +2225,13 @@ impl Inventory<'_> {
             Change::Primitive { name, .. } => self.primitive(name),
             Change::PlayerRule(rule) => self.player_rule(rule),
             Change::Rule(rule) => self.rule(rule),
-            Change::Pump { power, toughness }
-            | Change::SetBasePowerToughness { power, toughness } => {
+            Change::Pump { power, toughness } => {
                 self.expr(power);
                 self.expr(toughness);
             }
-            Change::SetPower(n) | Change::SetToughness(n) => self.expr(n),
+            Change::SetBasePowerToughness { power, toughness } => {
+                power.iter().chain(toughness).for_each(|stat| self.expr(stat));
+            }
             Change::SetController(p) => self.player(p),
             Change::GrantKeyword(k) => self.keyword(k),
             Change::GainAbilitiesOf { objects, .. } => self.objects(objects),
@@ -2276,10 +2239,8 @@ impl Inventory<'_> {
             Change::CreatureTypesOf { object, .. } => self.object(object),
             Change::GrantAbilityIfAbsent(a) => self.ability(a),
             Change::GrantAbility(a) => self.ability(a),
-            Change::CreatureTypes { mode, types } => {
-                self.form("ChangeMode", mode);
-                self.form("CreatureTypeSet", types);
-            }
+            Change::Subtypes(edit) => self.form("SubtypeEdit", edit),
+            Change::AllCreatureTypes => {}
             Change::Colors { mode, colors } => {
                 self.form("ChangeMode", mode);
                 for color in colors {
@@ -2298,23 +2259,17 @@ impl Inventory<'_> {
             | Change::RemoveCardType(_)
             | Change::AddSupertype(_)
             | Change::RemoveSupertype(_)
-            | Change::AddLandType(_)
-            | Change::AddArtifactType(_)
-            | Change::SetArtifactType(_)
             | Change::SetCardTypes(_)
             | Change::RemoveAllAbilities
             | Change::SwitchPowerToughness
             | Change::LosesAbility(_)
             | Change::SetName(_)
             | Change::LandTypes { .. }
-            | Change::RemoveAllLandTypes
-            | Change::RemoveSubtype(_)
             | Change::ColorlessDamageSource
             | Change::Incorporate(_)
             | Change::TextOf { .. }
             | Change::ReplaceWord { .. }
             | Change::AddEnchantmentType(_)
-            | Change::SetEnchantmentTypes(_)
             | Change::SetLandType(_) => {}
             Change::EntersWithCounters { kind, amount } => {
                 self.form("CounterKind", kind);
@@ -2401,18 +2356,26 @@ impl Inventory<'_> {
     fn player_rule(&mut self, rule: &PlayerRule) {
         self.form("PlayerRule", rule);
         match rule {
-            PlayerRule::PlayPermissionWith { permission, terms } => {
-                self.player_rule(permission);
-                self.play_permission_terms(terms);
+            PlayerRule::PrintedResourceOwnTurnOnly { resource } => {
+                self.form("PrintedResource", resource)
             }
-            PlayerRule::PlayPermissionWithCastEffects {
-                permission,
-                terms,
-                effects,
+            PlayerRule::PromptAsCast { spells, prompt } => {
+                self.filter(spells);
+                self.form("CastPrompt", prompt);
+            }
+            PlayerRule::PlayPermission {
+                cards, origins, action, filter, terms, cast_effects, counter_payment,
             } => {
-                self.player_rule(permission);
-                self.play_permission_terms(terms);
-                for effect in effects {
+                for origin in &origins.0 {
+                    self.form("EventZone", origin);
+                }
+                self.objects(cards);
+                self.form("CardPlayAction", action);
+                self.filter(filter);
+                if let Some(terms) = terms {
+                    self.play_permission_terms(terms);
+                }
+                for effect in cast_effects.iter().flatten() {
                     self.form("PermissionCastEffect", effect);
                     match effect {
                         PermissionCastEffect::ReplaceStackGraveyard { destination } => {
@@ -2427,38 +2390,11 @@ impl Inventory<'_> {
                         }
                     }
                 }
-            }
-            PlayerRule::PrintedResourceOwnTurnOnly { resource } => {
-                self.form("PrintedResource", resource)
-            }
-            PlayerRule::PromptAsCast { spells, prompt } => {
-                self.filter(spells);
-                self.form("CastPrompt", prompt);
-            }
-            PlayerRule::PlayPermissionWithCounterPayment {
-                permission,
-                sources,
-                counter,
-                spend_as,
-                ..
-            } => {
-                self.player_rule(permission);
-                self.objects(sources);
-                self.counter(counter);
-                self.form("SpendAs", spend_as);
-            }
-            PlayerRule::PlayPermission {
-                cards,
-                origins,
-                action,
-                filter,
-            } => {
-                for origin in &origins.0 {
-                    self.form("EventZone", origin);
+                if let Some(payment) = counter_payment {
+                    self.objects(&payment.sources);
+                    self.counter(&payment.counter);
+                    self.form("SpendAs", &payment.spend_as);
                 }
-                self.objects(cards);
-                self.form("CardPlayAction", action);
-                self.filter(filter);
             }
             PlayerRule::Primitive { name, .. } => self.primitive(name),
             PlayerRule::SpellsHaveAbilities {
@@ -2613,19 +2549,6 @@ impl Inventory<'_> {
             ObjectSet::FromHistoryDestinations { event, window } | ObjectSet::FromHistory { event, window } => {
                 self.event(event);
                 self.form("HistoryWindow", window);
-            }
-            ObjectSet::DraftRandom { objects, count } => {
-                self.objects(objects);
-                self.expr(count);
-            }
-            ObjectSet::DraftChosen {
-                chooser,
-                objects,
-                count,
-            } => {
-                self.players(chooser);
-                self.objects(objects);
-                self.count(count);
             }
             ObjectSet::Affected(_) => {}
             ObjectSet::CostObjects {
@@ -3424,14 +3347,6 @@ impl Inventory<'_> {
             Condition::RingBearerChosen(filter) => self.filter(filter),
             Condition::ObjectMatches { object, filter } => {
                 self.object(object);
-                self.filter(filter);
-            }
-            Condition::Controls {
-                player,
-                filter,
-                minimum: _,
-            } => {
-                self.player(player);
                 self.filter(filter);
             }
             Condition::Compare { left, test } => {

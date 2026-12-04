@@ -53,7 +53,7 @@ fn each_controller_pays_before_a_shield_is_created_for_that_creature() {
         body.instructions.as_slice(),
         [Instruction::Effect {
             operation: Operation::ModifyEvent {
-                change: EventChange::PreventDamage
+                change: EventChange::PreventDamage(DamagePrevention::All)
             },
             ..
         }]

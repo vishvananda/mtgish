@@ -185,16 +185,16 @@ fn reduce_card_replacement_action(
         // The body runs first and the damage then lands, so only earlier damage heals.
         ("DealDamageButHealPreviousDamage", []) => on_subject(KeywordKind::RemoveAllDamage),
         // The top card of a shuffled face-down pile is a random one of them.
-        ("PutTheTopCardOfTheExiledPileIntoHand", []) => Operation::DraftChangeZone {
-            actor: actor.clone(),
-            cards: exiled_with(&ObjectRef::Source),
-            count: Some(Count::Exactly(Expr::Constant(1))),
-            random: true,
-            group: None,
-            destination: Destination::OwnersHand,
-            entry: vec![],
-            face_down: None,
-        },
+        ("PutTheTopCardOfTheExiledPileIntoHand", []) => crate::source_selections::move_cards(
+            actor.clone(),
+            exiled_with(&ObjectRef::Source),
+            Some(Count::Exactly(Expr::Constant(1))),
+            true,
+            None,
+            Destination::OwnersHand,
+            vec![],
+            None,
+        ),
         _ => return None,
     })
 }
@@ -446,8 +446,8 @@ fn static_layer_term(term: &Operand) -> Option<Vec<Change>> {
         ("LosesAllAbilities", []) => vec![Change::RemoveAllAbilities],
         ("SetPowerAndToughnessBoth", [Operand::Number(amount)]) => {
             vec![Change::SetBasePowerToughness {
-                power: amount.clone(),
-                toughness: amount.clone(),
+                power: Some(amount.clone()),
+                toughness: Some(amount.clone()),
             }]
         }
         _ => reduce_changes(format!("{family}::{form}"), operands.clone()),

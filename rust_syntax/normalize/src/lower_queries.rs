@@ -82,16 +82,10 @@ impl Context {
                     .map(|f| self.player_matches(player.clone(), f))
                     .collect::<Result<_>>()?,
             ),
-            S::ControlsA(objects) => Condition::Controls {
-                player,
-                filter: self.filter(objects)?,
-                minimum: 1,
-            },
-            S::ControlsNo(objects) => Condition::Not(Box::new(Condition::Controls {
-                player,
-                filter: self.filter(objects)?,
-                minimum: 1,
-            })),
+            S::ControlsA(objects) => crate::semantics::controls(player, self.filter(objects)?),
+            S::ControlsNo(objects) => Condition::Not(Box::new(crate::semantics::controls(
+                player, self.filter(objects)?,
+            ))),
             S::ControlsNum(comparison, objects) => {
                 let test = self.number_test(comparison)?;
                 Condition::Compare { left: Expr::CountObjects(Box::new(ObjectSet::battlefield(ObjectFilter::AllOf(

@@ -220,8 +220,8 @@ fn filtered_linked_exile_and_selective_mana_replacement_lower() {
                 let replacement = args_of(&abilities, "CreateReplacement").unwrap();
                 let changes = args_of(&replacement["body"], "ModifyEvent").unwrap();
                 assert_eq!(
-                    changes["change"]["ReplaceManaColor"],
-                    json!({"from":"White","to":"Colorless"}),
+                    changes["change"]["ReplaceMana"],
+                    json!({"units":{"Color":"White"},"replacement":{"Color":"Colorless"}}),
                 );
             }
             name => panic!("unexpected Source fixture {name}"),

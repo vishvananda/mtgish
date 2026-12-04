@@ -137,16 +137,16 @@ fn reduce_card_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
             [Objects(cards), List(entry)],
         ) => Operation::RestartGame {
             keep: cards.clone(),
-            then: Box::new(Operation::DraftChangeZone {
-                actor: actor.clone(),
-                cards: cards.clone(),
-                count: None,
-                random: false,
-                group: None,
-                destination: Destination::OwnersBattlefield,
-                entry: entry.clone(),
-                face_down: None,
-            }),
+            then: Box::new(crate::source_selections::move_cards(
+                actor.clone(),
+                cards.clone(),
+                None,
+                false,
+                None,
+                Destination::OwnersBattlefield,
+                entry.clone(),
+                None,
+            )),
         },
         _ => return None,
     })
@@ -258,7 +258,7 @@ fn set_pt(term: &Operand) -> Option<Change> {
         ("ManualPT", [Number(power), Number(toughness)]) => (power.clone(), toughness.clone()),
         _ => return None,
     };
-    Some(Change::SetBasePowerToughness { power, toughness })
+    Some(Change::SetBasePowerToughness { power: Some(power), toughness: Some(toughness) })
 }
 
 /// The cards a defined token takes abilities from, and which of their abilities.

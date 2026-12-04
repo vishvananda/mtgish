@@ -63,13 +63,10 @@ impl Context {
                         .ok_or_else(|| invalid("no creature is being iterated"))?;
                     let instruction = context.effect(Operation::CopyCards {
                         actor,
-                        objects: ObjectSet::DraftRandom {
-                            objects: Box::new(ObjectSet::OutsideTheGame(ObjectFilter::Shares {
+                        objects: crate::source_selections::random(ObjectSet::OutsideTheGame(ObjectFilter::Shares {
                                 property: DistinctProperty::ManaCosts,
                                 with: ObjectRef::Bound(binding),
-                            })),
-                            count: Expr::Constant(1),
-                        },
+                            }), Expr::Constant(1)),
                         times: Expr::Constant(1),
                     });
                     Ok(Program {

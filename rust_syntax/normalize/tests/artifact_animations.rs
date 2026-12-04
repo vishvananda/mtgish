@@ -7,11 +7,12 @@ use serde_json::Value;
 fn replace_modes(value: &mut Value, paths: &mut Vec<String>, path: &str) {
     match value {
         Value::Object(fields) => {
-            if fields.get("kind").and_then(Value::as_str) == Some("CreatureTypes") {
+            if fields.get("kind").and_then(Value::as_str) == Some("Subtypes") {
                 let args = fields.get_mut("args").unwrap();
-                assert_eq!(args["mode"], "Set");
-                args["mode"] = Value::String("Add".into());
-                paths.push(format!("{path}/args/mode"));
+                if let Some(types) = args.pointer("/Replace/Creature").cloned() {
+                    *args = serde_json::json!({"Add": types});
+                    paths.push(format!("{path}/args"));
+                }
             }
             for (key, value) in fields {
                 replace_modes(value, paths, &format!("{path}/{key}"));
@@ -66,10 +67,10 @@ fn bare_and_explicit_retention_animations_keep_creature_types() {
         let json = serde_json::to_value(&card).unwrap();
         let text = serde_json::to_string(&json).unwrap();
         if line.contains("AddCreatureType(") {
-            assert!(text.contains(r#""mode":"Add""#));
-            assert!(!text.contains(r#""mode":"Set""#));
+            assert!(text.contains(r#""kind":"Subtypes","args":{"Add":["#));
+            assert!(!text.contains(r#""Replace":{"Creature""#));
         } else {
-            assert!(!text.contains("CreatureTypes"));
+            assert!(!text.contains(r#""kind":"Subtypes""#));
         }
         count += 1;
     }
@@ -129,28 +130,7 @@ fn explicit_land_retention_adds_creature_types_without_other_changes() {
         let before: OracleCard = ron::from_str(&before).unwrap();
         let mut before = serde_json::to_value(unified::lower(&before).card).unwrap();
         let mut paths = Vec::new();
-        fn repair(value: &mut Value, paths: &mut Vec<String>, path: &str) {
-            match value {
-                Value::Object(fields) => {
-                    if fields.get("kind").and_then(Value::as_str) == Some("CreatureTypes")
-                        && fields["args"]["mode"] == "Set"
-                    {
-                        fields.get_mut("args").unwrap()["mode"] = Value::String("Add".into());
-                        paths.push(format!("{path}/args/mode"));
-                    }
-                    for (key, value) in fields {
-                        repair(value, paths, &format!("{path}/{key}"));
-                    }
-                }
-                Value::Array(values) => {
-                    for (i, value) in values.iter_mut().enumerate() {
-                        repair(value, paths, &format!("{path}/{i}"));
-                    }
-                }
-                _ => {}
-            }
-        }
-        repair(&mut before, &mut paths, "");
+        replace_modes(&mut before, &mut paths, "");
         assert_eq!(paths.len(), 1);
         assert_eq!(before, serde_json::to_value(&repaired.card).unwrap());
         cards += 1;

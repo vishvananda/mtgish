@@ -1,3 +1,5 @@
+#[path = "support/schema239.rs"]
+mod schema239;
 #[path = "support/fresh_producer.rs"]
 mod fresh_producer;
 #[path = "support/epoch189.rs"]
@@ -14,6 +16,7 @@ fn fixtures() -> impl Iterator<Item = &'static str> {
 }
 fn canonical_abilities(mut value: Value) -> Value {
     epoch189::tree(&mut value);
+    schema239::tree(&mut value);
     let abilities: Vec<Ability> = serde_json::from_value(value.clone()).unwrap();
     validate::abilities(&abilities).unwrap();
     canonical::abilities(&mut value).unwrap();
@@ -63,7 +66,7 @@ fn migration_preserves_saved_186_meaning_and_diagnoses_invalid_surveil_receipt()
         let mut preserved = 0;
         for line in include_str!("fixtures/reference32_before_v186.jsonl").lines() {
             let mut original: Value = serde_json::from_str(line).unwrap();
-        epoch189::tree(&mut original);
+        epoch189::tree(&mut original); schema239::tree(&mut original);
             let name = original["faces"][0]["name"].as_str().unwrap().to_owned();
             if name == "Starving Revenant" {
                 let error = migrate::mapped_read_json(line).unwrap_err();
@@ -155,7 +158,7 @@ fn all_saved_186_records_preserve_meaning_or_diagnose_wrong_surveil_family() {
         let mut invalid=Vec::new();
         for line in input.lines() {
             let line=line.unwrap();let mut old:Value=serde_json::from_str(&line).unwrap();
-        epoch189::tree(&mut old);
+        epoch189::tree(&mut old); schema239::tree(&mut old);
             match migrate::mapped_read_json(&line) {
                 Ok(mapped)=> {
                     old["schema_version"]=json!(SCHEMA_VERSION);
@@ -210,7 +213,7 @@ fn prepared_186_named_documents_use_the_same_explicit_epoch_migration() {
             let current=serde_json::to_value(&doc).unwrap();
             assert_eq!(current["card"]["schema_version"],json!(SCHEMA_VERSION));
             assert_eq!(current["bindings"],old["bindings"]);
-            let mut expected=old["card"].clone();epoch189::tree(&mut expected);expected["schema_version"]=json!(SCHEMA_VERSION);
+            let mut expected=old["card"].clone();epoch189::tree(&mut expected); schema239::tree(&mut expected);expected["schema_version"]=json!(SCHEMA_VERSION);
             for face in expected["faces"].as_array_mut().unwrap() {face["schema_version"]=json!(SCHEMA_VERSION);}
             assert_eq!(current["card"],expected);
         }

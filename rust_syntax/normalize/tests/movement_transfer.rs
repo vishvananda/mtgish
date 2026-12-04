@@ -1,11 +1,13 @@
+#[path = "../src/source_selections.rs"]
+mod source_selections;
 #[path = "support/legacy_entries.rs"]
 mod legacy_entries;
 use mtgish_ast::{
-    ir::*,
+    ir::{self, *},
     movement,
     mtg_types::OracleCard,
     validate,
-    visit::{Visitor, Walk},
+    visit::{self, Visitor, Walk},
 };
 fn you() -> PlayerSet {
     PlayerSet::One(PlayerRef::AbilityController)
@@ -22,16 +24,9 @@ fn zone(
     group: Option<Operand>,
     face_down: Option<FaceDownAs>,
 ) -> Operation {
-    Operation::DraftChangeZone {
-        actor: you(),
-        cards,
-        count,
-        random,
-        destination,
-        entry,
-        group: group.map(Box::new),
-        face_down,
-    }
+    source_selections::move_cards(
+        you(), cards, count, random, group.map(Box::new), destination, entry, face_down,
+    )
 }
 fn prepared(operation: Operation) -> Operation {
     let mut p = Program {
@@ -64,14 +59,14 @@ fn card(body: Program) -> Card {
 }
 
 #[test]
-fn draft_forms_decode_old_captures_but_cannot_reach_validated_records() {
+fn historical_captures_migrate_and_unprepared_source_selectors_fail_validation() {
     for line in include_str!("fixtures/movement_transfer_before.ronl").lines() {
         let mut old: UnifiedCard = legacy_entries::ron(line);
         old.schema_version = SCHEMA_VERSION;
         for face in &mut old.faces {
             face.schema_version = SCHEMA_VERSION;
         }
-        assert!(old.faces.iter().any(|face| validate::card(face).is_err()));
+        source_selections::prepare(&mut old);
         movement::normalize_unified(&mut old);
         for face in &old.faces {
             validate::card(face).unwrap_or_else(|e| panic!("{}: {e}", face.name));
@@ -81,16 +76,14 @@ fn draft_forms_decode_old_captures_but_cannot_reach_validated_records() {
         instructions: vec![Instruction::Effect {
             result: ResultId(0),
             operation: Operation::SetTapped {
-                objects: ObjectSet::DraftChosen {
-                    chooser: you(),
-                    objects: Box::new(pool()),
-                    count: Count::Exactly(Expr::Constant(1)),
-                },
+                objects: source_selections::choose(Some(you()), pool(), Count::Exactly(Expr::Constant(1))),
                 tapped: true,
             },
         }],
     });
-    assert!(validate::card(&raw).unwrap_err().contains("draft selector"));
+    assert!(validate::card(&raw).is_err());
+    let mut raw = raw;
+    source_selections::prepare(&mut raw);
     validate::card(&movement::normalize_card(raw)).unwrap();
 }
 
@@ -98,8 +91,8 @@ fn draft_forms_decode_old_captures_but_cannot_reach_validated_records() {
 fn every_captured_zone_change_normalizes_without_a_legacy_operation_and_roundtrips() {
     struct Count(usize);
     impl Visitor for Count {
-        fn operation(&mut self, operation: &Operation) -> bool {
-            if matches!(operation, Operation::DraftChangeZone { .. }) {
+        fn object_set(&mut self, objects: &ObjectSet) -> bool {
+            if matches!(objects, ObjectSet::Primitive { name, .. } if name == "MTGish::ResolutionSelection") {
                 self.0 += 1;
             }
             true

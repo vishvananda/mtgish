@@ -476,8 +476,8 @@ impl Context {
                     action: CardPlayAction::CastSpell,
                     cards,
                     count: Count::UpTo(one()),
-                    cost: PlayCost::Free,
-                    into_exile: false,
+                    terms: Box::new(PlayTerms { cost: PlayCost::Free, into_exile: false, ..PlayTerms::default() }),
+                    group: None,
                 }));
                 return Ok(());
             }

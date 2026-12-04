@@ -40,6 +40,9 @@ impl Context {
             origins: CardPlayOrigins(vec![from]),
             action,
             filter,
+            terms: None,
+            cast_effects: None,
+            counter_payment: None,
         };
         let top = || self.library_slice(PlayerRef::Affected, Expr::Constant(1), SequenceEnd::Top);
         let grave = || {
@@ -102,10 +105,13 @@ impl Context {
                         PlayLimit::OnePerCardType(TypeClass::Permanent),
                     ),
                 };
-                PlayerRule::PlayPermissionWith {
-                    permission: Box::new(permission(self.grave_cards(cards)?, EventZone::Graveyard, action, filter)),
-                    terms: PlayTerms { limit: Some(play_limit), ..crate::semantics::play_terms() },
-                }
+                crate::semantics::play_rule(
+                    self.grave_cards(cards)?,
+                    EventZone::Graveyard,
+                    action,
+                    filter,
+                    PlayTerms { limit: Some(play_limit), ..crate::semantics::play_terms() },
+                )
             }
             S::MayPlayCardsFromTopOfLibrary => permission(
                 top(),

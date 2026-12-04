@@ -1,8 +1,12 @@
 //! Explicit entry/copy/characteristic upgrades for immutable historical captures.
 #![allow(dead_code)]
+#[path = "schema239.rs"]
+mod schema239;
 #[path = "epoch189.rs"]
 mod epoch189;
-use mtgish_ast::{copying, ir::*, keyword_actions, mode_policies, movement};
+#[path = "../../src/source_selections.rs"]
+mod source_selections;
+use mtgish_ast::{copying, ir::{self, *}, keyword_actions, mode_policies, movement, visit};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -174,6 +178,7 @@ pub fn json(value: &mut Value) {
     }
     epoch189::json(value);
     api_names(value);
+    schema239::node(value);
     if value.get("minimum").is_some() && value.get("modes").is_some() {
         let old: mode_policies::LegacyModeSelection =
             serde_json::from_value(value.clone()).unwrap();
@@ -364,7 +369,7 @@ fn has_legacy_keyword_field(input: &str, each: bool) -> bool {
 /// the deepest eligible field first, including old fields in quoted abilities;
 /// draft ChangeZone's intentionally generic entry vector remains untouched.
 pub fn ron<T: serde::de::DeserializeOwned>(input: &str) -> T {
-    let mut input = epoch189::ron_text(&ron_api_names(input));
+    let mut input = upgrade_schema_239(epoch189::ron_text(&ron_api_names(input)));
     for _ in 0..65_536 {
         let bytes = input.as_bytes();
         let (mut i, mut quoted, mut escaped) = (0, false, false);
@@ -528,7 +533,12 @@ pub fn ron<T: serde::de::DeserializeOwned>(input: &str) -> T {
             i += 1;
         }
         let Some((_, start, value_start, upgrade)) = deepest else {
-            return ron::from_str(&input).unwrap();
+            let input = upgrade_schema_239(input);
+            return ron::from_str(&input).unwrap_or_else(|error| {
+                let index = error.position.col.saturating_sub(1);
+                let context: String = input.chars().skip(index.saturating_sub(85)).take(170).collect();
+                panic!("{error}: {context}")
+            });
         };
         let tail = &input[value_start..];
         let mut de = ron::de::Deserializer::from_str(tail).unwrap();
@@ -764,4 +774,232 @@ fn ron_api_names(input: &str) -> String {
         out.replace_range(a..b, &v);
     }
     out
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "kind", content = "args", deny_unknown_fields)]
+enum OldChange239 {
+    AddLandType(mtgish_ast::mtg_types::LandType),
+    SetBasePowerToughness {
+        power: Expr,
+        toughness: Expr,
+    },
+    CreatureTypes {
+        mode: ChangeMode,
+        types: CreatureTypeSet,
+    },
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "kind", content = "args", deny_unknown_fields)]
+enum OldSelection239 {
+    Random {
+        objects: ObjectSet,
+        count: Expr,
+    },
+    Chosen {
+        chooser: PlayerSet,
+        objects: ObjectSet,
+        count: Count,
+    },
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "kind", content = "args")]
+enum OldCondition239 {
+    Controls {
+        player: PlayerRef,
+        filter: ObjectFilter,
+        minimum: u32,
+    },
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "kind", content = "args", deny_unknown_fields)]
+enum OldOperation239 {
+    DealDamage {
+        source: ObjectRef,
+        recipients: Recipients,
+        amount: Expr,
+        preventable: bool,
+    },
+    PlayCards {
+        actor: PlayerSet,
+        action: CardPlayAction,
+        cards: ObjectSet,
+        count: Count,
+        cost: PlayCost,
+        into_exile: bool,
+    },
+    PlayWith {
+        actor: PlayerSet,
+        action: CardPlayAction,
+        cards: ObjectSet,
+        count: Count,
+        terms: Box<PlayTerms>,
+        group: Option<Box<Operand>>,
+    },
+    ChangeZone {
+        actor: PlayerSet,
+        cards: ObjectSet,
+        count: Option<Count>,
+        random: bool,
+        group: Option<Box<Operand>>,
+        destination: Destination,
+        entry: Vec<Operand>,
+        face_down: Option<FaceDownAs>,
+    },
+}
+
+fn rewrite_ron_variant<T: serde::de::DeserializeOwned, U: Serialize>(
+    input: &mut String,
+    variants: &[&str],
+    convert: impl Fn(T) -> U,
+) {
+    let mut sites: Vec<_> = variants
+        .iter()
+        .flat_map(|variant| {
+            input
+                .match_indices(&format!("(kind:{variant},args:"))
+                .map(|(offset, _)| offset)
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    sites.sort_unstable_by(|a, b| b.cmp(a));
+    for start in sites {
+        let tail = &input[start..];
+        let Ok(mut decoder) = ron::de::Deserializer::from_str(tail) else {
+            continue;
+        };
+        let Ok(old) = T::deserialize(&mut decoder) else {
+            continue;
+        };
+        let end = start + tail.len() - decoder.remainder().len();
+        input.replace_range(start..end, &ron::ser::to_string(&convert(old)).unwrap());
+    }
+}
+
+fn upgrade_schema_239(mut input: String) -> String {
+    rewrite_ron_variant(&mut input, &["Controls"], |old| {
+        let OldCondition239::Controls { player, filter, minimum } = old;
+        Condition::Compare {
+            left: Expr::CountObjects(Box::new(ObjectSet::Zone {
+                scope: ZoneScope::Players { zone: EventZone::Battlefield, players: PlayerSet::One(player) },
+                kind: ObjectKind::Permanent,
+                filter,
+            })),
+            test: NumberTest::Compare {
+                comparison: Comparison::GreaterOrEqual,
+                value: Expr::Constant(minimum.into()),
+            },
+        }
+    });
+    rewrite_ron_variant(&mut input, &["Random", "Chosen"], |old| match old {
+        OldSelection239::Random { objects, count } => source_selections::random(objects, count),
+        OldSelection239::Chosen {
+            chooser,
+            objects,
+            count,
+        } => source_selections::choose(Some(chooser), objects, count),
+    });
+    rewrite_ron_variant(
+        &mut input,
+        &["SetBasePowerToughness", "CreatureTypes", "AddLandType"],
+        |old| match old {
+            OldChange239::AddLandType(land) => Change::Subtypes(SubtypeEdit::Add(vec![land.subtype()])),
+            OldChange239::SetBasePowerToughness { power, toughness } => {
+                Change::SetBasePowerToughness {
+                    power: Some(power),
+                    toughness: Some(toughness),
+                }
+            }
+            OldChange239::CreatureTypes { mode, types } => match (mode, types) {
+                (_, CreatureTypeSet::All) => Change::AllCreatureTypes,
+                (ChangeMode::Add, CreatureTypeSet::Listed(types)) => {
+                    Change::Subtypes(SubtypeEdit::Add(
+                        types
+                            .iter()
+                            .map(oracle_ir_contract::subtype::creature_type)
+                            .collect(),
+                    ))
+                }
+                (ChangeMode::Set, CreatureTypeSet::Listed(types)) => {
+                    Change::Subtypes(SubtypeEdit::Replace(SubtypeReplacement::Creature(types)))
+                }
+            },
+        },
+    );
+    rewrite_ron_variant(
+        &mut input,
+        &["DealDamage", "PlayCards", "PlayWith", "ChangeZone"],
+        |old| match old {
+            OldOperation239::DealDamage {
+                source,
+                recipients,
+                amount,
+                preventable,
+            } => Operation::DealDamage {
+                source,
+                recipients,
+                amount,
+                preventable,
+                rider: None,
+                additional: vec![],
+            },
+            OldOperation239::PlayCards {
+                actor,
+                action,
+                cards,
+                count,
+                cost,
+                into_exile,
+            } => Operation::PlayCards {
+                actor,
+                action,
+                cards,
+                count,
+                terms: Box::new(PlayTerms {
+                    cost,
+                    into_exile,
+                    ..PlayTerms::default()
+                }),
+                group: None,
+            },
+            OldOperation239::PlayWith {
+                actor,
+                action,
+                cards,
+                count,
+                terms,
+                group,
+            } => Operation::PlayCards {
+                actor,
+                action,
+                cards,
+                count,
+                terms,
+                group,
+            },
+            OldOperation239::ChangeZone {
+                actor,
+                cards,
+                count,
+                random,
+                group,
+                destination,
+                entry,
+                face_down,
+            } => source_selections::move_cards(
+                actor,
+                cards,
+                count,
+                random,
+                group,
+                destination,
+                entry,
+                face_down,
+            ),
+        },
+    );
+    input
 }

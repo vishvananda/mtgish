@@ -435,11 +435,11 @@ fn only_an_object_has_lethal_damage_to_exceed() {
     let c = spell(Program {
         instructions: vec![Instruction::Effect {
             result: ResultId(0),
-            operation: Operation::DealDamageWith {
+            operation: Operation::DealDamage {
                 source: ObjectRef::Source,
                 recipients: Recipients::Players(PlayerSet::All),
                 amount: Expr::Constant(1),
-                rider: DamageRider::ExcessTo(PlayerRef::AbilityController),
+                rider: Some(DamageRider::ExcessTo(PlayerRef::AbilityController)),                additional: vec![],                preventable: true,
             },
         }],
     });

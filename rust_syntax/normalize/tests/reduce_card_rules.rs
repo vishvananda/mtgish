@@ -148,7 +148,7 @@ fn replaced_mana_keeps_how_much_was_made() {
         "SpellActions(ActionList([CreateReplaceWouldProduceManaUntil(ASpellOrAbilityWouldProduceColoredMana(ControlledByAPlayer(SinglePlayer(You))), [WouldProduceMana_ReplaceColor(White)], UntilEndOfTurn)]))",
     );
     assert!(
-        dawn.contains("ReplaceColoredMana(Amount { color: White"),
+        dawn.contains("ReplaceMana { units: Colored, replacement: Production(Amount { color: White"),
         "{dawn}"
     );
 }
@@ -253,7 +253,7 @@ fn a_program_a_cast_gets_reads_that_spell() {
     let galea = lowered(
         "PlayerEffect(You, [MayCastSpellsFromTopOfLibrary_SpellsWithTrigger(Or([IsEnchantmentType(Aura), IsArtifactType(Equipment)]), IsArtifactType(Equipment), ActionList([CreateSpellEffect(Trigger_ThatSpell, [AddAbility([Vigilance])])]))])",
     );
-    assert!(galea.contains("PlayPermissionWith"), "{galea}");
+    assert!(galea.contains("PlayPermission"), "{galea}");
     assert!(galea.contains("EventSubject"), "{galea}");
 }
 

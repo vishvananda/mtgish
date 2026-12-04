@@ -28,12 +28,11 @@ fn bellowing_fiend_deals_both_parts_simultaneously_with_the_actual_damaged_creat
     let c = card("Bellowing Fiend");
     let trigger = &c["abilities"][1]["args"];
     assert_eq!(trigger["body"]["instructions"].as_array().unwrap().len(), 1);
-    let damage = operation(&c, "DealDamageParts");
+    let damage = operation(&c, "DealDamage");
     assert_eq!(
         *damage,
-        json!({"source":{"kind":"Source"},"preventable":true,"parts":[
-            {"amount":{"kind":"Constant","args":3},"recipients":{"kind":"Players","args":{"kind":"One","args":{"kind":"ControllerOf","args":{"kind":"Damage","args":"Recipient"}}}}},
-            {"amount":{"kind":"Constant","args":3},"recipients":{"kind":"Players","args":{"kind":"One","args":{"kind":"AbilityController"}}}}
+        json!({"source":{"kind":"Source"},"preventable":true,"rider":null,"amount":{"kind":"Constant","args":3},"recipients":{"kind":"Players","args":{"kind":"One","args":{"kind":"ControllerOf","args":{"kind":"Damage","args":"Recipient"}}}},"additional":[
+            {"rider":null,"amount":{"kind":"Constant","args":3},"recipients":{"kind":"Players","args":{"kind":"One","args":{"kind":"AbilityController"}}}}
         ]})
     );
     assert_eq!(
@@ -44,13 +43,12 @@ fn bellowing_fiend_deals_both_parts_simultaneously_with_the_actual_damaged_creat
 
 fn two_target_damage(name: &str, source: &str, first_ability: usize, optional: bool) {
     let c = card(name);
-    let damage = operation(&c, "DealDamageParts");
+    let damage = operation(&c, "DealDamage");
     let second = if optional {json!({"kind":"Targets","args":1})} else {json!({"kind":"One","args":{"kind":"Target","args":{"slot":1,"index":0}}})};
     assert_eq!(
         *damage,
-        json!({"source":{"kind":source},"preventable":true,"parts":[
-            {"amount":{"kind":"Constant","args":3},"recipients":{"kind":"Targets","args":0}},
-            {"amount":{"kind":"Constant","args":3},"recipients":{"kind":"Objects","args":second}}
+        json!({"source":{"kind":source},"preventable":true,"rider":null,"amount":{"kind":"Constant","args":3},"recipients":{"kind":"Targets","args":0},"additional":[
+            {"rider":null,"amount":{"kind":"Constant","args":3},"recipients":{"kind":"Objects","args":second}}
         ]})
     );
     let ability = &c["abilities"][first_ability]["args"];
@@ -120,7 +118,7 @@ fn nogi_replaces_its_old_creature_types_while_preserving_power_toughness_flying_
     assert_eq!(
         effect["changes"],
         json!([
-            {"kind":"CreatureTypes","args":{"mode":"Set","types":{"Listed":["Dragon"]}}},
+            {"kind":"Subtypes","args":{"Replace":{"Creature":["Dragon"]}}},
             {"kind":"SetBasePowerToughness","args":{"power":{"kind":"Constant","args":5},"toughness":{"kind":"Constant","args":5}}},
             {"kind":"GrantKeyword","args":{"kind":"Flying"}}
         ])
@@ -139,7 +137,7 @@ fn both_reptil_forms_replace_creature_types_with_dinosaur_hero() {
         let effect = operation(&c["abilities"][index], "CreateContinuousEffect");
         assert_eq!(
             effect["changes"][0],
-            json!({"kind":"CreatureTypes","args":{"mode":"Set","types":{"Listed":["Dinosaur","Hero"]}}})
+            json!({"kind":"Subtypes","args":{"Replace":{"Creature":["Dinosaur","Hero"]}}})
         );
         assert_eq!(
             effect["changes"][1],
@@ -154,8 +152,8 @@ fn explicit_add_type_source_and_successful_destruction_receipts_remain_distinct(
     let source=ron::from_str("Card(Name:\"Independent effects control\",Typeline:(Supertypes:[],Cardtypes:[Instant],Subtypes:[]),Rules:[SpellActions(Targeted([TargetPermanent(IsCardtype(Creature))],ActionList([CreatePermanentLayerEffectUntil(Ref_TargetPermanent,[AddCreatureType(Dragon)],UntilEndOfTurn),DestroyPermanent(Ref_TargetPermanent),If(APermanentWasDestroyedThisWay(IsCardtype(Creature)),[GainLife(ToughnessOfCreatureDestroyedThisWay)])])))])").unwrap();
     let c = serde_json::to_value(mtgish_ast::lower::card(&source).unwrap()).unwrap();
     assert_eq!(
-        operation(&c, "CreateContinuousEffect")["changes"][0]["args"]["mode"],
-        json!("Add")
+        operation(&c, "CreateContinuousEffect")["changes"][0]["args"]["Add"],
+        json!(["Dragon"])
     );
     let gain = operation(&c, "GainLife");
     assert_eq!(

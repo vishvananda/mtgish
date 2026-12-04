@@ -119,11 +119,12 @@ fn simic_guildmage_chooses_a_new_host_with_the_current_hosts_controller() {
 #[test]
 fn sunflare_keeps_separate_target_and_self_damage_with_the_same_elemental_card_count() {
     let c = card("Sunflare Shaman");
-    let damage = operation(&c, "DealDamageParts");
+    let damage = operation(&c, "DealDamage");
     assert_eq!(damage["source"], json!({"kind":"Source"}));
     assert_eq!(damage["preventable"], json!(true));
-    let parts = damage["parts"].as_array().unwrap();
-    assert_eq!(parts.len(), 2);
+    let additional = damage["additional"].as_array().unwrap();
+    assert_eq!(additional.len(), 1);
+    let parts = [damage, &additional[0]];
     assert_eq!(parts[0]["recipients"], json!({"kind":"Targets","args":0}));
     assert_eq!(
         parts[1]["recipients"],

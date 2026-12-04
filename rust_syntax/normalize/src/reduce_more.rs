@@ -51,10 +51,7 @@ fn reduce_more_conjure(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
         |card, zone, entry: &[Operand]| conjure(actor, card, one.clone(), zone, None, None, entry);
     let random = |cards: &Operand| C::Random(Box::new(cards.clone()));
     let library_of = |players: PlayerSet, cards: &ObjectFilter, count: Expr| {
-        C::Duplicate(ObjectSet::DraftRandom {
-            objects: Box::new(zone_set(Z::Library, players, cards.clone())),
-            count,
-        })
+        C::Duplicate(crate::source_selections::random(zone_set(Z::Library, players, cards.clone()), count))
     };
     let dup = |object: &ObjectRef| C::Duplicate(ObjectSet::One(object.clone()));
     Some(match (form, operands) {
@@ -1954,27 +1951,27 @@ fn inspection_step(
     let cast =
         |who: &PlayerSet, cards, count| cast_with(who, A::CastSpell, cards, count, free(), None);
     let put = |who: &PlayerSet, cards, count, destination, entry: &[Operand]| {
-        Operation::DraftChangeZone {
-            actor: who.clone(),
+        crate::source_selections::move_cards(
+            who.clone(),
             cards,
             count,
-            random: false,
-            group: None,
+            false,
+            None,
             destination,
-            entry: entry.to_vec(),
-            face_down: None,
-        }
+            entry.to_vec(),
+            None,
+        )
     };
-    let grouped = |cards, group: Operand, destination| Operation::DraftChangeZone {
-        actor: actor.clone(),
+    let grouped = |cards, group: Operand, destination| crate::source_selections::move_cards(
+        actor.clone(),
         cards,
-        count: Some(Count::AnyNumber),
-        random: false,
-        group: Some(Box::new(group)),
+        Some(Count::AnyNumber),
+        false,
+        Some(Box::new(group)),
         destination,
-        entry: vec![],
-        face_down: None,
-    };
+        vec![],
+        None,
+    );
     let flag = |form: &str| Operand::Vocabulary {
         family: "ExileFlag".into(),
         form: form.into(),
@@ -2095,16 +2092,16 @@ fn inspection_step(
         ("ExileTheRemainingCardsInAFaceUpPile", []) => {
             put(actor, cards.clone(), None, D::Exile, &[flag("FaceUpPile")])
         }
-        ("ExileNumberGenericCardsAtRandom", [Number(amount)]) => Operation::DraftChangeZone {
-            actor: actor.clone(),
-            cards: cards.clone(),
-            count: Some(Count::Exactly(amount.clone())),
-            random: true,
-            group: None,
-            destination: D::Exile,
-            entry: vec![],
-            face_down: None,
-        },
+        ("ExileNumberGenericCardsAtRandom", [Number(amount)]) => crate::source_selections::move_cards(
+            actor.clone(),
+            cards.clone(),
+            Some(Count::Exactly(amount.clone())),
+            true,
+            None,
+            D::Exile,
+            vec![],
+            None,
+        ),
         ("PlayerLooksAtRemainingCardsAndPutsAGenericCardIntoHand", [Player(who)]) => put(
             &PlayerSet::One(who.clone()),
             cards.clone(),
@@ -2198,6 +2195,8 @@ fn reduce_reflexive(actor: &PlayerSet, form: &str, operands: &[Operand]) -> Opti
                     source: source.clone(),
                     recipients: recipients.clone(),
                     amount: amount.clone(),
+                    rider: None,
+                    additional: vec![],
                     preventable: true,
                 },
                 ReflexiveWhen::ExcessDamage(None),
@@ -2454,10 +2453,7 @@ fn reduce_rest_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
             Expr::Constant(1),
         ),
         ("CopyNumberCardsAtRandom", [Number(amount), Filter(cards)]) => copies(
-            ObjectSet::DraftRandom {
-                objects: Box::new(ObjectSet::OutsideTheGame(cards.clone())),
-                count: amount.clone(),
-            },
+            crate::source_selections::random(ObjectSet::OutsideTheGame(cards.clone()), amount.clone()),
             Expr::Constant(1),
         ),
         ("CopyEachAbilityAndMayChooseNewTargets", [abilities]) => Operation::CopyEach {
@@ -2510,20 +2506,20 @@ fn reduce_rest_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
         (
             "PutUptoOneCardOfEachCardtypeAmongPermanentsFromHandOnTheBattlefield",
             [Objects(set), List(entry)],
-        ) => Operation::DraftChangeZone {
-            actor: actor.clone(),
-            cards: hand_of(actor, &ObjectFilter::Any),
-            count: Some(Count::AnyNumber),
-            random: false,
-            group: Some(Box::new(Operand::Term {
+        ) => crate::source_selections::move_cards(
+            actor.clone(),
+            hand_of(actor, &ObjectFilter::Any),
+            Some(Count::AnyNumber),
+            false,
+            Some(Box::new(Operand::Term {
                 family: "GroupFilter".into(),
                 form: "OnePerCardTypeAmong".into(),
                 operands: vec![Objects(set.clone())],
             })),
-            destination: D::OwnersBattlefield,
-            entry: entry.clone(),
-            face_down: None,
-        },
+            D::OwnersBattlefield,
+            entry.clone(),
+            None,
+        ),
         (
             "PermanentDealsDamageAndPermanentDealsDamage",
             [Object(first), Number(first_amount), To(first_to), Object(second), Number(second_amount), To(second_to)],
@@ -2532,33 +2528,35 @@ fn reduce_rest_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
                 source: first.clone(),
                 recipients: first_to.clone(),
                 amount: first_amount.clone(),
+                rider: None,
+                additional: vec![],
                 preventable: true,
             },
             Operation::DealDamage {
                 source: second.clone(),
                 recipients: second_to.clone(),
                 amount: second_amount.clone(),
+                rider: None,
+                additional: vec![],
                 preventable: true,
             },
         ]),
         ("GraveyardCardDealsMultipleDamage", [Object(source), List(parts)]) => {
-            Operation::DealDamageParts {
-                source: source.clone(),
-                parts: parts
-                    .iter()
-                    .map(|part| match part {
-                        Term { operands, .. } => match operands.as_slice() {
-                            [Number(amount), To(recipients)] => Some(DamagePart {
-                                recipients: recipients.clone(),
-                                amount: amount.clone(),
-                            }),
-                            _ => None,
-                        },
+            let parts = parts
+                .iter()
+                .map(|part| match part {
+                    Term { operands, .. } => match operands.as_slice() {
+                        [Number(amount), To(recipients)] => Some(DamagePart {
+                            recipients: recipients.clone(),
+                            amount: amount.clone(),
+                            rider: None,
+                        }),
                         _ => None,
-                    })
-                    .collect::<Option<_>>()?,
-                preventable: true,
-            }
+                    },
+                    _ => None,
+                })
+                .collect::<Option<_>>()?;
+            deal_damage_parts(source.clone(), parts, true)?
         }
         ("TripleCreaturesPowerAndToughnessUntilEndOfTurn", [Object(object)]) => pumped(
             object,
@@ -2676,10 +2674,7 @@ fn reduce_perpetual(form: &str, operands: &[Operand]) -> Option<Operation> {
                     count: Expr::Constant(1),
                     from: SequenceEnd::Top,
                 },
-                "ARandomCardOfTypeFromPlayersLibrary" => ObjectSet::DraftRandom {
-                    objects: Box::new(library),
-                    count: Expr::Constant(1),
-                },
+                "ARandomCardOfTypeFromPlayersLibrary" => crate::source_selections::random(library, Expr::Constant(1)),
                 _ => return None,
             };
             (objects, effects)

@@ -55,7 +55,7 @@ const PLAY_TERMS: [&str; 18] = [
 ];
 
 impl Context {
-    fn play_rule(&self, value: &source::PlayerEffect) -> Option<Result<PlayerRule>> {
+    pub(crate) fn play_rule(&self, value: &source::PlayerEffect) -> Option<Result<PlayerRule>> {
         let inspected = crate::inspect::value(value).ok()?;
         let name = inspected["variant"].as_str()?.strip_prefix("May")?;
         let (word, action, limit) = PLAY_ACTIONS.iter().find(|a| name.starts_with(a.0))?;
@@ -204,14 +204,14 @@ impl Context {
             1 => filters.remove(0),
             _ => ObjectFilter::AnyOf(filters),
         };
-        Ok(PlayerRule::PlayPermissionWith {
-            permission: Box::new(PlayerRule::PlayPermission {
+        Ok(PlayerRule::PlayPermission {
                 cards,
                 origins: CardPlayOrigins(vec![from]),
                 action,
                 filter,
-            }),
-            terms,
+                terms: Some(Box::new(terms)),
+            cast_effects: None,
+            counter_payment: None,
         })
     }
 }

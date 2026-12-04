@@ -102,8 +102,8 @@ fn perpetual_returns_preserve_all_outputs_and_return_payments_keep_their_cost_re
         assert_eq!(alora[0]["objects"]["kind"], "CostObjects");
         assert!(!found(&c["Alora, Cheerful Scout"], "PaymentChosen").is_empty());
         let veko = found(&c["Veko, Death's Doorkeeper"], "CreatePerpetualEffect");
-        let types = found(veko[0], "CreatureTypes");
-        assert_eq!(types[0]["mode"], "Set");
+        let types = found(veko[0], "Subtypes");
+        assert!(types[0]["Replace"]["Creature"].is_array());
     });
 }
 #[path = "support/source_json.rs"]

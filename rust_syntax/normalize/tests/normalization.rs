@@ -120,10 +120,7 @@ fn normalization_subversive_acolyte_separates_type_change_from_pump() {
     };
     assert!(matches!(
         changes.as_slice(),
-        [Change::CreatureTypes {
-            mode: ChangeMode::Set,
-            ..
-        }]
+        [Change::Subtypes(SubtypeEdit::Replace(SubtypeReplacement::Creature(_)))]
     ));
     let Instruction::Effect {
         operation: Operation::CreateContinuousEffect { changes, .. },

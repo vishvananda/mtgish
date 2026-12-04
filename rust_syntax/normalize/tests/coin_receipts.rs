@@ -59,6 +59,8 @@ fn unrelated() -> Vec<Operation> {
             source: ObjectRef::Source,
             recipients: Recipients::Players(PlayerSet::One(PlayerRef::AbilityController)),
             amount: Expr::Constant(1),
+            rider: None,
+            additional: vec![],
             preventable: true,
         },
         Operation::PayCost {

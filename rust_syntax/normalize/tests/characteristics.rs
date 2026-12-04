@@ -86,14 +86,14 @@ fn joint_definitions_and_genuinely_separate_abilities_retain_their_printed_bound
     let c = card("Maro");
     assert_eq!(c.abilities.len(), 1);
     assert!(
-        matches!(&c.abilities[0],Ability::Static {kind:StaticKind::CharacteristicDefining {..},affected:EffectSubjects::Objects(ObjectSet::One(ObjectRef::Source)),changes} if matches!(changes.as_slice(),[Change::SetBasePowerToughness {power:Expr::CountObjects(_),toughness:Expr::CountObjects(_)}]))
+        matches!(&c.abilities[0],Ability::Static {kind:StaticKind::CharacteristicDefining {..},affected:EffectSubjects::Objects(ObjectSet::One(ObjectRef::Source)),changes} if matches!(changes.as_slice(),[Change::SetBasePowerToughness {power:Some(Expr::CountObjects(_)),toughness:Some(Expr::CountObjects(_))}]))
     );
     let c = card("Yavimaya Kavu");
     assert_eq!(c.abilities.len(), 2);
-    assert!(matches!(changes(&c.abilities[0]), [Change::SetPower(_)]));
+    assert!(matches!(changes(&c.abilities[0]), [Change::SetBasePowerToughness { power: Some(_), toughness: None }]));
     assert!(matches!(
         changes(&c.abilities[1]),
-        [Change::SetToughness(_)]
+        [Change::SetBasePowerToughness { power: None, toughness: Some(_) }]
     ));
     let c = custom("CDA_PowerToughness(Integer(2),Plus(Integer(2),Integer(1)))").unwrap();
     validate::card(&c).unwrap();
@@ -105,7 +105,7 @@ fn defining_functions_remain_live_and_distinct_from_ordinary_layers() {
     let c = card("Maro");
     assert_eq!(c.characteristics.power_toughness, Some((0, 0)));
     let [Change::SetBasePowerToughness {
-        power: Expr::CountObjects(objects),
+        power: Some(Expr::CountObjects(objects)),
         ..
     }] = changes(definitions(&c)[0])
     else {
@@ -140,7 +140,7 @@ fn defining_functions_remain_live_and_distinct_from_ordinary_layers() {
 #[test]
 fn distinct_values_aggregation_and_mana_symbol_queries_remain_different_queries() {
     let c = card("Tarmogoyf");
-    let [Change::SetBasePowerToughness { power, toughness }] = changes(definitions(&c)[0]) else {
+    let [Change::SetBasePowerToughness { power: Some(power), toughness: Some(toughness) }] = changes(definitions(&c)[0]) else {
         panic!()
     };
     assert!(
@@ -150,36 +150,36 @@ fn distinct_values_aggregation_and_mana_symbol_queries_remain_different_queries(
     let c = card("Aven Trailblazer");
     assert!(matches!(
         changes(definitions(&c)[0]),
-        [Change::SetToughness(Expr::CountDistinct {
+        [Change::SetBasePowerToughness { power: None, toughness: Some(Expr::CountDistinct {
             property: DistinctProperty::BasicLandTypes,
             ..
-        })]
+        }) }]
     ));
     let c = card("Ancient Ooze");
     assert!(matches!(
         changes(definitions(&c)[0]),
         [Change::SetBasePowerToughness {
-            power: Expr::Aggregate {
+            power: Some(Expr::Aggregate {
                 property: Property::ManaValue,
                 aggregation: Aggregation::Sum,
                 ..
-            },
+            }),
             ..
         }]
     ));
     let c = card("Daxos, Blessed by the Sun");
     assert_eq!(c.characteristics.power_toughness, Some((2, 0)));
     assert!(
-        matches!(changes(definitions(&c)[0]),[Change::SetToughness(Expr::CountManaSymbols {colors,objects})] if matches!(colors.as_slice(),[ManaColor::White]) && matches!(objects.as_ref(),mtgish_ast::battlefield_query!(ObjectFilter::ControlledBy(PlayerSet::One(PlayerRef::AbilityController)))))
+        matches!(changes(definitions(&c)[0]),[Change::SetBasePowerToughness { power: None, toughness: Some(Expr::CountManaSymbols {colors,objects}) }] if matches!(colors.as_slice(),[ManaColor::White]) && matches!(objects.as_ref(),mtgish_ast::battlefield_query!(ObjectFilter::ControlledBy(PlayerSet::One(PlayerRef::AbilityController)))))
     );
     let c = custom("CDA_Power(TheHighestManaValueAmongPermanents(AnyPermanent))").unwrap();
     validate::card(&c).unwrap();
     assert!(matches!(
         changes(definitions(&c)[0]),
-        [Change::SetPower(Expr::Aggregate {
+        [Change::SetBasePowerToughness { power: Some(Expr::Aggregate {
             aggregation: Aggregation::Maximum,
             ..
-        })]
+        }), toughness: None }]
     ));
 }
 
@@ -241,11 +241,11 @@ fn color_definitions_preserve_keyword_and_color_identity_contribution_without_ch
 fn every_creature_type_preserves_other_categories_and_does_not_make_an_instant_a_creature() {
     let c = card("Universal Automaton");
     assert!(
-        matches!(definitions(&c)[0],Ability::Static {kind:StaticKind::CharacteristicDefining {keyword:Some(Keyword::Changeling),..},changes,..} if matches!(changes.as_slice(),[Change::CreatureTypes {mode:ChangeMode::Set,types:CreatureTypeSet::All}]))
+        matches!(definitions(&c)[0],Ability::Static {kind:StaticKind::CharacteristicDefining {keyword:Some(Keyword::Changeling),..},changes,..} if matches!(changes.as_slice(),[Change::AllCreatureTypes]))
     );
     let c = card("Mistform Ultimus");
     assert!(
-        matches!(definitions(&c)[0],Ability::Static {kind:StaticKind::CharacteristicDefining {keyword:None,..},changes,..} if matches!(changes.as_slice(),[Change::CreatureTypes {types:CreatureTypeSet::All,..}]))
+        matches!(definitions(&c)[0],Ability::Static {kind:StaticKind::CharacteristicDefining {keyword:None,..},changes,..} if matches!(changes.as_slice(),[Change::AllCreatureTypes]))
     );
     let c = card("Crib Swap");
     assert!(!c
@@ -267,12 +267,9 @@ fn every_creature_type_preserves_other_categories_and_does_not_make_an_instant_a
                 {
                     found_all |= matches!(
                         changes.as_slice(),
-                        [Change::CreatureTypes {
-                            mode: ChangeMode::Set,
-                            types: CreatureTypeSet::All
-                        }]
+                        [Change::AllCreatureTypes]
                     );
-                    found_empty |= matches!(changes.as_slice(),[Change::CreatureTypes {mode:ChangeMode::Set,types:CreatureTypeSet::Listed(t)}] if t.is_empty());
+                    found_empty |= matches!(changes.as_slice(),[Change::Subtypes(SubtypeEdit::Replace(SubtypeReplacement::Creature(types)))] if types.is_empty());
                 }
             }
         }
@@ -299,7 +296,7 @@ fn token_creation_retains_its_defining_ability_recipe_instead_of_snapshotting_th
         Some((Expr::Constant(0), Expr::Constant(0)))
     ));
     assert!(
-        matches!(token.definition().unwrap().abilities.as_slice(),[Ability::Static {kind:StaticKind::CharacteristicDefining {..},affected:EffectSubjects::Objects(ObjectSet::One(ObjectRef::Source)),changes}] if matches!(changes.as_slice(),[Change::SetBasePowerToughness {power:Expr::CountObjects(_),..}]))
+        matches!(token.definition().unwrap().abilities.as_slice(),[Ability::Static {kind:StaticKind::CharacteristicDefining {..},affected:EffectSubjects::Objects(ObjectSet::One(ObjectRef::Source)),changes}] if matches!(changes.as_slice(),[Change::SetBasePowerToughness {power:Some(Expr::CountObjects(_)),..}]))
     );
 }
 
@@ -324,7 +321,7 @@ fn invalid_definitions_and_unbound_numeric_components_are_rejected() {
     let Ability::Static { changes, .. } = &mut c.abilities[0] else {
         panic!()
     };
-    *changes = vec![Change::SetPower(Expr::AnnouncedX)];
+    *changes = vec![Change::SetBasePowerToughness { power: Some(Expr::AnnouncedX), toughness: None }];
     assert!(validate::card(&c).unwrap_err().contains("announced X"));
     let mut c = card("Maro");
     c.abilities[0] = Ability::Conditional {

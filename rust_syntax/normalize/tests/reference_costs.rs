@@ -1,3 +1,5 @@
+#[path = "support/schema239.rs"]
+mod schema239;
 #[path = "support/epoch189.rs"]
 mod epoch189;
 #[path = "support/query_aliases.rs"]
@@ -198,7 +200,7 @@ fn all_three_reflexive_x_cards_only_change_the_amount_binding() {
             *objects = json!({"kind":"Transition","args":{"result":0,"phase":"After"}});
         }
         assert_eq!(replace_announced_x(&mut expected, &json!(0)), 1);
-        assert_eq!(lowered(line), expected, "{name}");
+        assert_eq!(lowered(line), schema239::upgrade(expected), "{name}");
     }
 }
 

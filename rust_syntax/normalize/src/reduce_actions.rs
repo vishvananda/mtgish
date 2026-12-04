@@ -197,16 +197,16 @@ impl ZoneMove {
             };
             (ObjectSet::Prepared(binding), None, Some(step))
         };
-        let operation = Operation::DraftChangeZone {
-            actor: actor.clone(),
+        let operation = crate::source_selections::move_cards(
+            actor.clone(),
             cards,
             count,
-            random: self.random,
-            group: self.group.map(Box::new),
-            destination: self.destination,
-            entry: self.entry,
-            face_down: self.face_down,
-        };
+            self.random,
+            self.group.map(Box::new),
+            self.destination,
+            self.entry,
+            self.face_down,
+        );
         match step {
             Some(step) => Operation::WithSelections {
                 steps: vec![step],
@@ -742,7 +742,7 @@ fn cast_with(
     terms: PlayTerms,
     group: Option<&Operand>,
 ) -> Operation {
-    Operation::PlayWith {
+    Operation::PlayCards {
         actor: actor.clone(),
         action,
         cards,
@@ -990,18 +990,11 @@ fn reduce_cast(actor: &PlayerSet, form: &str, operands: &[Operand]) -> Option<Op
 }
 
 fn random(objects: &ObjectSet, count: i64) -> ObjectSet {
-    ObjectSet::DraftRandom {
-        objects: Box::new(objects.clone()),
-        count: Expr::Constant(count),
-    }
+    crate::source_selections::random(objects.clone(), Expr::Constant(count))
 }
 
 fn chosen(chooser: &PlayerSet, objects: &ObjectSet, count: Count) -> ObjectSet {
-    ObjectSet::DraftChosen {
-        chooser: chooser.clone(),
-        objects: Box::new(objects.clone()),
-        count,
-    }
+    crate::source_selections::choose(Some(chooser.clone()), objects.clone(), count)
 }
 
 fn matching(objects: &ObjectSet, filter: &ObjectFilter) -> ObjectSet {

@@ -5,6 +5,8 @@ use serde_json::Value;
 #[path = "epoch189.rs"]
 mod epoch189;
 pub use epoch189::play_fields_tree;
+#[path = "schema239.rs"]
+mod schema239;
 
 pub fn assert_matches(baseline: &str, saved: &Value, fresh: &Value) {
     let name = saved["faces"][0]["name"].as_str().unwrap_or("");
@@ -50,7 +52,7 @@ pub fn reviewed(baseline: &str, name: &str, saved: &Value) -> Value {
                 let path=change["path"].as_str().unwrap();
                 let mut before = change["before"].clone();
                 play_fields_tree(&mut before);
-                assert_eq!(expected.pointer(path),Some(&before),"{baseline}/{name}: original {path}");
+                assert_eq!(expected.pointer(path).cloned().map(schema239::upgrade), Some(schema239::upgrade(before)), "{baseline}/{name}: original {path}");
                 // A later reviewed correction can refine a field within this
                 // historical replacement. Check the complete final value below.
                 let mut after = change["after"].clone();
@@ -59,5 +61,5 @@ pub fn reviewed(baseline: &str, name: &str, saved: &Value) -> Value {
             }
         }
     }
-    expected
+    schema239::upgrade(expected)
 }

@@ -33,7 +33,7 @@ fn reduce_search_action(actor: &PlayerSet, name: &str, operands: &[Operand]) -> 
         (
             "Reflexive_CastGraveyardCardWithAdditionalCostIntoExile_WhenYouCastThatSpell",
             [Object(card), cost @ Paid(_)],
-        ) => Operation::PlayWith {
+        ) => Operation::PlayCards {
             actor: actor.clone(),
             action: CardPlayAction::CastSpell,
             cards: ObjectSet::One(card.clone()),

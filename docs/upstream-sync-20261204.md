@@ -362,3 +362,34 @@ audit, Duplicant and Quarum Trench Gnomes are the only faces that change
 comparison status. The 996 pre-existing semantic mismatches have the same
 first reported difference. The same 48 exports fail typed import and the
 same 384 face identities are absent from the MTGish input.
+
+## Oracle Grammar 0.18.0
+
+The adapter uses the schema 239 face bundle and the published 0.16.0
+model and contract crates. The face population and Oracle snapshot stay
+the same. Source lowering now emits the consolidated base-stat, subtype,
+play-permission, damage, prevention, redirection, and mana-unit forms.
+It prepares resolution choices at the operation that uses them and
+preserves the movement receipts used by subsequent effects.
+
+The new player payment batches cover the opponents' damage or sacrifice
+offers, Rottenmouth Viper's repeated offers, and Stench of Evil's land
+payments before damage. Channel uses the repeatable life-for-mana special
+action. The changed payment and Channel faces present in the input agree
+semantically with the bundle.
+
+All 33,673 regenerated records decode, lower, and validate. The exact
+published MTGish export has no decode or validation failures and keeps
+only the eight previously reported strict lowering failures.
+
+The 34,896-face comparison has the same semantic verdict for every face
+as the 0.17.0 audit. It includes 33,468 matches, 996 existing semantic
+differences, 48 failed typed imports, and 384 missing MTGish identities.
+
+The Rust lowering suite and the targeted movement-fixture rerun leave nine
+test failures, all reproduced on 0.17.0. The released subtype coalescer
+deduplicates across adjacent additions. A duplicate inside the first
+addition can survive in synthetic input and did not appear as a corpus
+regression.
+
+[0.18.0 face bundle](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s239-g0.18.0-r4)

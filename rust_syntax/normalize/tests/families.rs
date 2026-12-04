@@ -167,11 +167,11 @@ fn affected_object_is_scoped_to_characteristic_changes() {
     let Ability::Static { changes, .. } = &mut anthem.abilities[0] else {
         panic!()
     };
-    changes.push(Change::SetPower(Expr::ObjectProperty {
+    changes.push(Change::SetBasePowerToughness { power: Some(Expr::ObjectProperty {
         object: ObjectRef::Affected,
         property: Property::Toughness,
         information: Information::CurrentOrLastKnown,
-    }));
+    }), toughness: None });
     validate::card(&anthem).unwrap();
     let Ability::Static { affected, .. } = &mut anthem.abilities[0] else {
         panic!()

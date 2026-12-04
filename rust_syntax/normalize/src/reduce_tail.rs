@@ -86,37 +86,33 @@ fn reduce_tail_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
             players,
             Operation::GiveControl {
                 players: actor.clone(),
-                objects: ObjectSet::DraftChosen {
-                    chooser: actor.clone(),
-                    objects: Box::new(ObjectSet::Matching {
+                objects: crate::source_selections::choose(Some(actor.clone()), ObjectSet::Matching {
                         objects: Box::new(objects.clone()),
                         filter: ObjectFilter::ControlledBy(PlayerSet::One(PlayerRef::Acting)),
-                    }),
-                    count: Count::Exactly(Expr::Constant(1)),
-                },
+                    }, Count::Exactly(Expr::Constant(1))),
                 until: Some(until.clone()),
             },
         ),
         ("PutACommanderFromCommandZoneOntoBattlefield", [commanders, List(entry)]) => {
-            Operation::DraftChangeZone {
-                actor: actor.clone(),
-                cards: commanders_in(Z::Command, Some(commanders), actor)?,
-                count: Some(Count::UpTo(Expr::Constant(1))),
-                random: false,
-                group: None,
-                destination: D::OwnersBattlefield,
-                entry: entry.clone(),
-                face_down: None,
-            }
+            crate::source_selections::move_cards(
+                actor.clone(),
+                commanders_in(Z::Command, Some(commanders), actor)?,
+                Some(Count::UpTo(Expr::Constant(1))),
+                false,
+                None,
+                D::OwnersBattlefield,
+                entry.clone(),
+                None,
+            )
         }
         (
             "PermanentDealsDamageDividedAsPlayerChooses",
             [Object(source), Number(amount), Operand::Recipients(recipients), Player(chooser)],
-        ) => Operation::DealDamageWith {
+        ) => Operation::DealDamage {
             source: source.clone(),
             recipients: recipients.clone(),
             amount: amount.clone(),
-            rider: DamageRider::DividedBy(chooser.clone()),
+            rider: Some(DamageRider::DividedBy(chooser.clone())),            additional: vec![],            preventable: true,
         },
         (
             "MayCastASpellFromAmongGraveyardCardsIntoExileOrBattlefield",
@@ -236,16 +232,16 @@ fn reduce_tail_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
             body: Box::new(keyword(actor.clone(), KeywordKind::RollDie(6), None, None)),
         },
         ("ExileUptoNumberGraveyardCards", [Number(count), Filter(cards)]) => {
-            Operation::DraftChangeZone {
-                actor: actor.clone(),
-                cards: ObjectSet::AnyZone(cards.clone()),
-                count: Some(Count::UpTo(count.clone())),
-                random: false,
-                group: None,
-                destination: D::Exile,
-                entry: vec![],
-                face_down: None,
-            }
+            crate::source_selections::move_cards(
+                actor.clone(),
+                ObjectSet::AnyZone(cards.clone()),
+                Some(Count::UpTo(count.clone())),
+                false,
+                None,
+                D::Exile,
+                vec![],
+                None,
+            )
         }
         ("PayAnyAmountOfLifeUpto", [Number(at_most)]) => Operation::PayRepeatedly {
             player: you(),
@@ -319,19 +315,19 @@ fn reduce_tail_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
                 keyword(actor.clone(), KeywordKind::LoseUnspentMana, None, None),
             ])
         }
-        ("ShuffleHandAndPermanentsIntoLibrary", []) => Operation::DraftChangeZone {
-            actor: actor.clone(),
-            cards: ObjectSet::Union(vec![
+        ("ShuffleHandAndPermanentsIntoLibrary", []) => crate::source_selections::move_cards(
+            actor.clone(),
+            ObjectSet::Union(vec![
                 zone_set(Z::Hand, actor.clone(), ObjectFilter::Any),
                 ObjectSet::battlefield(ObjectFilter::OwnedBy(actor.clone())),
             ]),
-            count: None,
-            random: false,
-            group: None,
-            destination: D::OwnersLibraryShuffled,
-            entry: vec![],
-            face_down: None,
-        },
+            None,
+            false,
+            None,
+            D::OwnersLibraryShuffled,
+            vec![],
+            None,
+        ),
         ("CloakEachExiledCard", [Objects(cards), List(entry)]) => Operation::Manifest {
             actor: actor.clone(),
             source: ManifestSource::Cards(cards.clone()),
@@ -446,19 +442,19 @@ fn reduce_tail_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
         (
             "RevealCardFromOutsideGameAndPutInHandOrPutAnExiledCardInOwnersHand",
             [Filter(cards), Objects(exiled)],
-        ) => Operation::DraftChangeZone {
-            actor: actor.clone(),
-            cards: ObjectSet::Union(vec![
+        ) => crate::source_selections::move_cards(
+            actor.clone(),
+            ObjectSet::Union(vec![
                 ObjectSet::OutsideTheGame(cards.clone()),
                 exiled.clone(),
             ]),
-            count: Some(Count::UpTo(Expr::Constant(1))),
-            random: false,
-            group: None,
-            destination: D::OwnersHand,
-            entry: vec![],
-            face_down: None,
-        },
+            Some(Count::UpTo(Expr::Constant(1))),
+            false,
+            None,
+            D::OwnersHand,
+            vec![],
+            None,
+        ),
         ("RevealNumberGroupCardsFromOutsideGame", [Number(count), Filter(cards), group]) => {
             Operation::ChooseObjects {
                 player: you(),
@@ -911,21 +907,17 @@ fn tail_inspection_step(
     if form == "ExileResolvingSpell" {
         return Some(crate::movement::move_plain(cards.clone(), D::Exile));
     }
-    let put = |cards: ObjectSet, destination, entry: &[Operand]| Operation::DraftChangeZone {
-        actor: actor.clone(),
+    let put = |cards: ObjectSet, destination, entry: &[Operand]| crate::source_selections::move_cards(
+        actor.clone(),
         cards,
-        count: None,
-        random: false,
-        group: None,
+        None,
+        false,
+        None,
         destination,
-        entry: entry.to_vec(),
-        face_down: None,
-    };
-    let picked = |count| ObjectSet::DraftChosen {
-        chooser: actor.clone(),
-        objects: Box::new(cards.clone()),
-        count,
-    };
+        entry.to_vec(),
+        None,
+    );
+    let picked = |count| crate::source_selections::choose(Some(actor.clone()), cards.clone(), count);
     let set_aside = || ObjectSet::Earlier {
         what: EarlierObjects::Selected,
         by: None,
@@ -1126,24 +1118,16 @@ fn tail_objects(form: &str, operands: &[Operand]) -> Option<ObjectSet> {
         (
             "NumberPermanentsCardsInHandOrCardsInGraveyards",
             [Number(count), Objects(permanents), held, Filter(graveyard)],
-        ) => ObjectSet::DraftChosen {
-            chooser: hand(held)?,
-            objects: Box::new(ObjectSet::Union(vec![
+        ) => crate::source_selections::choose(Some(hand(held)?), ObjectSet::Union(vec![
                 permanents.clone(),
                 zone_set(EventZone::Hand, hand(held)?, ObjectFilter::Any),
                 ObjectSet::AnyZone(graveyard.clone()),
-            ])),
-            count: Count::Exactly(count.clone()),
-        },
+            ]), Count::Exactly(count.clone())),
         ("NumberPermanentsOrCardsInHand", [Number(count), Objects(permanents), held]) => {
-            ObjectSet::DraftChosen {
-                chooser: hand(held)?,
-                objects: Box::new(ObjectSet::Union(vec![
+            crate::source_selections::choose(Some(hand(held)?), ObjectSet::Union(vec![
                     permanents.clone(),
                     zone_set(EventZone::Hand, hand(held)?, ObjectFilter::Any),
-                ])),
-                count: Count::Exactly(count.clone()),
-            }
+                ]), Count::Exactly(count.clone()))
         }
         ("TheBottomCardOfTypeInLibrary", [Filter(cards)]) => ObjectSet::Take {
             objects: Box::new(zone_set(

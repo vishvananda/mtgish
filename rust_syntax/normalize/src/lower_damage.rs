@@ -509,6 +509,8 @@ impl Context {
             source: source?,
             recipients: self.recipients(recipients)?,
             amount: amount?,
+            rider: None,
+            additional: vec![],
             preventable: true,
         })
     }
@@ -520,11 +522,11 @@ impl Context {
         recipients: &source::DamageRecipient,
         rider: Result<DamageRider>,
     ) -> Result<Operation> {
-        Ok(Operation::DealDamageWith {
+        Ok(Operation::DealDamage {
             source: source?,
             recipients: self.recipients(recipients)?,
             amount: self.number(amount)?,
-            rider: rider?,
+            rider: Some(rider?),            additional: vec![],            preventable: true,
         })
     }
 

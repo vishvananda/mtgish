@@ -785,6 +785,7 @@ impl Context {
                 matches!(card, source::CardInHand::TheCardReturnedToHandThisWay)
                     || matches!(card, source::CardInHand::TheCardPutInHandThisWay)
                         && self.to_hand.as_ref().is_some_and(|hand| hand.0 == returned.0)
+                        && !self.singular.contains(&returned.0)
             }) => {
                 // One returned permanent can become two cards (meld).
                 // Preserve its actual outputs, including replaced movements.
@@ -830,14 +831,11 @@ impl Context {
                     _,
                 ),
                 _,
-            ) => ObjectSet::DraftRandom {
-                objects: Box::new(self.private_cards(
+            ) => crate::source_selections::random(self.private_cards(
                     EventZone::Library,
                     PlayerSet::One(self.player(player).ok()?),
                     self.card_filter(cards).ok()?,
-                )),
-                count: Expr::Constant(1),
-            },
+                ), Expr::Constant(1)),
             (_, Some(Operand::Object(object))) => ObjectSet::One(object.clone()),
             (_, Some(Operand::Objects(objects))) => objects.clone(),
             _ => return None,
@@ -974,6 +972,7 @@ impl Context {
             .perpetual(value, operands.first())
             .unwrap_or_else(|| crate::semantics::reduce_action(actor.clone(), name, operands));
         self.note_yield(&operation, &result);
+        self.note_move(&operation, result.clone());
         if matches!(operation, Operation::DraftFromSpellbook { .. }) {
             self.to_hand = Some(result.clone());
         }
@@ -981,7 +980,10 @@ impl Context {
             self.permanent_choice_pair = None;
             self.picks.push((Some(player.clone()), result.clone()));
         }
-        if crate::semantics::singular_operation(&operation, |_| false) {
+        if crate::semantics::singular_operation(&operation, |_| false)
+            || matches!(value, source::Action::PutARandomCardOfTypeFromAmongTheTopNumberCardsOfLibraryIntoHand(..))
+        {
+            // A single card selected from a library cannot split on leaving it.
             self.singular.insert(result.0);
         }
         self.note_done(&operation, &result);

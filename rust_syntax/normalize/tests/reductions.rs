@@ -269,19 +269,23 @@ fn actions_read_as_zone_changes_and_plays() {
         "Action::ReturnACardFromGraveyardToHandAtRandom",
         vec![cards()],
     ) {
-        Operation::DraftChangeZone {
-            random: true,
-            destination: Destination::OwnersHand,
-            count: Some(Count::AsManyAsCan(Expr::Constant(1))),
-            ..
-        } => {}
+        Operation::WithSelections { steps, action } => {
+            assert!(matches!(steps.as_slice(), [SelectionStep {
+                chooser: SelectionChooser::Chance,
+                count: Count::AsManyAsCan(Expr::Constant(1)),
+                ..
+            }]));
+            assert!(matches!(*action, Operation::Move {
+                destination: MovementDestination::OwnersHand(_), ..
+            }));
+        }
         other => panic!("{other:?}"),
     }
     match reduced(
         "Action::CastASpellFromPlayersGraveyardWithoutPayingIntoExile",
         vec![cards(), player()],
     ) {
-        Operation::PlayWith { terms, .. } => {
+        Operation::PlayCards { terms, .. } => {
             assert!(terms.into_exile && matches!(terms.cost, PlayCost::Free));
         }
         other => panic!("{other:?}"),
@@ -321,7 +325,7 @@ fn set_and_stack_actions_are_typed() {
     assert!(matches!(
         reduced("Action::DestroyAPermanentAtRandom", vec![creatures()]),
         Operation::Destroy {
-            objects: ObjectSet::DraftRandom { .. },
+            objects: ObjectSet::Primitive { .. },
             regeneration: true,
         }
     ));
@@ -329,7 +333,7 @@ fn set_and_stack_actions_are_typed() {
         reduced("Action::PhaseOutAnyNumberOfPermanents", vec![creatures()]),
         Operation::KeywordEach {
             action: ObjectKeywordAction::PhaseOut {..},
-            objects: ObjectSet::DraftChosen { .. },
+            objects: ObjectSet::Primitive { .. },
             ..
         }
     ));
@@ -428,10 +432,7 @@ fn references_name_what_they_read() {
 fn continuous_effects_say_what_they_change() {
     assert!(matches!(
         semantics::reduce_changes("SpellEffect::HasAllCreatureTypes".into(), vec![]).as_slice(),
-        [Change::CreatureTypes {
-            types: CreatureTypeSet::All,
-            ..
-        }]
+        [Change::AllCreatureTypes]
     ));
     assert!(matches!(
         semantics::reduce_changes(

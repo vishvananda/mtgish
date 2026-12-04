@@ -74,19 +74,17 @@ fn printed_query_families_validate_and_roundtrip() {
 
 
 #[test]
-fn player_scoped_battlefields_remain_invalid_and_card_queries_stay_distinct() {
+fn shared_and_player_scoped_battlefield_queries_validate() {
     let source:OracleCard=ron::from_str(r#"Card(Name: "Scope validation", Typeline: (Supertypes: [], Cardtypes: [Sorcery], Subtypes: []), Rules: [SpellActions(ActionList([DrawACard]))])"#).unwrap();
     let mut card = mtgish_ast::lower::card(&source).unwrap();
-    for (scope, kind, valid) in [
+    for (scope, kind) in [
         (
             ZoneScope::Shared(EventZone::Battlefield),
             ObjectKind::Permanent,
-            true,
         ),
         (
             ZoneScope::Shared(EventZone::Battlefield),
             ObjectKind::Card,
-            true,
         ),
         (
             ZoneScope::Players {
@@ -94,7 +92,6 @@ fn player_scoped_battlefields_remain_invalid_and_card_queries_stay_distinct() {
                 players: PlayerSet::All,
             },
             ObjectKind::Permanent,
-            false,
         ),
     ] {
         let Ability::Spell { body, .. } = &mut card.abilities[0] else {
@@ -111,7 +108,7 @@ fn player_scoped_battlefields_remain_invalid_and_card_queries_stay_distinct() {
                 tapped: true,
             },
         };
-        assert_eq!(validate::card(&card).is_ok(), valid);
+        validate::card(&card).unwrap();
     }
 }
 

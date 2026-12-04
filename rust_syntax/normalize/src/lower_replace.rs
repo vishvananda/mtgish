@@ -388,9 +388,8 @@ impl Context {
             "WouldProduceMana_AddMana" => vec![EventChange::AddMana(
                 self.mana_production(&decode_step(args)?)?,
             )],
-            "WouldProduceMana_ReplaceType" => vec![EventChange::ReplaceMana(
-                self.mana_production(&decode_step(args)?)?,
-            )],
+            "WouldProduceMana_ReplaceType" => vec![EventChange::ReplaceMana { units: ManaUnitFilter::All, replacement: ManaUnitReplacement::Production(
+                self.mana_production(&decode_step(args)?)?) }],
             "SearchTopNumberCardsOfLibraryInstead" => {
                 let amount: source::GameNumber = decode_step(args)?;
                 vec![EventChange::SearchTop(self.number(&amount)?)]
@@ -414,9 +413,9 @@ impl Context {
                 vec![EventChange::IgnoreCounters(crate::counter::lower(&kind)?)]
             }
             "WouldProduceMana_ReplaceColorWithTheChosenColor" => {
-                vec![EventChange::ReplaceColoredMana(self.mana_production(
+                vec![EventChange::ReplaceMana { units: ManaUnitFilter::Colored, replacement: ManaUnitReplacement::Production(self.mana_production(
                     &source::ManaProduce::ManaOfTheChosenColor,
-                )?)]
+                )?) }]
             }
             "WouldProduceMana_ReplaceColor" => {
                 let color: source::Color = decode_step(args)?;
@@ -428,7 +427,7 @@ impl Context {
                         amount: Expr::Constant(1),
                     }
                 };
-                vec![EventChange::ReplaceColoredMana(mana)]
+                vec![EventChange::ReplaceMana { units: ManaUnitFilter::Colored, replacement: ManaUnitReplacement::Production(mana) }]
             }
             "WouldProduceMana_ReplaceTypeChoice" => {
                 let choices: Vec<source::TypeChoice> = decode_step(args)?;
@@ -485,18 +484,18 @@ impl Context {
                 }
                 vec![EventChange::ReplaceTokens { copies, tokens }]
             }
-            "DealToPlayerInstead" => vec![EventChange::RedirectDamage(Recipients::Players(
+            "DealToPlayerInstead" => vec![EventChange::RedirectDamage { recipients: Recipients::Players(
                 PlayerSet::One(self.player(&decode_step::<source::Player>(args)?)?),
-            ))],
+            ), amount: DamageRedirectAmount::All }],
             "DealToCreatureOrPlaneswalkerInstead" => {
-                vec![EventChange::RedirectDamage(Recipients::Objects(
+                vec![EventChange::RedirectDamage { recipients: Recipients::Objects(
                     ObjectSet::One(self.object(&decode_step::<source::Permanent>(args)?)?),
-                ))]
+                ), amount: DamageRedirectAmount::All }]
             }
             "DealToAnyTargetInstead" | "DealToPlayerOrPermanentInstead" => {
                 use source::SingleDamageRecipient as S;
                 let recipient = decode_step::<S>(args)?;
-                vec![EventChange::RedirectDamage(match &recipient {
+                vec![EventChange::RedirectDamage { recipients: match &recipient {
                     S::Player(p) => Recipients::Players(PlayerSet::One(self.player(p)?)),
                     S::Permanent(p) => Recipients::Objects(ObjectSet::One(self.object(p)?)),
                     S::Ref_AnyTarget | S::Ref_TargetPlayerOrPermanent => {
@@ -512,7 +511,7 @@ impl Context {
                         index: 1,
                     },
                     _ => return Err(unsupported(&recipient)),
-                })]
+                }, amount: DamageRedirectAmount::All }]
             }
             "CreateTokensUnderPlayersControlInstead" => {
                 vec![EventChange::SetController(self.player(&decode_step::<
@@ -530,10 +529,12 @@ impl Context {
                 let source::DamageRecipients::Ref_AnyTarget = recipients else {
                     return Err(unsupported(&recipients));
                 };
-                vec![EventChange::RedirectSomeDamage(
-                    self.number(&decode_step::<source::GameNumber>(&args[0])?)?,
-                    Recipients::Targets(self.target(TargetKind::DamageRecipient, 0, 0)?),
-                )]
+                vec![EventChange::RedirectDamage {
+                    recipients: Recipients::Targets(self.target(TargetKind::DamageRecipient, 0, 0)?),
+                    amount: DamageRedirectAmount::UpTo(
+                        self.number(&decode_step::<source::GameNumber>(&args[0])?)?,
+                    ),
+                }]
             }
             "PutItInOwnersHandInstead" => {
                 self.replaced_hand = true;
@@ -1030,7 +1031,7 @@ impl Context {
                         color: from.clone(),
                     };
                     let change = self.effect(Operation::ModifyEvent {
-                        change: EventChange::ReplaceManaColor { from, to },
+                        change: EventChange::ReplaceMana { units: ManaUnitFilter::Color(from), replacement: ManaUnitReplacement::Color(to) },
                     });
                     Ok(Operation::CreateReplacement {
                         event,

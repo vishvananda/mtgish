@@ -53,22 +53,22 @@ pub(crate) fn play_terms() -> PlayTerms {
     }
 }
 
-fn play_rule(
+pub(crate) fn play_rule(
     cards: ObjectSet,
     from: EventZone,
     action: CardPlayAction,
     filter: ObjectFilter,
     terms: PlayTerms,
 ) -> PlayerRule {
-    PlayerRule::PlayPermissionWith {
-        permission: Box::new(PlayerRule::PlayPermission {
+    PlayerRule::PlayPermission {
             cards,
             origins: CardPlayOrigins(vec![from]),
             action,
             filter,
-        }),
-        terms,
-    }
+            terms: Some(Box::new(terms)),
+            cast_effects: None,
+            counter_payment: None,
+        }
 }
 
 fn using_keyword(form: &str) -> Option<CostedKeyword> {
@@ -617,7 +617,7 @@ fn reduce_mana_rule(bare: &str, operands: &[Operand]) -> Option<PlayerRule> {
             })
         }
         ("MayPayLifeToProduceManaAsManaAbility", [Operand::Number(life), mana]) => {
-            Some(PlayerRule::LifeForManaAbility {
+            Some(PlayerRule::LifeForManaAction {
                 life: life.clone(),
                 mana: Box::new(mana.clone()),
             })
@@ -1199,16 +1199,10 @@ fn card_change(form: &str, operands: &[Operand]) -> Option<Change> {
     let unique = |rule| Some(C::Rule(RuleChange::Unique(rule)));
     match (form, operands) {
         ("AddCardtype", [kind]) => Some(C::AddCardType(vocabulary_value(kind)?)),
-        ("AddLandType", [kind]) => Some(C::AddLandType(vocabulary_value(kind)?)),
+        ("AddLandType", [kind]) => Some(C::Subtypes(SubtypeEdit::Add(vec![vocabulary_value::<crate::mtg_types::LandType>(kind)?.subtype()]))),
         ("AddSupertype", [kind]) => Some(C::AddSupertype(vocabulary_value(kind)?)),
-        ("AddCreatureType", [kind]) => Some(C::CreatureTypes {
-            mode: ChangeMode::Add,
-            types: CreatureTypeSet::Listed(vec![vocabulary_value(kind)?]),
-        }),
-        ("HasAllCreatureTypes", []) => Some(C::CreatureTypes {
-            mode: ChangeMode::Set,
-            types: CreatureTypeSet::All,
-        }),
+        ("AddCreatureType", [kind]) => Some(Change::Subtypes(SubtypeEdit::Add(vec![crate::subtype::creature_type(&vocabulary_value(kind)?)]))),
+        ("HasAllCreatureTypes", []) => Some(Change::AllCreatureTypes),
         ("AddCreatureTypeVariable", [variable]) => Some(C::ChosenType {
             kind: chosen_kind(variable)?,
             mode: ChangeMode::Add,
@@ -1226,8 +1220,8 @@ fn card_change(form: &str, operands: &[Operand]) -> Option<Change> {
         ("SetPT", [Operand::Term { operands, .. }]) => match operands.as_slice() {
             [Operand::Integer(power), Operand::Integer(toughness)] => {
                 Some(C::SetBasePowerToughness {
-                    power: Expr::Constant(*power),
-                    toughness: Expr::Constant(*toughness),
+                    power: Some(Expr::Constant(*power)),
+                    toughness: Some(Expr::Constant(*toughness)),
                 })
             }
             _ => None,

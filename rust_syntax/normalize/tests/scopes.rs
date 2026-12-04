@@ -181,7 +181,7 @@ fn graveyard_and_command_scopes_do_not_replace_intervening_conditions() {
     );
     let c = card("Anger");
     assert!(
-        matches!(&c.abilities[1], Ability::Scoped { zones, condition: Some(Condition::Controls { .. }), ability } if zones == &[EventZone::Graveyard] && matches!(ability.as_ref(), Ability::Static { changes, .. } if matches!(changes.as_slice(), [Change::GrantKeyword(Keyword::Haste)])))
+        matches!(&c.abilities[1], Ability::Scoped { zones, condition: Some(Condition::Compare { left: Expr::CountObjects(_), .. }), ability } if zones == &[EventZone::Graveyard] && matches!(ability.as_ref(), Ability::Static { changes, .. } if matches!(changes.as_slice(), [Change::GrantKeyword(Keyword::Haste)])))
     );
     let c = card("Genesis");
     assert!(
@@ -321,6 +321,8 @@ fn source_scopes_validate_intersections_and_start_fresh_reference_scopes() {
                     source: ObjectRef::Discarded,
                     recipients: Recipients::Players(PlayerSet::All),
                     amount: Expr::Constant(1),
+                    rider: None,
+                    additional: vec![],
                     preventable: true,
                 },
             }],
@@ -1583,7 +1585,7 @@ fn repeated_payments_and_payments_per_object() {
     let cleansing = lowered(
         "SpellActions(ActionList([ForEachPermanentAnyPlayerMayCost(IsCardtype(Land), AnyPlayer, PayLife(Integer(1))), DestroyEachPermanent(CostWasntPaidForIt)]))",
     );
-    assert!(cleansing.contains("ForEachObject"), "{cleansing}");
+    assert!(cleansing.contains("AllocateObjectPayments"), "{cleansing}");
     assert!(cleansing.contains("Unpaid(ResultId(0))"), "{cleansing}");
     validate::card(&custom(
         "SpellActions(ActionList([ForEachPermanentAnyPlayerMayCost(IsCardtype(Land), AnyPlayer, PayLife(Integer(1))), DestroyEachPermanent(CostWasntPaidForIt)]))",
@@ -1792,7 +1794,7 @@ fn an_exiled_replacement_is_read_at_its_new_home() {
     let ward = lowered(
         "SpellActions(Targeted([AnyTarget], ActionList([CreateFutureReplaceWouldDealDamage(NextTimeDamageWouldBeDealtThisTurnToRecipient(Permanent(ThisPermanent)), [DealSomeDamageToRecipientInstead(Integer(1), Ref_AnyTarget)])])))",
     );
-    assert!(ward.contains("RedirectSomeDamage(Constant(1)"), "{ward}");
+    assert!(ward.contains("amount: UpTo(Constant(1))"), "{ward}");
 }
 
 #[test]

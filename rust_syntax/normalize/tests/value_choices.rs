@@ -200,7 +200,7 @@ fn choice_codec_has_one_operation_and_typed_cardinality_tags() {
             serde_json::to_value(count).unwrap()
         );
     }
-    // Schema 173 removes ChooseValueWith before RevealChoices. Binary caches
+    // Schema 239 consolidates operations before RevealChoices. Binary caches
     // from older schemas must be regenerated rather than decoded as this schema.
     let bytes = bincode::encode_to_vec(
         Operation::RevealChoices {
@@ -209,7 +209,7 @@ fn choice_codec_has_one_operation_and_typed_cardinality_tags() {
         cfg,
     )
     .unwrap();
-    assert_eq!(bytes[0], 92);
+    assert_eq!(bytes[0], 88);
 }
 
 

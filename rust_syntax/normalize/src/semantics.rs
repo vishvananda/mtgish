@@ -2110,7 +2110,12 @@ fn reduce_single_change(name: String, operands: Vec<Operand>) -> Change {
             mode: ChangeMode::Set,
         },
         ("LayerEffect::LosesAbility", [ability]) => Change::LosesAbility(Box::new(ability.clone())),
-        ("LayerEffect::SetLandType", [land]) => Change::SetLandType(Box::new(land.clone())),
+        ("LayerEffect::SetLandType", [land]) => {
+            vocabulary_value(land).map_or_else(
+                || Change::SetLandType(Box::new(land.clone())),
+                |land| Change::Subtypes(SubtypeEdit::Replace(SubtypeReplacement::Land(vec![land]))),
+            )
+        }
         ("LayerEffect::SetName", [Operand::Text(name)]) => Change::SetName(name.clone()),
         ("LayerEffect::IsACopyOfExiledCard", [Operand::Object(object), effects]) => {
             copy_of(object.clone(), effects).unwrap_or_else(|| Change::Primitive {
@@ -2181,7 +2186,10 @@ fn reduce_single_change(name: String, operands: Vec<Operand>) -> Change {
             to: Box::new(to.clone()),
         },
         ("LayerEffect::AddEnchantmentType", [kind]) => {
-            Change::AddEnchantmentType(Box::new(kind.clone()))
+            vocabulary_value(kind).map_or_else(
+                || Change::AddEnchantmentType(Box::new(kind.clone())),
+                |kind| Change::Subtypes(SubtypeEdit::Add(vec![crate::subtype::enchantment_type(&kind)])),
+            )
         }
         ("LayerEffect::IsACopyOfPermanent", [Operand::Object(object), effects]) => {
             copy_of(object.clone(), effects).unwrap_or_else(|| Change::Primitive {
@@ -2333,14 +2341,12 @@ pub fn reduce_player_rule(name: String, operands: Vec<Operand>) -> PlayerRule {
         return rule;
     }
     let permission =
-        |cards: ObjectSet, from, filter, cost, into_exile| PlayerRule::PlayPermissionWith {
-            permission: Box::new(PlayerRule::PlayPermission {
+        |cards: ObjectSet, from, filter, cost, into_exile| PlayerRule::PlayPermission {
                 cards,
                 origins: CardPlayOrigins(vec![from]),
                 action: CardPlayAction::CastSpell,
                 filter,
-            }),
-            terms: PlayTerms {
+                terms: Some(Box::new(PlayTerms {
                 limit: None,
                 during: None,
                 cost,
@@ -2353,7 +2359,9 @@ pub fn reduce_player_rule(name: String, operands: Vec<Operand>) -> PlayerRule {
                 then: None,
                 face_down: None,
                 cast_filter: None,
-            },
+            })),
+            cast_effects: None,
+            counter_payment: None,
         };
     let abilities = |spells: &ObjectFilter, from, nth_each_turn, abilities: &Operand| {
         PlayerRule::SpellsHaveAbilities {
@@ -2754,12 +2762,12 @@ fn reduce_play(actor: &PlayerSet, name: &str, operands: &[Operand]) -> Option<Op
         },
         cards,
         count,
-        cost: if form.contains("WithoutPaying") {
+        terms: Box::new(PlayTerms { cost: if form.contains("WithoutPaying") {
             PlayCost::Free
         } else {
             PlayCost::Normal
-        },
-        into_exile: form.ends_with("IntoExile"),
+        }, into_exile: form.ends_with("IntoExile"), ..PlayTerms::default() }),
+        group: None,
     })
 }
 
@@ -5289,6 +5297,14 @@ impl Effects {
                         self.library |= self.objects_library(objects);
                         self.cost(cost);
                     }
+                    Operation::BatchOptionalPayments { cost, declined, .. } => {
+                        self.cost(cost);
+                        if let Some(operation) = declined {
+                            self.program(&Program { instructions: vec![Instruction::Effect {
+                                result: result.clone(), operation: (**operation).clone(),
+                            }] });
+                        }
+                    }
                     Operation::FlipCoin { .. }
                     | Operation::NotePlayerFor { .. }
                     | Operation::AssignOwner { .. }
@@ -5366,17 +5382,6 @@ impl Effects {
                         self.library |= before || after;
                         self.objects.insert(result.0, (before, after));
                     }
-                    Operation::DraftChangeZone {
-                        cards: objects,
-                        destination,
-                        ..
-                    }
- => {
-                        let before = self.objects_library(objects);
-                        let after = Self::destination_library(destination);
-                        self.library |= before || after;
-                        self.objects.insert(result.0, (before, after));
-                    }
                     Operation::Counter { objects, destination, .. } => {
                         let before = self.objects_library(objects);
                         let after = Self::destination_library(&destination.address());
@@ -5428,9 +5433,7 @@ impl Effects {
                     | Operation::SetLifeTotal { .. }
                     | Operation::LoseLife { .. }
                     | Operation::DealDamage { .. }
-                    | Operation::DealDamageParts { .. }
                     | Operation::DealDamageFromEach { .. }
-                    | Operation::DealDamageWith { .. }
                     | Operation::Destroy { .. }
                     | Operation::SetTapped { .. }
                     | Operation::Sacrifice { .. }
@@ -5446,7 +5449,6 @@ impl Effects {
                     | Operation::EachCounterKind { .. }
                     | Operation::DoubleCounters { .. }
                     | Operation::PlayCards { .. }
-                    | Operation::PlayWith { .. }
                     | Operation::Together(_)
                     | Operation::RestartGame { .. }
                     | Operation::EachNumber { .. }
@@ -5617,8 +5619,7 @@ impl Effects {
             ObjectSet::One(o) => self.object_library(o),
             ObjectSet::Union(sets) => sets.iter().any(|s| self.objects_library(s)),
             ObjectSet::Take { objects, .. }
-            | ObjectSet::DraftRandom { objects, .. }
-            | ObjectSet::DraftChosen { objects, .. } => self.objects_library(objects),
+ => self.objects_library(objects),
             ObjectSet::Targets(slot) | ObjectSet::TargetsFor { slot, .. } => {
                 self.targets.get(&slot.0).copied().unwrap_or(false)
             }
@@ -5794,4 +5795,36 @@ pub(crate) fn once_performed(body: Program) -> Program {
             body: vec![Operand::Program(body)], otherwise: vec![],
         },
     }] }
+}
+
+
+pub(crate) fn controls(player: PlayerRef, filter: ObjectFilter) -> Condition {
+    Condition::Compare {
+        left: Expr::CountObjects(Box::new(ObjectSet::Zone {
+            scope: ZoneScope::Players {
+                zone: EventZone::Battlefield,
+                players: PlayerSet::One(player),
+            },
+            kind: ObjectKind::Permanent,
+            filter,
+        })),
+        test: NumberTest::Compare {
+            comparison: Comparison::GreaterOrEqual,
+            value: Expr::Constant(1),
+        },
+    }
+}
+
+pub(crate) fn deal_damage_parts(
+    source: ObjectRef,
+    parts: Vec<DamagePart>,
+    preventable: bool,
+) -> Option<Operation> {
+    let mut parts = parts.into_iter();
+    let DamagePart { amount, recipients, rider } = parts.next()?;
+    Some(Operation::DealDamage {
+        source, recipients, amount, rider,
+        additional: parts.collect(),
+        preventable,
+    })
 }
