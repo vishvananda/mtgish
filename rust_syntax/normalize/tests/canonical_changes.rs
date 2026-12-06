@@ -1,5 +1,3 @@
-#[path = "support/legacy_entries.rs"]
-mod legacy_entries;
 use mtgish_ast::{
     change_lists,
     ir::*,
@@ -139,10 +137,8 @@ fn inkmoth_and_nantuko_publish_combined_additions_without_other_tree_changes() {
         // creature/card types and all other animation properties stay exact.
         // The immutable capture predates typed layouts; keep that decoding
         // boundary explicit rather than changing its original RON bytes.
-        let before: UnifiedCard = legacy_entries::ron(before);
+        let before: UnifiedCard = ron::from_str(before).unwrap();
         let mut expected = serde_json::to_value(before).unwrap();
-        expected["schema_version"] = json!(SCHEMA_VERSION);
-        expected["faces"][0]["schema_version"] = json!(SCHEMA_VERSION);
         let changes = expected
             .pointer_mut(
                 "/faces/0/abilities/1/args/body/instructions/0/args/operation/args/changes",

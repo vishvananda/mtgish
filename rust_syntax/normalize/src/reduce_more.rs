@@ -44,7 +44,7 @@ fn reduce_more_conjure(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
             zone,
             owner.cloned(),
             spot,
-            crate::movement::entry_from_source(entry),
+            bind_arrival_flags(entry),
         )
     };
     let simple =
@@ -296,7 +296,7 @@ fn reduce_more_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
                 objects: objects.clone(),
                 into: into.clone(),
                 entry: crate::movement::battlefield_from_parts(
-                    &(crate::movement::entry_from_source(entry)),
+                    &(bind_arrival_flags(entry)),
                 )
                 .ok()?,
             }

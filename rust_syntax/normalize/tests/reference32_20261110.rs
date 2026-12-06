@@ -1,10 +1,6 @@
-#[path = "support/schema239.rs"]
-mod schema239;
 #[path = "support/fresh_producer.rs"]
 mod fresh_producer;
-#[path = "support/epoch189.rs"]
-mod epoch189;
-use mtgish_ast::{canonical, corpus, ir::*, lower, migrate, mtg_types as source, validate};
+use mtgish_ast::{canonical, corpus, ir::*, lower, read_ir, mtg_types as source, validate};
 use serde_json::{json, Value};
 
 fn fixtures() -> impl Iterator<Item = &'static str> {
@@ -15,8 +11,6 @@ fn fixtures() -> impl Iterator<Item = &'static str> {
         .chain(include_str!("fixtures/reference_crew_history_20261110.ronl").lines())
 }
 fn canonical_abilities(mut value: Value) -> Value {
-    epoch189::tree(&mut value);
-    schema239::tree(&mut value);
     let abilities: Vec<Ability> = serde_json::from_value(value.clone()).unwrap();
     validate::abilities(&abilities).unwrap();
     canonical::abilities(&mut value).unwrap();
@@ -28,8 +22,8 @@ fn canonical_abilities(mut value: Value) -> Value {
 fn complete_reviewed_cards_match_explicit_semantic_repairs() {
     corpus::on_large_stack(|| {
         let expected: Value = serde_json::from_str(include_str!("fixtures/reference32_expected_20261110.json")).unwrap();
-        let nyla = migrate::read_json(include_str!("fixtures/nyla_reviewed_proposal_v180.json")).unwrap();
-        let mjolnir = migrate::read_json(include_str!("fixtures/mjolnir_reviewed_proposal_v180.json")).unwrap();
+        let nyla = read_ir(include_str!("fixtures/nyla_reviewed_proposal_expected.json")).unwrap();
+        let mjolnir = read_ir(include_str!("fixtures/mjolnir_reviewed_proposal_expected.json")).unwrap();
         let mut names = std::collections::BTreeSet::new();
         for line in fixtures() {
             let input: source::OracleCard = ron::from_str(line).unwrap();
@@ -54,39 +48,12 @@ fn complete_reviewed_cards_match_explicit_semantic_repairs() {
                 std::fs::write(format!("{dir}/{}.actual.json",card.name),serde_json::to_vec_pretty(&actual).unwrap()).unwrap();
                 std::fs::write(format!("{dir}/{}.expected.json",card.name),serde_json::to_vec_pretty(&want).unwrap()).unwrap();
             }
-            let baseline=if card.name=="Nyla, Shirshu Sleuth" {"nyla_reviewed_proposal_v180.json"} else {"reference32_expected_20261110.json"};
+            let baseline=if card.name=="Nyla, Shirshu Sleuth" {"nyla_reviewed_proposal_expected.json"} else {"reference32_expected_20261110.json"};
             fresh_producer::assert_named(baseline,&card.name,&want,&actual);
         }
         assert_eq!(names.len(),32);
     });
 }
-#[test]
-fn migration_preserves_saved_186_meaning_and_diagnoses_invalid_surveil_receipt() {
-    corpus::on_large_stack(|| {
-        let mut preserved = 0;
-        for line in include_str!("fixtures/reference32_before_v186.jsonl").lines() {
-            let mut original: Value = serde_json::from_str(line).unwrap();
-        epoch189::tree(&mut original); schema239::tree(&mut original);
-            let name = original["faces"][0]["name"].as_str().unwrap().to_owned();
-            if name == "Starving Revenant" {
-                let error = migrate::mapped_read_json(line).unwrap_err();
-                assert!(error.contains("did not surveil"),"{error}");
-                continue;
-            }
-            let mapped = migrate::mapped_read_json(line).unwrap_or_else(|error| panic!("{name}: {error}"));
-            assert_eq!(mapped.source_version,186);
-            epoch189::assert_origins(&serde_json::from_str(line).unwrap(), &mapped);
-            original["schema_version"]=json!(SCHEMA_VERSION);
-            for face in original["faces"].as_array_mut().unwrap() { face["schema_version"]=json!(SCHEMA_VERSION); }
-            assert_eq!(serde_json::to_value(&mapped.card).unwrap(),original,"{name}: migration changed saved meaning");
-            assert!(mapped.map.introduced.is_empty());
-            assert!(mapped.map.sites.values().all(|new|new.len() == 1));
-            preserved+=1;
-        }
-        assert_eq!(preserved,31);
-    });
-}
-
 fn source_card(name: &str) -> Card {
     let line = fixtures().find(|line| line.contains(&format!("Name: {name:?}"))).unwrap();
     lower::card(&ron::from_str::<source::OracleCard>(line).unwrap()).unwrap()
@@ -148,39 +115,6 @@ fn adjacent_cards_using_the_same_templates_preserve_all_other_operands() {
 }
 
 #[test]
-#[ignore = "explicit complete saved-186 corpus identity and binding-origin audit"]
-fn all_saved_186_records_preserve_meaning_or_diagnose_wrong_surveil_family() {
-    use std::io::BufRead;
-    corpus::on_large_stack(|| {
-        let path=std::env::var("REFERENCE_186_CORPUS").unwrap();
-        let input=std::io::BufReader::new(std::fs::File::open(path).unwrap());
-        let mut count=0;
-        let mut invalid=Vec::new();
-        for line in input.lines() {
-            let line=line.unwrap();let mut old:Value=serde_json::from_str(&line).unwrap();
-        epoch189::tree(&mut old); schema239::tree(&mut old);
-            match migrate::mapped_read_json(&line) {
-                Ok(mapped)=> {
-                    old["schema_version"]=json!(SCHEMA_VERSION);
-                    for face in old["faces"].as_array_mut().unwrap() {face["schema_version"]=json!(SCHEMA_VERSION);}
-                    assert_eq!(serde_json::to_value(&mapped.card).unwrap(),old);
-                    assert!(mapped.map.introduced.is_empty());
-                    assert!(mapped.map.sites.values().all(|new|new.len() == 1));
-                },
-                Err(error)=> {
-                    assert!(error.contains("did not surveil"),"{error}");
-                    invalid.push(old["faces"][0]["name"].as_str().unwrap().to_owned());
-                }
-            }
-            count+=1;
-        }
-        assert_eq!(count,33529);
-        assert_eq!(invalid,vec!["Starving Revenant"]);
-        println!("33528 saved186 records preserve exact meanings and origins;1 known invalid surveil receipt diagnosed");
-    });
-}
-
-#[test]
 fn a_private_look_also_supplies_the_observed_subset_to_a_later_optional_choice() {
     corpus::on_large_stack(|| {
         let source:source::OracleCard=ron::from_str(include_str!("fixtures/reference_look_choice_20261110.ronl").trim()).unwrap();
@@ -200,22 +134,5 @@ fn revealing_a_library_after_a_hand_does_not_replace_the_hand_receipt() {
         let expected:Value=serde_json::from_str(include_str!("fixtures/reference_two_observations_expected_20261110.json")).unwrap();
         assert_eq!(canonical_abilities(serde_json::to_value(&card.abilities).unwrap()),canonical_abilities(expected));
 
-    });
-}
-
-#[test]
-fn prepared_186_named_documents_use_the_same_explicit_epoch_migration() {
-    corpus::on_large_stack(|| {
-        let cases:Value=serde_json::from_str(include_str!("fixtures/workspaces-local-v6-schema186.json")).unwrap();
-        for case in cases.as_array().unwrap() {
-            let old=&case["document"];
-            let doc=mtgish_ast::human::document::Document::from_json(&serde_json::to_string(old).unwrap()).unwrap();
-            let current=serde_json::to_value(&doc).unwrap();
-            assert_eq!(current["card"]["schema_version"],json!(SCHEMA_VERSION));
-            assert_eq!(current["bindings"],old["bindings"]);
-            let mut expected=old["card"].clone();epoch189::tree(&mut expected); schema239::tree(&mut expected);expected["schema_version"]=json!(SCHEMA_VERSION);
-            for face in expected["faces"].as_array_mut().unwrap() {face["schema_version"]=json!(SCHEMA_VERSION);}
-            assert_eq!(current["card"],expected);
-        }
     });
 }

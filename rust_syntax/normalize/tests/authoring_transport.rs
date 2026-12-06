@@ -1,5 +1,3 @@
-#[path = "support/legacy_entries.rs"]
-mod legacy_entries;
 use mtgish_ast::{binding_map::SiteMap, canonical, human::document, ir::*};
 fn card(body: &str) -> String {
     format!("Card{{name:\"Mapped names\",properties:{{card_types:[Instant]}},abilities:[Spell{{do:[{body}]}}]}}")
@@ -197,9 +195,8 @@ fn captured_names_survive_hoisting_through_nested_and_future_scopes() {
 
 #[test]
 fn joined_branch_receipts_report_each_cloned_origin() {
-    let mut cases: Vec<serde_json::Value> =
+    let cases: Vec<serde_json::Value> =
         serde_json::from_str(include_str!("fixtures/canonical_join_results.json")).unwrap();
-    cases.iter_mut().for_each(legacy_entries::json);
     let mut value = cases[0]["a"].clone();
     value[0]["args"]["body"]["instructions"][0]["args"]["options"][1]["instructions"][0]["args"]
         ["result"] = serde_json::json!(11);

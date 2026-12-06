@@ -1,5 +1,3 @@
-#[path = "support/schema239.rs"]
-mod schema239;
 use mtgish_ast::{canonical, corpus, ir::*, mtg_types::OracleCard, unified, validate};
 use serde_json::{Map, Value};
 
@@ -25,7 +23,7 @@ fn chosen_player_definitions_are_cdas_and_curse_keeps_the_triggering_player() {
             let card = &lowered.card.faces[0];
             validate::card(card).unwrap();
             let wanted: Vec<Ability> =
-                serde_json::from_value(schema239::upgrade(expected[&card.name].clone())).unwrap();
+                serde_json::from_value(expected[&card.name].clone()).unwrap();
             assert_eq!(
                 normalized(&card.abilities),
                 normalized(&wanted),

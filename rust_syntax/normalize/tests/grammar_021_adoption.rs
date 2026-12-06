@@ -1,6 +1,4 @@
-use mtgish_ast::{corpus, migrate, mtg_types::OracleCard, unified, validate};
-#[path = "support/epoch189.rs"]
-mod epoch189;
+use mtgish_ast::{corpus, read_ir, mtg_types::OracleCard, unified, validate};
 use serde_json::Value;
 
 #[test]
@@ -31,8 +29,11 @@ fn all_published_021_amendment_operands_are_produced_and_validate() {
                         if group["id"] == "U0035" && face.name == "Thought Prison" {
                             let reference: mtgish_ast::ir::UnifiedCard = include_str!("fixtures/grammar_adoption_expected.jsonl")
                                 .lines()
-                                .find(|line| line.contains("\"name\": \"Thought Prison\""))
-                                .map(|line| migrate::read_json(line).unwrap())
+                                .find(|line| {
+                                    let record: Value = serde_json::from_str(line).unwrap();
+                                    record["faces"][0]["name"] == face.name
+                                })
+                                .map(|line| read_ir(line).unwrap())
                                 .unwrap();
                             let mut expected = serde_json::to_value(&reference.faces.iter().find(|f| f.name == face.name).unwrap().abilities).unwrap();
                             let mut actual = abilities.clone();
@@ -50,9 +51,8 @@ fn all_published_021_amendment_operands_are_produced_and_validate() {
                                 &actual[part.as_str().unwrap()]
                             };
                         }
-                        let mut expected = change["to"].clone();
-                        epoch189::play_fields_tree(&mut expected);
-                        if actual != &expected {
+                        let expected = &change["to"];
+                        if actual != expected {
                             errors.push(format!("{}: {} {:?}: {actual:?} != {:?}",
                                 face.name, group["id"], change["path"], expected));
                         }

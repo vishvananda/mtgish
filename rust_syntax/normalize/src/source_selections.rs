@@ -3,6 +3,7 @@
 use super::{
     ir::*,
     movement::{self, EntryState},
+    semantics::bind_arrival_flags,
     visit::{VisitorMut, WalkMut},
 };
 
@@ -185,7 +186,7 @@ pub(crate) fn move_cards(
     flags: Vec<Operand>,
     face_down: Option<FaceDownAs>,
 ) -> Operation {
-    let mut entry = movement::entry_from_source(&flags);
+    let mut entry = bind_arrival_flags(&flags);
     match entry.controller.take() {
         Some(EntryController::Player(player)) => destination = Destination::Battlefield(player),
         Some(EntryController::Owner) => destination = Destination::OwnersBattlefield,

@@ -1,9 +1,9 @@
 {
-  "schema_version": 189,
+  "schema_version": 240,
   "layout": "Card",
   "faces": [
     {
-      "schema_version": 189,
+      "schema_version": 240,
       "name": "Kogla and Yidaro",
       "characteristics": {
         "supertypes": [

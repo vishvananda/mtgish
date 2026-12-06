@@ -1,9 +1,5 @@
 #[path = "support/fresh_producer.rs"]
 mod fresh_producer;
-#[path = "support/epoch189.rs"]
-mod epoch189;
-#[path = "support/query_aliases.rs"]
-mod query_aliases;
 use mtgish_ast::{ir::*, mtg_types::OracleCard, unified, validate};
 use serde_json::{json, Value};
 
@@ -61,11 +57,6 @@ fn printed_query_families_validate_and_roundtrip() {
         assert!(lowered.diagnostics.is_empty(), "{:?}", lowered.diagnostics);
         validate::unified(&lowered.card).unwrap();
         unified::round_trip(&lowered.card).unwrap();
-        let mut value = serde_json::to_value(&lowered.card).unwrap();
-        query_aliases::battlefield(&mut value);
-        let canonical: UnifiedCard = serde_json::from_value(value).unwrap();
-        validate::unified(&canonical).unwrap();
-        unified::round_trip(&canonical).unwrap();
     }
 }
 
@@ -124,14 +115,6 @@ fn complete_producer_records_change_only_query_aliases_and_schema_stamps() {
     for (line, before) in source.into_iter().zip(before) {
         let source: OracleCard = ron::from_str(line).unwrap();
         let mut expected: Value = serde_json::from_str(before).unwrap();
-        epoch189::tree(&mut expected);
-        query_aliases::battlefield(&mut expected);
-        query_aliases::value_choices(&mut expected);
-        expected["schema_version"] = json!(SCHEMA_VERSION);
-        for face in expected["faces"].as_array_mut().unwrap() {
-            face["schema_version"] = json!(SCHEMA_VERSION);
-        }
-        query_aliases::movement_defaults(&mut expected);
         // The direct destroy choice filters indestructible after forming the
         // printed pool; the least-power calculation remains inside that pool.
         if expected["faces"][0]["name"] == "Drop of Honey" {

@@ -573,7 +573,9 @@
                       "kind": "Constant",
                       "args": 1
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -582,37 +584,63 @@
               "kind": "If",
               "args": {
                 "condition": {
-                  "kind": "Controls",
+                  "kind": "Compare",
                   "args": {
-                    "player": {
-                      "kind": "AbilityController"
-                    },
-                    "filter": {
-                      "kind": "AllOf",
-                      "args": [
-                        {
-                          "kind": "CardType",
-                          "args": "Creature"
-                        },
-                        {
-                          "kind": "Property",
-                          "args": {
-                            "property": "Power",
-                            "test": {
-                              "kind": "Compare",
-                              "args": {
-                                "comparison": "GreaterOrEqual",
-                                "value": {
-                                  "kind": "Constant",
-                                  "args": 4
+                    "left": {
+                      "kind": "CountObjects",
+                      "args": {
+                        "kind": "Zone",
+                        "args": {
+                          "scope": {
+                            "Players": {
+                              "zone": "Battlefield",
+                              "players": {
+                                "kind": "One",
+                                "args": {
+                                  "kind": "AbilityController"
                                 }
                               }
                             }
+                          },
+                          "kind": "Permanent",
+                          "filter": {
+                            "kind": "AllOf",
+                            "args": [
+                              {
+                                "kind": "CardType",
+                                "args": "Creature"
+                              },
+                              {
+                                "kind": "Property",
+                                "args": {
+                                  "property": "Power",
+                                  "test": {
+                                    "kind": "Compare",
+                                    "args": {
+                                      "comparison": "GreaterOrEqual",
+                                      "value": {
+                                        "kind": "Constant",
+                                        "args": 4
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            ]
                           }
                         }
-                      ]
+                      }
                     },
-                    "minimum": 1
+                    "test": {
+                      "kind": "Compare",
+                      "args": {
+                        "comparison": "GreaterOrEqual",
+                        "value": {
+                          "kind": "Constant",
+                          "args": 1
+                        }
+                      }
+                    }
                   }
                 },
                 "then": {
@@ -1357,16 +1385,42 @@
                   "kind": "AnyOf",
                   "args": [
                     {
-                      "kind": "Controls",
+                      "kind": "Compare",
                       "args": {
-                        "player": {
-                          "kind": "AbilityController"
+                        "left": {
+                          "kind": "CountObjects",
+                          "args": {
+                            "kind": "Zone",
+                            "args": {
+                              "scope": {
+                                "Players": {
+                                  "zone": "Battlefield",
+                                  "players": {
+                                    "kind": "One",
+                                    "args": {
+                                      "kind": "AbilityController"
+                                    }
+                                  }
+                                }
+                              },
+                              "kind": "Permanent",
+                              "filter": {
+                                "kind": "Subtype",
+                                "args": "Squirrel"
+                              }
+                            }
+                          }
                         },
-                        "filter": {
-                          "kind": "Subtype",
-                          "args": "Squirrel"
-                        },
-                        "minimum": 1
+                        "test": {
+                          "kind": "Compare",
+                          "args": {
+                            "comparison": "GreaterOrEqual",
+                            "value": {
+                              "kind": "Constant",
+                              "args": 1
+                            }
+                          }
+                        }
                       }
                     },
                     {
@@ -2450,7 +2504,9 @@
                         }
                       ]
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -2767,7 +2823,9 @@
                         "information": "CurrentOrLastKnown"
                       }
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -4074,7 +4132,9 @@
                             "operation": {
                               "kind": "ModifyEvent",
                               "args": {
-                                "change": "PreventDamage"
+                                "change": {
+                                  "PreventDamage": "All"
+                                }
                               }
                             }
                           }
@@ -4122,7 +4182,9 @@
                             "operation": {
                               "kind": "ModifyEvent",
                               "args": {
-                                "change": "PreventDamage"
+                                "change": {
+                                  "PreventDamage": "All"
+                                }
                               }
                             }
                           }
@@ -4225,7 +4287,9 @@
                       "kind": "Constant",
                       "args": 1
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -4499,7 +4563,9 @@
                                 "information": "CurrentOrLastKnown"
                               }
                             },
-                            "preventable": true
+                            "preventable": true,
+                            "rider": null,
+                            "additional": []
                           }
                         }
                       }
@@ -6153,7 +6219,9 @@
                                 }
                               }
                             },
-                            "preventable": true
+                            "preventable": true,
+                            "rider": null,
+                            "additional": []
                           }
                         }
                       }
@@ -6528,11 +6596,7 @@
         },
         "changes": [
           {
-            "kind": "CreatureTypes",
-            "args": {
-              "mode": "Set",
-              "types": "All"
-            }
+            "kind": "AllCreatureTypes"
           }
         ]
       }
@@ -6572,11 +6636,7 @@
         },
         "changes": [
           {
-            "kind": "CreatureTypes",
-            "args": {
-              "mode": "Set",
-              "types": "All"
-            }
+            "kind": "AllCreatureTypes"
           }
         ]
       }
@@ -6619,11 +6679,7 @@
         },
         "changes": [
           {
-            "kind": "CreatureTypes",
-            "args": {
-              "mode": "Set",
-              "types": "All"
-            }
+            "kind": "AllCreatureTypes"
           }
         ]
       }
@@ -6726,11 +6782,7 @@
                                   },
                                   "changes": [
                                     {
-                                      "kind": "CreatureTypes",
-                                      "args": {
-                                        "mode": "Set",
-                                        "types": "All"
-                                      }
+                                      "kind": "AllCreatureTypes"
                                     }
                                   ]
                                 }
@@ -7049,11 +7101,16 @@
                                 }
                               }
                             },
-                            "from": "Exile",
-                            "action": "Either",
                             "filter": {
                               "kind": "Any"
-                            }
+                            },
+                            "action": "Either",
+                            "origins": [
+                              "Exile"
+                            ],
+                            "terms": null,
+                            "cast_effects": null,
+                            "counter_payment": null
                           }
                         }
                       }
@@ -7660,11 +7717,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Phyrexian",
                               "Horror"
                             ]
@@ -8408,14 +8464,11 @@
                                 }
                               },
                               {
-                                "kind": "CreatureTypes",
+                                "kind": "Subtypes",
                                 "args": {
-                                  "mode": "Add",
-                                  "types": {
-                                    "Listed": [
-                                      "Angel"
-                                    ]
-                                  }
+                                  "Add": [
+                                    "Angel"
+                                  ]
                                 }
                               }
                             ]
@@ -8656,7 +8709,9 @@
                       "kind": "Constant",
                       "args": 4
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -9858,7 +9913,9 @@
                       "kind": "Constant",
                       "args": 5
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -10774,7 +10831,9 @@
                                 "aggregation": "Sum"
                               }
                             },
-                            "preventable": true
+                            "preventable": true,
+                            "rider": null,
+                            "additional": []
                           }
                         }
                       }
@@ -11548,16 +11607,18 @@
                               "kind": "ModifyEvent",
                               "args": {
                                 "change": {
-                                  "RedirectSomeDamage": [
-                                    {
-                                      "kind": "Constant",
-                                      "args": 1
-                                    },
-                                    {
+                                  "RedirectDamage": {
+                                    "recipients": {
                                       "kind": "Targets",
                                       "args": 0
+                                    },
+                                    "amount": {
+                                      "UpTo": {
+                                        "kind": "Constant",
+                                        "args": 1
+                                      }
                                     }
-                                  ]
+                                  }
                                 }
                               }
                             }

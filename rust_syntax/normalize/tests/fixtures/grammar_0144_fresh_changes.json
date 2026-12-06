@@ -91,7 +91,7 @@
       }
     ]
   },
-  "coin_policies_v185.jsonl": {
+  "coin_policies_expected.jsonl": {
     "Goblin Artisans": [
       {
         "path": "/faces/0/abilities/0/args/announcement/targets/0/filter/args/2/args/args/args",

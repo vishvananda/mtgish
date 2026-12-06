@@ -2,19 +2,20 @@ use mtgish_ast::corpus::{self, Manifest, Result};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
+fn read_document(path: &Path) -> Result<mtgish_ast::human::document::Document> {
+    let text = std::fs::read_to_string(path)?;
+    let input = mtgish_ast::json_input::wrapped_value(&text)?;
+    if input["card"]["schema_version"].as_u64() != Some(u64::from(mtgish_ast::ir::SCHEMA_VERSION)) {
+        return Err(format!("expected AST schema {}", mtgish_ast::ir::SCHEMA_VERSION).into());
+    }
+    Ok(mtgish_ast::human::document::Document::from_json(&text)?)
+}
+
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.as_slice() {
         [command,source,requests,report] if command=="compare-oracle-export" => {
             mtgish_ast::oracle_export::run(Path::new(source),Path::new(requests),Path::new(report))?;
-        }
-        [command,input] if command=="migrate-ir" => {
-            let card=mtgish_ast::migrate::read_json(&std::fs::read_to_string(input)?)?;
-            println!("{}",serde_json::to_string_pretty(&card)?);
-        }
-        [command,input] if command=="migrate-ir-mapped" => {
-            let mapped=mtgish_ast::migrate::mapped_read_json(&std::fs::read_to_string(input)?)?;
-            println!("{}",serde_json::to_string_pretty(&mapped)?);
         }
         [command,input,name] if command=="card-code" => {
             let source=corpus::read_cards(Path::new(input))?.into_iter().find(|c|corpus::Identity::of(c).is_ok_and(|id|id.names.iter().any(|n|n==name))).ok_or("card not found")?;
@@ -27,16 +28,12 @@ fn run() -> Result<()> {
         }
 
         [command,input] if command=="canonical-ir" => {
-            // The map addresses this exact input epoch. A migration needs its
-            // own site map; silently upgrading first would mislabel the origins.
-            let value=mtgish_ast::json_input::value(&std::fs::read_to_string(input)?)?.to_json();
-            let card:mtgish_ast::ir::UnifiedCard=serde_json::from_value(value.clone())?;
-            if serde_json::to_value(&card)?!=value {return Err("unknown or missing IR fields".into());}
+            let card=mtgish_ast::read_ir(&std::fs::read_to_string(input)?)?;
             let mapped=mtgish_ast::canonical::mapped_unified(&card)?;
             println!("{}",serde_json::to_string_pretty(&mapped)?);
         }
         [command,input,mapped] if command=="transport-card-document" => {
-            let document=mtgish_ast::human::document::Document::from_json(&std::fs::read_to_string(input)?)?;
+            let document=read_document(Path::new(input))?;
             let mapped=mtgish_ast::canonical::MappedCard::from_json(&std::fs::read_to_string(mapped)?)?;
             let transported=document.transport(&mapped.card,&mapped.map)?;
             println!("{}",serde_json::to_string_pretty(&transported)?);
@@ -51,7 +48,7 @@ fn run() -> Result<()> {
             println!("{}",serde_json::to_string_pretty(&document)?);
         }
         [command,input] if command=="format-card-document" => {
-            let document=mtgish_ast::human::document::Document::from_json(&std::fs::read_to_string(input)?)?;
+            let document=read_document(Path::new(input))?;
             print!("{}",document.write()?);
         }
 
@@ -177,7 +174,7 @@ fn run() -> Result<()> {
             }
             out.commit()?;
         }
-        _ => return Err("usage: ast compare-oracle-export <fresh-source.ronl> <requests.jsonl> <comparison.json>\n       ast migrate-ir-mapped <old-or-current.ir.json>\n       ast canonical-ir <card.ir.json>\n       ast transport-card-document <document.json> <mapped.json>\n       ast format-card-code <card.card>\n       ast read-card-document <card.card>\n       ast format-card-document <document.json>\n       ast migrate-ir <old-or-current.ir.json>\n       ast card-code <corpus.ronl> <card name>\n       ast read-card-code <card.card>\n       ast baseline <corpus.ronl> <manifest.json>\n       ast check-source <corpus.ronl> <manifest.json>\n       ast check <corpus.ronl> <report.json> [baseline.json]\n       ast pipeline-check <corpus.ronl> <report.json> [baseline.json]\n       ast pipeline-fixtures <corpus.ronl> <report.json> <subset.ronl>\n       ast pipeline-candidates <report.json> <source-enum> <candidates.json>\n       ast pipeline-record <corpus.ronl> <line> <intermediate.json>\n       ast pipeline-export <intermediate.json> <normalized.ronl>\n       ast export <corpus.ronl> <normalized.ronl>\n       ast export-ir-records <corpus.ronl> <records.jsonl>\n       ast export-unified <corpus.ronl> <unified.ronl>\n       ast primitive-draft <check-report> <source-type> <oracle.json> <drafts.json>\n       ast primitive-audit <check-report> <oracle.json>\n       ast render-back <corpus.ronl> <oracle.json> <reviewed.json>\n       ast pretty-source <corpus.ronl> <output.ron>".into()),
+        _ => return Err("usage: ast compare-oracle-export <fresh-source.ronl> <requests.jsonl> <comparison.json>\n       ast canonical-ir <card.ir.json>\n       ast transport-card-document <document.json> <mapped.json>\n       ast format-card-code <card.card>\n       ast read-card-document <card.card>\n       ast format-card-document <document.json>\n       ast card-code <corpus.ronl> <card name>\n       ast read-card-code <card.card>\n       ast baseline <corpus.ronl> <manifest.json>\n       ast check-source <corpus.ronl> <manifest.json>\n       ast check <corpus.ronl> <report.json> [baseline.json]\n       ast pipeline-check <corpus.ronl> <report.json> [baseline.json]\n       ast pipeline-fixtures <corpus.ronl> <report.json> <subset.ronl>\n       ast pipeline-candidates <report.json> <source-enum> <candidates.json>\n       ast pipeline-record <corpus.ronl> <line> <intermediate.json>\n       ast pipeline-export <intermediate.json> <normalized.ronl>\n       ast export <corpus.ronl> <normalized.ronl>\n       ast export-ir-records <corpus.ronl> <records.jsonl>\n       ast export-unified <corpus.ronl> <unified.ronl>\n       ast primitive-draft <check-report> <source-type> <oracle.json> <drafts.json>\n       ast primitive-audit <check-report> <oracle.json>\n       ast render-back <corpus.ronl> <oracle.json> <reviewed.json>\n       ast pretty-source <corpus.ronl> <output.ron>".into()),
     }
     Ok(())
 }

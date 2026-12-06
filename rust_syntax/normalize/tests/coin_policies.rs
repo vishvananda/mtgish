@@ -4,24 +4,24 @@ use mtgish_ast::{
     canonical, corpus,
     human::{self, document::Document},
     ir::*,
-    migrate, mtg_types, unified, validate,
+    read_ir, mtg_types, unified, validate,
 };
 use serde_json::{json, Value};
 
 #[test]
-fn authentic_coin_records_upgrade_to_exact_source_and_preserve_all_binding_origins() {
+fn source_coin_programs_match_captured_expectations() {
     corpus::on_large_stack(|| {
         let sources = include_str!("fixtures/coin_policies.ronl").lines();
-        let old = include_str!("fixtures/coin_policies_v185.jsonl").lines();
+        let old = include_str!("fixtures/coin_policies_expected.jsonl").lines();
         assert_eq!(sources.clone().count(), 76);
         for (source, old) in sources.zip(old) {
             let source: mtg_types::OracleCard = ron::from_str(source).unwrap();
             let before: Value = serde_json::from_str(old).unwrap();
-            let mapped = migrate::mapped_read_json(old)
+            let saved = read_ir(old)
                 .unwrap_or_else(|e| panic!("{}: {e}", before["faces"]));
             let fresh = unified::lower(&source);
             assert!(fresh.diagnostics.is_empty(), "{:?}", fresh.diagnostics);
-            let after = serde_json::to_value(&mapped.card).unwrap();
+            let after = serde_json::to_value(&saved).unwrap();
             let fresh_value = serde_json::to_value(&fresh.card).unwrap();
             let mut expected_source = after.clone();
             if fresh.card.faces[0].name == "Negative Zone Portal" {
@@ -48,13 +48,7 @@ fn authentic_coin_records_upgrade_to_exact_source_and_preserve_all_binding_origi
                 assert_eq!(fresh_value.pointer(path), Some(&scalar));
                 *expected_source.pointer_mut(path).unwrap() = scalar;
             }
-            fresh_producer::assert_matches("coin_policies_v185.jsonl", &expected_source, &fresh_value);
-            assert!(mapped.map.introduced.is_empty());
-            for (from, to) in mapped.map.sites {
-                for to in to {
-                    assert_eq!(before.pointer(&from), after.pointer(&to), "{from} -> {to}");
-                }
-            }
+            fresh_producer::assert_matches("coin_policies_expected.jsonl", &expected_source, &fresh_value);
             let text = human::write(&fresh.card).unwrap();
             let back = human::read(&text).unwrap();
             assert_eq!(
@@ -67,7 +61,7 @@ fn authentic_coin_records_upgrade_to_exact_source_and_preserve_all_binding_origi
 #[test]
 fn authentic_named_documents_retain_explicit_names_and_scope_keys() {
     corpus::on_large_stack(|| {
-        for old in include_str!("fixtures/coin_documents_v185.jsonl").lines() {
+        for old in include_str!("fixtures/coin_documents_expected.jsonl").lines() {
             let before: Value = serde_json::from_str(old).unwrap();
             let doc = Document::from_json(old).unwrap();
             assert_eq!(
@@ -136,40 +130,10 @@ fn repetition_is_finite_or_has_a_named_stop_and_counts_are_nonnegative() {
             );
         }
     }
-    let old: Value = serde_json::from_str(
-        include_str!("fixtures/coin_policies_v185.jsonl")
-            .lines()
-            .next()
-            .unwrap(),
-    )
-    .unwrap();
-    let mut c = serde_json::to_value(card(Operation::FlipCoin {
-        player: PlayerRef::AbilityController,
-        protocol: CoinProtocol::Called,
-    }))
-    .unwrap();
-    c["schema_version"] = old["schema_version"].clone();
-    c["faces"][0]["schema_version"] = old["schema_version"].clone();
-    for (times, each) in [
-        (
-            json!({"kind":"Constant","args":1}),
-            json!({"kind":"One","args":{"kind":"Source"}}),
-        ),
-        (Value::Null, Value::Null),
-    ] {
-        c["faces"][0]["abilities"][0]["args"]["body"]["instructions"][0]["args"]["operation"] = json!({"kind":"CoinFlips","args":{"actor":{"kind":"All"},"times":times,"each":each,"until_lost":false,"may_stop":false,"called":false}});
-        let expected = if times.is_null() {
-            "finite extent or an explicit stop"
-        } else {
-            "both a count and per-object extent"
-        };
-        let error = migrate::read_json(&c.to_string()).unwrap_err();
-        assert!(error.contains(expected), "{error}");
-    }
 }
 
 #[test]
-fn scoped_legacy_observations_do_not_confuse_reused_ids_or_future_flips() {
+fn explicit_coin_protocol_survives_scoped_face_observations() {
     let mut c = card(Operation::FlipCoin {
         player: PlayerRef::AbilityController,
         protocol: CoinProtocol::Called,
@@ -196,40 +160,6 @@ fn scoped_legacy_observations_do_not_confuse_reused_ids_or_future_flips() {
     // even with a face observation that the current backend cannot supply.
     let current = human::read(&human::write(&c).unwrap()).unwrap();
     assert!(format!("{current:?}").contains("protocol: Called"));
-    let mut old = serde_json::to_value(&c).unwrap();
-    old["schema_version"] = json!(185);
-    old["faces"][0]["schema_version"] = json!(185);
-    for ability in old["faces"][0]["abilities"].as_array_mut().unwrap() {
-        ability["args"]["body"]["instructions"][0]["args"]["operation"]["args"]
-            .as_object_mut()
-            .unwrap()
-            .remove("protocol");
-    }
-    let upgraded = migrate::read_json(&old.to_string()).unwrap();
-    let operation = |i: usize| match &upgraded.faces[0].abilities[i] {
-        Ability::Spell { body, .. } => &body.instructions[0],
-        _ => panic!(),
-    };
-    assert!(matches!(
-        operation(0),
-        Instruction::Effect {
-            operation: Operation::FlipCoin {
-                protocol: CoinProtocol::Uncalled,
-                ..
-            },
-            ..
-        }
-    ));
-    assert!(matches!(
-        operation(1),
-        Instruction::Effect {
-            operation: Operation::FlipCoin {
-                protocol: CoinProtocol::Called,
-                ..
-            },
-            ..
-        }
-    ));
 }
 
 

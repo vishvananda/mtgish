@@ -18,7 +18,7 @@
         "intervening_if": {
           "kind": "RingBearerChosen",
           "args": {
-            "kind": "All",
+            "kind": "AllOf",
             "args": [
               {
                 "kind": "Not",
@@ -257,7 +257,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "Not",
@@ -330,10 +330,10 @@
               }
             },
             "spells": {
-              "kind": "All",
+              "kind": "AllOf",
               "args": [
                 {
-                  "kind": "Either",
+                  "kind": "AnyOf",
                   "args": [
                     {
                       "kind": "CardType",
@@ -346,7 +346,7 @@
                   ]
                 },
                 {
-                  "kind": "All",
+                  "kind": "AllOf",
                   "args": [
                     {
                       "kind": "OnStack",
@@ -371,36 +371,62 @@
           }
         },
         "intervening_if": {
-          "kind": "Controls",
+          "kind": "Compare",
           "args": {
-            "player": {
-              "kind": "AbilityController"
-            },
-            "filter": {
-              "kind": "All",
-              "args": [
-                {
-                  "kind": "CardType",
-                  "args": "Creature"
-                },
-                {
-                  "kind": "Not",
-                  "args": {
-                    "kind": "SameObject",
-                    "args": {
-                      "kind": "Source"
+            "left": {
+              "kind": "CountObjects",
+              "args": {
+                "kind": "Zone",
+                "args": {
+                  "scope": {
+                    "Players": {
+                      "zone": "Battlefield",
+                      "players": {
+                        "kind": "One",
+                        "args": {
+                          "kind": "AbilityController"
+                        }
+                      }
                     }
-                  }
-                },
-                {
-                  "kind": "TargetableBy",
-                  "args": {
-                    "kind": "EventSubject"
+                  },
+                  "kind": "Permanent",
+                  "filter": {
+                    "kind": "AllOf",
+                    "args": [
+                      {
+                        "kind": "CardType",
+                        "args": "Creature"
+                      },
+                      {
+                        "kind": "Not",
+                        "args": {
+                          "kind": "SameObject",
+                          "args": {
+                            "kind": "Source"
+                          }
+                        }
+                      },
+                      {
+                        "kind": "TargetableBy",
+                        "args": {
+                          "kind": "EventSubject"
+                        }
+                      }
+                    ]
                   }
                 }
-              ]
+              }
             },
-            "minimum": 1
+            "test": {
+              "kind": "Compare",
+              "args": {
+                "comparison": "GreaterOrEqual",
+                "value": {
+                  "kind": "Constant",
+                  "args": 1
+                }
+              }
+            }
           }
         },
         "limits": {
@@ -431,7 +457,7 @@
                         },
                         "kind": "Permanent",
                         "filter": {
-                          "kind": "All",
+                          "kind": "AllOf",
                           "args": [
                             {
                               "kind": "CardType",
@@ -559,7 +585,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "Not",
@@ -571,7 +597,7 @@
                     }
                   },
                   {
-                    "kind": "All",
+                    "kind": "AllOf",
                     "args": [
                       {
                         "kind": "CardType",
@@ -841,7 +867,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "CardType",
@@ -909,7 +935,9 @@
                       "kind": "BoundValue",
                       "args": 10000
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -1011,7 +1039,7 @@
                                             },
                                             "kind": "Permanent",
                                             "filter": {
-                                              "kind": "All",
+                                              "kind": "AllOf",
                                               "args": [
                                                 {
                                                   "kind": "Not",
@@ -1133,7 +1161,7 @@
                             },
                             "kind": "Permanent",
                             "filter": {
-                              "kind": "All",
+                              "kind": "AllOf",
                               "args": [
                                 {
                                   "kind": "CardType",
@@ -1313,7 +1341,7 @@
               },
               "kind": "Permanent",
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -1351,16 +1379,42 @@
       "kind": "Conditional",
       "args": {
         "condition": {
-          "kind": "Controls",
+          "kind": "Compare",
           "args": {
-            "player": {
-              "kind": "AbilityController"
+            "left": {
+              "kind": "CountObjects",
+              "args": {
+                "kind": "Zone",
+                "args": {
+                  "scope": {
+                    "Players": {
+                      "zone": "Battlefield",
+                      "players": {
+                        "kind": "One",
+                        "args": {
+                          "kind": "AbilityController"
+                        }
+                      }
+                    }
+                  },
+                  "kind": "Permanent",
+                  "filter": {
+                    "kind": "CardType",
+                    "args": "Creature"
+                  }
+                }
+              }
             },
-            "filter": {
-              "kind": "CardType",
-              "args": "Creature"
-            },
-            "minimum": 1
+            "test": {
+              "kind": "Compare",
+              "args": {
+                "comparison": "GreaterOrEqual",
+                "value": {
+                  "kind": "Constant",
+                  "args": 1
+                }
+              }
+            }
           }
         },
         "then": [
@@ -1378,7 +1432,7 @@
                       },
                       "recipients": {
                         "Objects": {
-                          "kind": "All",
+                          "kind": "AllOf",
                           "args": [
                             {
                               "kind": "CardType",
@@ -1468,7 +1522,7 @@
               },
               "kind": "Permanent",
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -1477,7 +1531,7 @@
                   {
                     "kind": "HasAttached",
                     "args": {
-                      "kind": "All",
+                      "kind": "AllOf",
                       "args": [
                         {
                           "kind": "Subtype",
@@ -1561,7 +1615,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "Subtype",
@@ -1682,11 +1736,11 @@
           "kind": "Triggered",
           "args": {
             "event": {
-              "Either": [
+              "AnyOf": [
                 {
                   "ZoneChange": {
                     "objects": {
-                      "kind": "All",
+                      "kind": "AllOf",
                       "args": [
                         {
                           "kind": "CardType",
@@ -1826,7 +1880,7 @@
                         },
                         "kind": "Permanent",
                         "filter": {
-                          "kind": "All",
+                          "kind": "AllOf",
                           "args": [
                             {
                               "kind": "Not",
@@ -2167,7 +2221,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "CardType",
@@ -2209,7 +2263,9 @@
                       "kind": "BoundValue",
                       "args": 10000
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -2254,7 +2310,7 @@
               },
               "kind": "Permanent",
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "Subtype",
@@ -2309,7 +2365,7 @@
         "event": {
           "ZoneChange": {
             "objects": {
-              "kind": "All",
+              "kind": "AllOf",
               "args": [
                 {
                   "kind": "Not",
@@ -2321,7 +2377,7 @@
                   }
                 },
                 {
-                  "kind": "All",
+                  "kind": "AllOf",
                   "args": [
                     {
                       "kind": "Not",
@@ -2455,10 +2511,12 @@
                                     },
                                     "exceptions": [
                                       {
-                                        "kind": "AddCreatureTypes",
-                                        "args": [
-                                          "Spirit"
-                                        ]
+                                        "kind": "Subtypes",
+                                        "args": {
+                                          "Add": [
+                                            "Spirit"
+                                          ]
+                                        }
                                       },
                                       {
                                         "kind": "AddAbilities",
@@ -2704,7 +2762,7 @@
         "event": {
           "ZoneChange": {
             "objects": {
-              "kind": "All",
+              "kind": "AllOf",
               "args": [
                 {
                   "kind": "Not",
@@ -2716,7 +2774,7 @@
                   }
                 },
                 {
-                  "kind": "All",
+                  "kind": "AllOf",
                   "args": [
                     {
                       "kind": "CardType",
@@ -2735,10 +2793,15 @@
                       "kind": "Property",
                       "args": {
                         "property": "Power",
-                        "comparison": "LessOrEqual",
-                        "value": {
-                          "kind": "Constant",
-                          "args": 2
+                        "test": {
+                          "kind": "Compare",
+                          "args": {
+                            "comparison": "LessOrEqual",
+                            "value": {
+                              "kind": "Constant",
+                              "args": 2
+                            }
+                          }
                         }
                       }
                     }
@@ -2956,7 +3019,7 @@
                               },
                               "kind": "Permanent",
                               "filter": {
-                                "kind": "All",
+                                "kind": "AllOf",
                                 "args": [
                                   {
                                     "kind": "Subtype",
@@ -3015,7 +3078,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "Subtype",
@@ -3035,7 +3098,9 @@
                         }
                       }
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -3065,7 +3130,7 @@
                               },
                               "kind": "Permanent",
                               "filter": {
-                                "kind": "All",
+                                "kind": "AllOf",
                                 "args": [
                                   {
                                     "kind": "Subtype",
@@ -3157,7 +3222,7 @@
                               },
                               "kind": "Permanent",
                               "filter": {
-                                "kind": "All",
+                                "kind": "AllOf",
                                 "args": [
                                   {
                                     "kind": "Subtype",
@@ -3200,7 +3265,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "Subtype",
@@ -3373,7 +3438,7 @@
         "event": {
           "ZoneChange": {
             "objects": {
-              "kind": "All",
+              "kind": "AllOf",
               "args": [
                 {
                   "kind": "CardType",
@@ -3623,7 +3688,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "Subtype",
@@ -3926,7 +3991,7 @@
                             },
                             "kind": "Permanent",
                             "filter": {
-                              "kind": "All",
+                              "kind": "AllOf",
                               "args": [
                                 {
                                   "kind": "CardType",
@@ -4160,7 +4225,7 @@
                                                   },
                                                   "kind": "Permanent",
                                                   "filter": {
-                                                    "kind": "All",
+                                                    "kind": "AllOf",
                                                     "args": [
                                                       {
                                                         "kind": "CardType",
@@ -4340,7 +4405,7 @@
                             },
                             "kind": "Permanent",
                             "filter": {
-                              "kind": "All",
+                              "kind": "AllOf",
                               "args": [
                                 {
                                   "kind": "CardType",
@@ -4511,7 +4576,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "Subtype",
@@ -4560,7 +4625,7 @@
                           }
                         },
                         "filter": {
-                          "kind": "All",
+                          "kind": "AllOf",
                           "args": [
                             {
                               "kind": "OwnedBy",
@@ -4723,10 +4788,8 @@
                     "from": "Top"
                   }
                 },
-                "from": "Library",
-                "action": "CastSpell",
                 "filter": {
-                  "kind": "Either",
+                  "kind": "AnyOf",
                   "args": [
                     {
                       "kind": "Subtype",
@@ -4745,7 +4808,14 @@
                       "args": "Wizard"
                     }
                   ]
-                }
+                },
+                "action": "CastSpell",
+                "origins": [
+                  "Library"
+                ],
+                "terms": null,
+                "cast_effects": null,
+                "counter_payment": null
               }
             }
           }
@@ -4800,7 +4870,7 @@
                         },
                         "kind": "Permanent",
                         "filter": {
-                          "kind": "All",
+                          "kind": "AllOf",
                           "args": [
                             {
                               "kind": "CardType",
@@ -4935,7 +5005,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "Subtype",
@@ -5011,7 +5081,7 @@
         "event": {
           "ZoneChange": {
             "objects": {
-              "kind": "All",
+              "kind": "AllOf",
               "args": [
                 {
                   "kind": "Not",
@@ -5023,7 +5093,7 @@
                   }
                 },
                 {
-                  "kind": "All",
+                  "kind": "AllOf",
                   "args": [
                     {
                       "kind": "Subtype",
@@ -5178,7 +5248,9 @@
                       "kind": "BoundValue",
                       "args": 10000
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -5244,7 +5316,7 @@
           }
         },
         "intervening_if": {
-          "kind": "All",
+          "kind": "AllOf",
           "args": [
             {
               "kind": "ObjectMatches",
@@ -5287,7 +5359,7 @@
                       },
                       "kind": "Card",
                       "filter": {
-                        "kind": "Either",
+                        "kind": "AnyOf",
                         "args": [
                           {
                             "kind": "Subtype",
@@ -5302,10 +5374,15 @@
                     }
                   }
                 },
-                "comparison": "GreaterOrEqual",
-                "right": {
-                  "kind": "Constant",
-                  "args": 3
+                "test": {
+                  "kind": "Compare",
+                  "args": {
+                    "comparison": "GreaterOrEqual",
+                    "value": {
+                      "kind": "Constant",
+                      "args": 3
+                    }
+                  }
                 }
               }
             }
@@ -5424,7 +5501,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "Subtype",
@@ -5513,7 +5590,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "Subtype",
@@ -5871,7 +5948,9 @@
                                     "operation": {
                                       "kind": "ModifyEvent",
                                       "args": {
-                                        "change": "PreventDamage"
+                                        "change": {
+                                          "PreventDamage": "All"
+                                        }
                                       }
                                     }
                                   }
@@ -5975,7 +6054,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -6060,7 +6139,7 @@
                   },
                   "kind": "Permanent",
                   "filter": {
-                    "kind": "All",
+                    "kind": "AllOf",
                     "args": [
                       {
                         "kind": "Any"
@@ -6255,7 +6334,7 @@
                   },
                   "kind": "Card",
                   "filter": {
-                    "kind": "Either",
+                    "kind": "AnyOf",
                     "args": [
                       {
                         "kind": "CardType",
@@ -6286,10 +6365,15 @@
                 }
               }
             },
-            "comparison": "GreaterOrEqual",
-            "right": {
-              "kind": "Constant",
-              "args": 8
+            "test": {
+              "kind": "Compare",
+              "args": {
+                "comparison": "GreaterOrEqual",
+                "value": {
+                  "kind": "Constant",
+                  "args": 8
+                }
+              }
             }
           }
         },
@@ -6778,7 +6862,7 @@
                               },
                               "kind": "Permanent",
                               "filter": {
-                                "kind": "All",
+                                "kind": "AllOf",
                                 "args": [
                                   {
                                     "kind": "CardType",
@@ -6984,7 +7068,7 @@
                           },
                           "kind": "Card",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "HasActivatedAbility",
@@ -7031,7 +7115,9 @@
                       "kind": "BoundValue",
                       "args": 10000
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }

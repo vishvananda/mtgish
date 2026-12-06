@@ -1,5 +1,3 @@
-#[path = "support/legacy_entries.rs"]
-mod legacy_entries;
 use mtgish_ast::{canonical, ir::Ability, validate};
 use serde_json::{json, Value};
 fn valid(v: &Value) -> bool {
@@ -16,9 +14,8 @@ fn normalized(mut v: Value) -> Value {
     v
 }
 fn cases() -> Vec<Value> {
-    let mut cases: Value =
+    let cases: Value =
         serde_json::from_str(include_str!("fixtures/canonical_join_results.json")).unwrap();
-    legacy_entries::json(&mut cases);
     serde_json::from_value(cases).unwrap()
 }
 #[test]

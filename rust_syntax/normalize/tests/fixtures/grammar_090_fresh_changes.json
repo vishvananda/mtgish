@@ -1,5 +1,5 @@
 {
-  "mode_policies_v183.jsonl": {
+  "mode_policies_expected.jsonl": {
     "Spectral Shift": [
       {
         "path": "/faces/0/abilities/0/args/paid/args/announcement/modes/options/0/announcement/modes/options/0/body/instructions/0/args/operation/args/terms/ordered",

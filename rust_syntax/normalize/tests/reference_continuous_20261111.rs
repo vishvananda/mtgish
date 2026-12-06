@@ -1,5 +1,3 @@
-#[path = "support/schema239.rs"]
-mod schema239;
 #[path = "support/fresh_producer.rs"]
 mod fresh_producer;
 use mtgish_ast::{canonical, corpus, ir::Ability, mtg_types::OracleCard, unified, validate};
@@ -27,7 +25,7 @@ fn four_repairs_and_four_controls_preserve_complete_programs() {
             let card = &result.card.faces[0];
             validate::card(card).unwrap();
             let wanted: Vec<Ability> =
-                serde_json::from_value(schema239::upgrade(expected[&card.name].clone())).unwrap();
+                serde_json::from_value(expected[&card.name].clone()).unwrap();
             assert_eq!(
                 normalized(&card.abilities),
                 normalized(&wanted),
@@ -61,8 +59,7 @@ fn discarded_source_shuffle_uses_exact_cost_output_and_keeps_absent_branch() {
         let result = unified::lower(&source);
         assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
         validate::unified(&result.card).unwrap();
-        // Preserve the frozen189 fixture and use its explicit typed migration.
-        let expected = mtgish_ast::migrate::read_json(include_str!(
+        let expected = mtgish_ast::read_ir(include_str!(
             "fixtures/reference_kogla_20261111_expected.json"
         ))
         .unwrap();
@@ -102,7 +99,7 @@ fn resolution_discards_keep_the_existing_action_receipt() {
             assert!(lowered.diagnostics.is_empty(), "{:?}", lowered.diagnostics);
             let card = &lowered.card.faces[0];
             let wanted: Vec<Ability> =
-                serde_json::from_value(schema239::upgrade(expected[&card.name].clone())).unwrap();
+                serde_json::from_value(expected[&card.name].clone()).unwrap();
             assert_eq!(
                 normalized(&card.abilities),
                 normalized(&wanted),

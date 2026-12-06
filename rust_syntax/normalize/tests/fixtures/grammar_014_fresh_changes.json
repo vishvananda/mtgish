@@ -8,7 +8,7 @@
       }
     ]
   },
-  "entry_internals_v181.jsonl": {
+  "entry_internals_expected.jsonl": {
     "Illithid Harvester": [
       {
         "path": "/faces/1/abilities/0/args/body/instructions/1/args/operation/args/evaluation",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "keyword_payloads_v182.jsonl": {
+  "keyword_payloads_expected.jsonl": {
     "Carry Away": [
       {
         "path": "/faces/0/abilities/1/args/body/instructions/0/args/operation/args/action/Unattach/object/kind",
@@ -35,7 +35,7 @@
       }
     ]
   },
-  "mode_policies_v183.jsonl": {
+  "mode_policies_expected.jsonl": {
     "Blinding Beam": [
       {
         "path": "/faces/0/abilities/0/args/paid/args/announcement/modes/options/1/body/instructions/0/args/operation/args/evaluation",
@@ -49,7 +49,7 @@
       }
     ]
   },
-  "movement_destinations_v185.jsonl": {
+  "movement_destinations_expected.jsonl": {
     "Abduction": [
       {
         "path": "/faces/0/abilities/1/args/body/instructions/0/args/operation/args/objects/args/kind",

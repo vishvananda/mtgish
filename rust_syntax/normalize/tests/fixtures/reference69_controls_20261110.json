@@ -15,16 +15,42 @@
                 "kind": "Conditional",
                 "args": {
                   "condition": {
-                    "kind": "Controls",
+                    "kind": "Compare",
                     "args": {
-                      "player": {
-                        "kind": "AbilityController"
+                      "left": {
+                        "kind": "CountObjects",
+                        "args": {
+                          "kind": "Zone",
+                          "args": {
+                            "scope": {
+                              "Players": {
+                                "zone": "Battlefield",
+                                "players": {
+                                  "kind": "One",
+                                  "args": {
+                                    "kind": "AbilityController"
+                                  }
+                                }
+                              }
+                            },
+                            "kind": "Permanent",
+                            "filter": {
+                              "kind": "State",
+                              "args": "Commander"
+                            }
+                          }
+                        }
                       },
-                      "filter": {
-                        "kind": "State",
-                        "args": "Commander"
-                      },
-                      "minimum": 1
+                      "test": {
+                        "kind": "Compare",
+                        "args": {
+                          "comparison": "GreaterOrEqual",
+                          "value": {
+                            "kind": "Constant",
+                            "args": 1
+                          }
+                        }
+                      }
                     }
                   },
                   "then": {
@@ -384,14 +410,11 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Add",
-                          "types": {
-                            "Listed": [
-                              "Blinkmoth"
-                            ]
-                          }
+                          "Add": [
+                            "Blinkmoth"
+                          ]
                         }
                       },
                       {
@@ -723,7 +746,9 @@
                       "kind": "Constant",
                       "args": 2
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -814,7 +839,9 @@
                       "kind": "Constant",
                       "args": 2
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -955,11 +982,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Atog"
                             ]
                           }
@@ -1469,14 +1495,11 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Add",
-                          "types": {
-                            "Listed": [
-                              "Golem"
-                            ]
-                          }
+                          "Add": [
+                            "Golem"
+                          ]
                         }
                       },
                       {
@@ -1900,11 +1923,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Giant"
                             ]
                           }
@@ -3720,11 +3742,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Spirit"
                             ]
                           }
@@ -4055,11 +4076,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Treefolk"
                             ]
                           }

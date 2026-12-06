@@ -1,10 +1,6 @@
-#[path = "support/schema239.rs"]
-mod schema239;
 #[path = "support/fresh_producer.rs"]
 mod fresh_producer;
-#[path = "support/epoch189.rs"]
-mod epoch189;
-use mtgish_ast::{canonical, corpus, ir::*, migrate, mtg_types as source, unified, validate};
+use mtgish_ast::{canonical, corpus, ir::*, mtg_types as source, unified, validate};
 use serde_json::{json, Value};
 
 fn cards() -> Vec<Card> {
@@ -15,7 +11,6 @@ fn cards() -> Vec<Card> {
 }
 fn card(name: &str) -> Card { cards().into_iter().find(|c| c.name == name).unwrap() }
 fn canonical_abilities(mut value: Value) -> Value {
-    schema239::tree(&mut value);
     let abilities: Vec<Ability> = serde_json::from_value(value.clone()).unwrap();
     validate::abilities(&abilities).unwrap();
     canonical::abilities(&mut value).unwrap();
@@ -139,24 +134,6 @@ fn dual_exile_origins_have_one_ability_and_one_simultaneous_batch() {
         }
     });
 }
-#[test]
-fn saved187_meaning_and_origins_stay_exact_instead_of_silently_repairing_old_cards() {
-    corpus::on_large_stack(|| {
-        let mut count=0;
-        for line in include_str!("fixtures/reference69_before_v187.jsonl").lines() {
-            let mut old:Value=serde_json::from_str(line).unwrap();
-        epoch189::tree(&mut old); schema239::tree(&mut old);
-            let mapped=migrate::mapped_read_json(line).unwrap();assert_eq!(mapped.source_version,187);epoch189::assert_origins(&serde_json::from_str(line).unwrap(), &mapped);
-            old["schema_version"]=json!(SCHEMA_VERSION);
-            for face in old["faces"].as_array_mut().unwrap() {face["schema_version"]=json!(SCHEMA_VERSION);}
-            assert_eq!(serde_json::to_value(mapped.card).unwrap(),old);
-            assert!(mapped.map.introduced.is_empty());
-            assert!(mapped.map.sites.values().all(|new|new.len()==1));count+=1;
-        }
-        assert_eq!(count,69);
-    });
-}
-
 #[test]
 fn optional_modes_retained_subtypes_actual_counter_outcomes_and_forward_enchant_controls_stay_exact() {
     corpus::on_large_stack(|| {

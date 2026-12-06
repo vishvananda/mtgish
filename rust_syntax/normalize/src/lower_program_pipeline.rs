@@ -727,35 +727,48 @@ impl Context {
                     B::Escalate(cost) => Some(self.proposal().cost(cost)?),
                     _ => None,
                 };
-                self.modes = Some(
-                    crate::mode_policies::LegacyModeSelection {
-                        unchosen,
+                let mechanism = match bounds {
+                    B::Implied | B::Either(_) => ModeMechanism::Implied,
+                    B::Chooser(players) => ModeMechanism::Announced {
+                        chooser: ModeChooser::OneOf(self.proposal().players(players)?),
+                        method: ModePicking::PlayerChoice,
+                    },
+                    B::Random => ModeMechanism::Announced {
+                        chooser: ModeChooser::Controller,
+                        method: ModePicking::Random,
+                    },
+                    _ => ModeMechanism::Announced {
+                        chooser: ModeChooser::Controller,
+                        method: ModePicking::PlayerChoice,
+                    },
+                };
+                self.modes = Some(ModeSelection {
+                    count: ModeCount { minimum, maximum },
+                    options: modes,
+                    rules: ModeRules {
+                        repetition: if repeat { ModeRepetition::MayRepeat } else { ModeRepetition::OnceEach },
+                        availability: unchosen.map_or(ModeAvailability::Any, ModeAvailability::Unchosen),
                         surcharge,
-                        distinct_targets: matches!(
+                        targets: if matches!(
                             bounds,
-                            B::DifferentTargets
-                                | B::ExactlyDifferentTargets(_)
-                                | B::MayDifferentTargets(_)
-                        ),
-                        chooser: match bounds {
-                            B::Chooser(players) => Some(self.proposal().players(players)?),
-                            _ => None,
+                            B::DifferentTargets | B::ExactlyDifferentTargets(_) | B::MayDifferentTargets(_)
+                        ) {
+                            ModeTargetPolicy::Distinct
+                        } else {
+                            ModeTargetPolicy::MayShare
                         },
-                        random: matches!(bounds, B::Random),
-                        budget: match bounds {
-                            B::Budget(n) => Some(self.proposal().pipeline_quantity(n)?),
-                            _ => None,
+                        acceptance: if matches!(bounds, B::MayDifferentTargets(_)) {
+                            ModeAcceptance::MayDecline
+                        } else {
+                            ModeAcceptance::Required
                         },
-                        may_decline: matches!(bounds, B::MayDifferentTargets(_)),
-                        minimum,
-                        maximum,
-                        repeat,
-                        modes,
-                        implied: matches!(bounds, B::Implied | B::Either(_)),
-                    }
-                    .current()
-                    .map_err(|e| invalid(&e))?,
-                );
+                    },
+                    mechanism,
+                    budget: match bounds {
+                        B::Budget(n) => Some(self.proposal().pipeline_quantity(n)?),
+                        _ => None,
+                    },
+                });
                 return Ok(Program::empty());
             }
         };

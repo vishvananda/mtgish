@@ -3,24 +3,24 @@ mod fresh_producer;
 use mtgish_ast::{
     canonical, corpus,
     human::{self, document::Document},
-    migrate, mtg_types, unified,
+    read_ir, mtg_types, unified,
 };
 use serde_json::Value;
 
 #[test]
-fn authentic_movement_records_upgrade_to_exact_source_and_preserve_all_binding_origins() {
+fn source_movement_matches_captured_expectations() {
     corpus::on_large_stack(|| {
         let sources = include_str!("fixtures/movement_destinations.ronl").lines();
-        let old = include_str!("fixtures/movement_destinations_v185.jsonl").lines();
+        let old = include_str!("fixtures/movement_destinations_expected.jsonl").lines();
         assert_eq!(sources.clone().count(), 87);
         for (source, old) in sources.zip(old) {
             let source: mtg_types::OracleCard = ron::from_str(source).unwrap();
             let before: Value = serde_json::from_str(old).unwrap();
-            let mapped = migrate::mapped_read_json(old)
+            let saved = read_ir(old)
                 .unwrap_or_else(|e| panic!("{}: {e}", before["faces"]));
             let fresh = unified::lower(&source);
             assert!(fresh.diagnostics.is_empty(), "{:?}", fresh.diagnostics);
-            let after = serde_json::to_value(&mapped.card).unwrap();
+            let after = serde_json::to_value(&saved).unwrap();
             let mut historical_source = serde_json::to_value(&fresh.card).unwrap();
             if fresh.card.faces[0].name == "Takklemaggot" {
                 // Schema188 fixes the newly produced card's inverse enchant
@@ -40,13 +40,7 @@ fn authentic_movement_records_upgrade_to_exact_source_and_preserve_all_binding_o
                 }
                 assert_eq!(original_relation(&mut historical_source), 1);
             }
-            fresh_producer::assert_matches("movement_destinations_v185.jsonl", &after, &historical_source);
-            assert!(mapped.map.introduced.is_empty());
-            for (from, to) in mapped.map.sites {
-                for to in to {
-                    assert_eq!(before.pointer(&from), after.pointer(&to), "{from} -> {to}");
-                }
-            }
+            fresh_producer::assert_matches("movement_destinations_expected.jsonl", &after, &historical_source);
             let text = human::write(&fresh.card).unwrap();
             let back = human::read(&text).unwrap();
             assert_eq!(
@@ -59,7 +53,7 @@ fn authentic_movement_records_upgrade_to_exact_source_and_preserve_all_binding_o
 #[test]
 fn authentic_named_documents_retain_explicit_names_and_scope_keys() {
     corpus::on_large_stack(|| {
-        for old in include_str!("fixtures/movement_documents_v185.jsonl").lines() {
+        for old in include_str!("fixtures/movement_documents_expected.jsonl").lines() {
             let before: Value = serde_json::from_str(old).unwrap();
             let doc = Document::from_json(old).unwrap();
             assert_eq!(
@@ -81,14 +75,14 @@ fn authentic_named_documents_retain_explicit_names_and_scope_keys() {
 #[test]
 fn an_unannounced_player_cannot_hide_in_a_hand_destination() {
     let mut old: Value = serde_json::from_str(
-        include_str!("fixtures/movement_destinations_v185.jsonl")
+        include_str!("fixtures/movement_destinations_expected.jsonl")
             .lines()
             .next()
             .unwrap(),
     )
     .unwrap();
-    old["faces"][0]["abilities"] = serde_json::json!([{"kind":"Spell","args":{"announcement":{"targets":[],"modes":null},"body":{"instructions":[{"kind":"Effect","args":{"result":0,"operation":{"kind":"Move","args":{"objects":{"kind":"One","args":{"kind":"Source"}},"destination":{"Hand":{"kind":"Target","args":{"slot":99,"index":0}}},"entry":{"controller":null,"tapped":false,"counters":[],"states":[]},"face_down":false,"terms":{"order":"DestinationDefault","placement":"DestinationDefault","qualifiers":[]}}}}}]}}}]);
-    let error = migrate::read_json(&old.to_string()).unwrap_err();
+    old["faces"][0]["abilities"] = serde_json::json!([{"kind":"Spell","args":{"announcement":{"targets":[],"modes":null},"body":{"instructions":[{"kind":"Effect","args":{"result":0,"operation":{"kind":"Move","args":{"objects":{"kind":"One","args":{"kind":"Source"}},"destination":{"Hand":{"player":{"kind":"Target","args":{"slot":99,"index":0}},"arrival":{"counters":[],"states":[]}}},"qualifiers":[]}}}}]}}}]);
+    let error = read_ir(&old.to_string()).unwrap_err();
     assert!(error.contains("target slot 99"), "{error}");
 }
 
@@ -137,10 +131,9 @@ fn this_way_reads_retain_the_players_actual_battlefield_receipts() {
         let source: mtg_types::OracleCard = ron::from_str(source).unwrap();
         let fresh = unified::lower(&source);
         assert!(fresh.diagnostics.is_empty(), "{:?}", fresh.diagnostics);
-        let old =
-            migrate::mapped_read_json(include_str!("fixtures/movement_receipt_v185.json")).unwrap();
+        let expected = read_ir(include_str!("fixtures/movement_receipt_expected.json")).unwrap();
         assert_eq!(
-            serde_json::to_value(&old.card).unwrap(),
+            serde_json::to_value(&expected).unwrap(),
             serde_json::to_value(&fresh.card).unwrap()
         );
         let code = human::write(&fresh.card).unwrap();

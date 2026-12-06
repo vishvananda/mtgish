@@ -23,13 +23,6 @@
                           "args": {
                             "operation": {
                               "args": {
-                                "destination": "Exile",
-                                "entry": {
-                                  "counters": [],
-                                  "states": [],
-                                  "tapped": false
-                                },
-                                "face_down": false,
                                 "objects": {
                                   "args": {
                                     "filter": {
@@ -50,11 +43,16 @@
                                   },
                                   "kind": "Zone"
                                 },
-                                "terms": {
-                                  "order": "DestinationDefault",
-                                  "placement": "DestinationDefault",
-                                  "qualifiers": []
-                                }
+                                "destination": {
+                                  "Exile": {
+                                    "visibility": "FaceUp",
+                                    "arrival": {
+                                      "counters": [],
+                                      "states": []
+                                    }
+                                  }
+                                },
+                                "qualifiers": []
                               },
                               "kind": "Move"
                             },
@@ -70,13 +68,6 @@
                           "args": {
                             "operation": {
                               "args": {
-                                "destination": "Exile",
-                                "entry": {
-                                  "counters": [],
-                                  "states": [],
-                                  "tapped": false
-                                },
-                                "face_down": false,
                                 "objects": {
                                   "args": {
                                     "filter": {
@@ -97,11 +88,16 @@
                                   },
                                   "kind": "Zone"
                                 },
-                                "terms": {
-                                  "order": "DestinationDefault",
-                                  "placement": "DestinationDefault",
-                                  "qualifiers": []
-                                }
+                                "destination": {
+                                  "Exile": {
+                                    "visibility": "FaceUp",
+                                    "arrival": {
+                                      "counters": [],
+                                      "states": []
+                                    }
+                                  }
+                                },
+                                "qualifiers": []
                               },
                               "kind": "Move"
                             },
@@ -176,13 +172,6 @@
                           "args": {
                             "operation": {
                               "args": {
-                                "destination": "Exile",
-                                "entry": {
-                                  "counters": [],
-                                  "states": [],
-                                  "tapped": false
-                                },
-                                "face_down": false,
                                 "objects": {
                                   "args": {
                                     "filter": {
@@ -203,11 +192,16 @@
                                   },
                                   "kind": "Zone"
                                 },
-                                "terms": {
-                                  "order": "DestinationDefault",
-                                  "placement": "DestinationDefault",
-                                  "qualifiers": []
-                                }
+                                "destination": {
+                                  "Exile": {
+                                    "visibility": "FaceUp",
+                                    "arrival": {
+                                      "counters": [],
+                                      "states": []
+                                    }
+                                  }
+                                },
+                                "qualifiers": []
                               },
                               "kind": "Move"
                             },
@@ -223,13 +217,6 @@
                           "args": {
                             "operation": {
                               "args": {
-                                "destination": "Exile",
-                                "entry": {
-                                  "counters": [],
-                                  "states": [],
-                                  "tapped": false
-                                },
-                                "face_down": false,
                                 "objects": {
                                   "args": {
                                     "filter": {
@@ -250,11 +237,16 @@
                                   },
                                   "kind": "Zone"
                                 },
-                                "terms": {
-                                  "order": "DestinationDefault",
-                                  "placement": "DestinationDefault",
-                                  "qualifiers": []
-                                }
+                                "destination": {
+                                  "Exile": {
+                                    "visibility": "FaceUp",
+                                    "arrival": {
+                                      "counters": [],
+                                      "states": []
+                                    }
+                                  }
+                                },
+                                "qualifiers": []
                               },
                               "kind": "Move"
                             },
@@ -455,18 +447,16 @@
                                               "kind": "Selected",
                                               "args": 1
                                             },
-                                            "destination": "Exile",
-                                            "entry": {
-                                              "tapped": false,
-                                              "counters": [],
-                                              "states": []
+                                            "destination": {
+                                              "Exile": {
+                                                "visibility": "FaceUp",
+                                                "arrival": {
+                                                  "counters": [],
+                                                  "states": []
+                                                }
+                                              }
                                             },
-                                            "face_down": false,
-                                            "terms": {
-                                              "order": "DestinationDefault",
-                                              "placement": "DestinationDefault",
-                                              "qualifiers": []
-                                            }
+                                            "qualifiers": []
                                           }
                                         }
                                       }
@@ -505,7 +495,7 @@
                                                 },
                                                 "kind": "Card",
                                                 "filter": {
-                                                  "kind": "All",
+                                                  "kind": "AllOf",
                                                   "args": [
                                                     {
                                                       "kind": "Not",
@@ -558,18 +548,16 @@
                                               "kind": "Selected",
                                               "args": 3
                                             },
-                                            "destination": "Exile",
-                                            "entry": {
-                                              "tapped": false,
-                                              "counters": [],
-                                              "states": []
+                                            "destination": {
+                                              "Exile": {
+                                                "visibility": "FaceUp",
+                                                "arrival": {
+                                                  "counters": [],
+                                                  "states": []
+                                                }
+                                              }
                                             },
-                                            "face_down": false,
-                                            "terms": {
-                                              "order": "DestinationDefault",
-                                              "placement": "DestinationDefault",
-                                              "qualifiers": []
-                                            }
+                                            "qualifiers": []
                                           }
                                         }
                                       }
@@ -638,27 +626,25 @@
                         {
                           "kind": "PlayerRule",
                           "args": {
-                            "PlayPermissionWith": {
-                              "permission": {
-                                "PlayPermission": {
-                                  "cards": {
-                                    "kind": "One",
-                                    "args": {
-                                      "kind": "Result",
-                                      "args": {
-                                        "result": 5,
-                                        "phase": "After",
-                                        "index": 0
-                                      }
-                                    }
-                                  },
-                                  "from": "Exile",
-                                  "action": "CastSpell",
-                                  "filter": {
-                                    "kind": "Any"
+                            "PlayPermission": {
+                              "cards": {
+                                "kind": "One",
+                                "args": {
+                                  "kind": "Result",
+                                  "args": {
+                                    "result": 5,
+                                    "phase": "After",
+                                    "index": 0
                                   }
                                 }
                               },
+                              "filter": {
+                                "kind": "Any"
+                              },
+                              "action": "CastSpell",
+                              "origins": [
+                                "Exile"
+                              ],
                               "terms": {
                                 "limit": null,
                                 "during": null,
@@ -670,8 +656,11 @@
                                 "flash": false,
                                 "may_look": false,
                                 "then": null,
-                                "face_down": null
-                              }
+                                "face_down": null,
+                                "cast_filter": null
+                              },
+                              "cast_effects": null,
+                              "counter_payment": null
                             }
                           }
                         }
@@ -833,18 +822,16 @@
                                   "kind": "Selected",
                                   "args": 0
                                 },
-                                "destination": "Exile",
-                                "entry": {
-                                  "tapped": false,
-                                  "counters": [],
-                                  "states": []
+                                "destination": {
+                                  "Exile": {
+                                    "visibility": "FaceUp",
+                                    "arrival": {
+                                      "counters": [],
+                                      "states": []
+                                    }
+                                  }
                                 },
-                                "face_down": false,
-                                "terms": {
-                                  "order": "DestinationDefault",
-                                  "placement": "DestinationDefault",
-                                  "qualifiers": []
-                                }
+                                "qualifiers": []
                               }
                             }
                           }
@@ -913,18 +900,16 @@
                                   "kind": "Selected",
                                   "args": 2
                                 },
-                                "destination": "Exile",
-                                "entry": {
-                                  "tapped": false,
-                                  "counters": [],
-                                  "states": []
+                                "destination": {
+                                  "Exile": {
+                                    "visibility": "FaceUp",
+                                    "arrival": {
+                                      "counters": [],
+                                      "states": []
+                                    }
+                                  }
                                 },
-                                "face_down": false,
-                                "terms": {
-                                  "order": "DestinationDefault",
-                                  "placement": "DestinationDefault",
-                                  "qualifiers": []
-                                }
+                                "qualifiers": []
                               }
                             }
                           }
@@ -987,27 +972,25 @@
                         {
                           "kind": "PlayerRule",
                           "args": {
-                            "PlayPermissionWith": {
-                              "permission": {
-                                "PlayPermission": {
-                                  "cards": {
-                                    "kind": "One",
-                                    "args": {
-                                      "kind": "Result",
-                                      "args": {
-                                        "result": 4,
-                                        "phase": "After",
-                                        "index": 0
-                                      }
-                                    }
-                                  },
-                                  "from": "Exile",
-                                  "action": "CastSpell",
-                                  "filter": {
-                                    "kind": "Any"
+                            "PlayPermission": {
+                              "cards": {
+                                "kind": "One",
+                                "args": {
+                                  "kind": "Result",
+                                  "args": {
+                                    "result": 4,
+                                    "phase": "After",
+                                    "index": 0
                                   }
                                 }
                               },
+                              "filter": {
+                                "kind": "Any"
+                              },
+                              "action": "CastSpell",
+                              "origins": [
+                                "Exile"
+                              ],
                               "terms": {
                                 "limit": null,
                                 "during": null,
@@ -1019,8 +1002,11 @@
                                 "flash": false,
                                 "may_look": false,
                                 "then": null,
-                                "face_down": null
-                              }
+                                "face_down": null,
+                                "cast_filter": null
+                              },
+                              "cast_effects": null,
+                              "counter_payment": null
                             }
                           }
                         }
@@ -1193,18 +1179,16 @@
                                               "kind": "Selected",
                                               "args": 1
                                             },
-                                            "destination": "Exile",
-                                            "entry": {
-                                              "tapped": false,
-                                              "counters": [],
-                                              "states": []
+                                            "destination": {
+                                              "Exile": {
+                                                "visibility": "FaceUp",
+                                                "arrival": {
+                                                  "counters": [],
+                                                  "states": []
+                                                }
+                                              }
                                             },
-                                            "face_down": false,
-                                            "terms": {
-                                              "order": "DestinationDefault",
-                                              "placement": "DestinationDefault",
-                                              "qualifiers": []
-                                            }
+                                            "qualifiers": []
                                           }
                                         }
                                       }
@@ -1243,7 +1227,7 @@
                                                 },
                                                 "kind": "Card",
                                                 "filter": {
-                                                  "kind": "All",
+                                                  "kind": "AllOf",
                                                   "args": [
                                                     {
                                                       "kind": "Not",
@@ -1296,18 +1280,16 @@
                                               "kind": "Selected",
                                               "args": 3
                                             },
-                                            "destination": "Exile",
-                                            "entry": {
-                                              "tapped": false,
-                                              "counters": [],
-                                              "states": []
+                                            "destination": {
+                                              "Exile": {
+                                                "visibility": "FaceUp",
+                                                "arrival": {
+                                                  "counters": [],
+                                                  "states": []
+                                                }
+                                              }
                                             },
-                                            "face_down": false,
-                                            "terms": {
-                                              "order": "DestinationDefault",
-                                              "placement": "DestinationDefault",
-                                              "qualifiers": []
-                                            }
+                                            "qualifiers": []
                                           }
                                         }
                                       }
@@ -1376,27 +1358,25 @@
                         {
                           "kind": "PlayerRule",
                           "args": {
-                            "PlayPermissionWith": {
-                              "permission": {
-                                "PlayPermission": {
-                                  "cards": {
-                                    "kind": "One",
-                                    "args": {
-                                      "kind": "Result",
-                                      "args": {
-                                        "result": 5,
-                                        "phase": "After",
-                                        "index": 0
-                                      }
-                                    }
-                                  },
-                                  "from": "Exile",
-                                  "action": "CastSpell",
-                                  "filter": {
-                                    "kind": "Any"
+                            "PlayPermission": {
+                              "cards": {
+                                "kind": "One",
+                                "args": {
+                                  "kind": "Result",
+                                  "args": {
+                                    "result": 5,
+                                    "phase": "After",
+                                    "index": 0
                                   }
                                 }
                               },
+                              "filter": {
+                                "kind": "Any"
+                              },
+                              "action": "CastSpell",
+                              "origins": [
+                                "Exile"
+                              ],
                               "terms": {
                                 "limit": null,
                                 "during": null,
@@ -1408,8 +1388,11 @@
                                 "flash": false,
                                 "may_look": false,
                                 "then": null,
-                                "face_down": null
-                              }
+                                "face_down": null,
+                                "cast_filter": null
+                              },
+                              "cast_effects": null,
+                              "counter_payment": null
                             }
                           }
                         }
@@ -1571,18 +1554,16 @@
                                   "kind": "Selected",
                                   "args": 0
                                 },
-                                "destination": "Exile",
-                                "entry": {
-                                  "tapped": false,
-                                  "counters": [],
-                                  "states": []
+                                "destination": {
+                                  "Exile": {
+                                    "visibility": "FaceUp",
+                                    "arrival": {
+                                      "counters": [],
+                                      "states": []
+                                    }
+                                  }
                                 },
-                                "face_down": false,
-                                "terms": {
-                                  "order": "DestinationDefault",
-                                  "placement": "DestinationDefault",
-                                  "qualifiers": []
-                                }
+                                "qualifiers": []
                               }
                             }
                           }
@@ -1651,18 +1632,16 @@
                                   "kind": "Selected",
                                   "args": 2
                                 },
-                                "destination": "Exile",
-                                "entry": {
-                                  "tapped": false,
-                                  "counters": [],
-                                  "states": []
+                                "destination": {
+                                  "Exile": {
+                                    "visibility": "FaceUp",
+                                    "arrival": {
+                                      "counters": [],
+                                      "states": []
+                                    }
+                                  }
                                 },
-                                "face_down": false,
-                                "terms": {
-                                  "order": "DestinationDefault",
-                                  "placement": "DestinationDefault",
-                                  "qualifiers": []
-                                }
+                                "qualifiers": []
                               }
                             }
                           }
@@ -1725,27 +1704,25 @@
                         {
                           "kind": "PlayerRule",
                           "args": {
-                            "PlayPermissionWith": {
-                              "permission": {
-                                "PlayPermission": {
-                                  "cards": {
-                                    "kind": "One",
-                                    "args": {
-                                      "kind": "Result",
-                                      "args": {
-                                        "result": 4,
-                                        "phase": "After",
-                                        "index": 0
-                                      }
-                                    }
-                                  },
-                                  "from": "Exile",
-                                  "action": "CastSpell",
-                                  "filter": {
-                                    "kind": "Any"
+                            "PlayPermission": {
+                              "cards": {
+                                "kind": "One",
+                                "args": {
+                                  "kind": "Result",
+                                  "args": {
+                                    "result": 4,
+                                    "phase": "After",
+                                    "index": 0
                                   }
                                 }
                               },
+                              "filter": {
+                                "kind": "Any"
+                              },
+                              "action": "CastSpell",
+                              "origins": [
+                                "Exile"
+                              ],
                               "terms": {
                                 "limit": null,
                                 "during": null,
@@ -1757,8 +1734,11 @@
                                 "flash": false,
                                 "may_look": false,
                                 "then": null,
-                                "face_down": null
-                              }
+                                "face_down": null,
+                                "cast_filter": null
+                              },
+                              "cast_effects": null,
+                              "counter_payment": null
                             }
                           }
                         }

@@ -26,7 +26,7 @@
                     },
                     "kind": "Permanent",
                     "filter": {
-                      "kind": "All",
+                      "kind": "AllOf",
                       "args": [
                         {
                           "kind": "Subtype",
@@ -56,7 +56,7 @@
                     },
                     "kind": "Permanent",
                     "filter": {
-                      "kind": "All",
+                      "kind": "AllOf",
                       "args": [
                         {
                           "kind": "Subtype",
@@ -178,7 +178,8 @@
                     "entry": {
                       "tapped": false,
                       "counters": [],
-                      "states": []
+                      "states": [],
+                      "controller": null
                     }
                   }
                 }
@@ -208,7 +209,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "Subtype",
@@ -228,7 +229,9 @@
                         }
                       }
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -257,7 +260,7 @@
                             },
                             "kind": "Permanent",
                             "filter": {
-                              "kind": "All",
+                              "kind": "AllOf",
                               "args": [
                                 {
                                   "kind": "CardType",
@@ -444,18 +447,16 @@
                                 "from": "Top"
                               }
                             },
-                            "destination": "Exile",
-                            "entry": {
-                              "tapped": false,
-                              "counters": [],
-                              "states": []
+                            "destination": {
+                              "Exile": {
+                                "visibility": "FaceUp",
+                                "arrival": {
+                                  "counters": [],
+                                  "states": []
+                                }
+                              }
                             },
-                            "face_down": false,
-                            "terms": {
-                              "order": "DestinationDefault",
-                              "placement": "DestinationDefault",
-                              "qualifiers": []
-                            }
+                            "qualifiers": []
                           }
                         }
                       }
@@ -478,7 +479,7 @@
               "kind": "All"
             },
             "spells": {
-              "kind": "All",
+              "kind": "AllOf",
               "args": [
                 {
                   "kind": "Any"
@@ -543,13 +544,15 @@
                                 "choose": null
                               }
                             ],
-                            "destination": "Exile",
-                            "entry": {
-                              "tapped": false,
-                              "counters": [],
-                              "states": []
-                            },
-                            "face_down": false
+                            "destination": {
+                              "Exile": {
+                                "visibility": "FaceUp",
+                                "arrival": {
+                                  "counters": [],
+                                  "states": []
+                                }
+                              }
+                            }
                           }
                         }
                       ]
@@ -601,7 +604,7 @@
                                             },
                                             "kind": "Card",
                                             "filter": {
-                                              "kind": "All",
+                                              "kind": "AllOf",
                                               "args": [
                                                 {
                                                   "kind": "ExiledWith",
@@ -643,8 +646,21 @@
                                         "args": 1
                                       }
                                     },
-                                    "cost": "Free",
-                                    "into_exile": false
+                                    "terms": {
+                                      "limit": null,
+                                      "during": null,
+                                      "cost": "Free",
+                                      "spend_as": null,
+                                      "into_exile": false,
+                                      "condition": null,
+                                      "effects": [],
+                                      "flash": false,
+                                      "may_look": false,
+                                      "then": null,
+                                      "face_down": null,
+                                      "cast_filter": null
+                                    },
+                                    "group": null
                                   }
                                 }
                               }

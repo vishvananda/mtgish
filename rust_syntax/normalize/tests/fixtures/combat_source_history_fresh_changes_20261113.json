@@ -119,7 +119,7 @@
       }
     ]
   },
-  "keyword_payloads_v182.jsonl": {
+  "keyword_payloads_expected.jsonl": {
     "Maelstrom Archangel Avatar": [
       {
         "path": "/faces/0/abilities/0/args/body/instructions/0/args/objects",

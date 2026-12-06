@@ -1,5 +1,5 @@
-use mtgish_ast::{canonical, human, ir::*, migrate, mtg_types as source, unified, validate};
-use serde_json::{json, Value};
+use mtgish_ast::{canonical, human, ir::*, read_ir, mtg_types as source, unified, validate};
+use serde_json::Value;
 
 fn spell(body: &str) -> String {
     format!("Card{{name:\"Copy test\",properties:{{card_types:[Instant]}},abilities:[Spell{{do:[{body}]}}]}}")
@@ -57,20 +57,18 @@ fn copy_color_result_requires_mana_provenance() {
 }
 
 #[test]
-fn all_captured_copy_payloads_upgrade_to_fresh_lowering_without_moving_ids() {
+fn source_copy_payloads_match_captured_expectations() {
     mtgish_ast::corpus::on_large_stack(|| {
-        for (old, source) in include_str!("fixtures/copy_payloads_v180.jsonl")
+        for (old, source) in include_str!("fixtures/copy_payloads_expected.jsonl")
             .lines()
             .zip(include_str!("fixtures/typed_copy.ronl").lines())
         {
             let before: Value = serde_json::from_str(old).unwrap();
-            let mapped = migrate::mapped_read_json(old)
+            let saved = read_ir(old)
                 .unwrap_or_else(|e| panic!("{}: {e}", before["faces"][0]["name"]));
-            assert_eq!(mapped.source_version, 180);
-            let after = serde_json::to_value(&mapped.card).unwrap();
             let source: source::OracleCard = ron::from_str(source).unwrap();
             let fresh = unified::lower(&source).card;
-            let mut expected = mapped.card.clone();
+            let mut expected = saved.clone();
             if expected.faces[0].name == "Donal, Herald of Wings" {
                 // The stored optional trigger cap remains intact in `after`.
                 // Fresh Source now uses a separate performance allowance.
@@ -90,19 +88,12 @@ fn all_captured_copy_payloads_upgrade_to_fresh_lowering_without_moving_ids() {
                 "{}",
                 before["faces"][0]["name"]
             );
-            for (origin, paths) in &mapped.map.sites {
-                let id = before.pointer(origin).unwrap();
-                for path in paths {
-                    assert_eq!(Some(id), after.pointer(path), "{origin} -> {path}");
-                }
-            }
-            assert!(mapped.map.introduced.is_empty());
-            validate::unified(&mapped.card).unwrap();
-            let text = human::write(&mapped.card).unwrap();
+            validate::unified(&saved).unwrap();
+            let text = human::write(&saved).unwrap();
             assert!(!text.contains("TokenCopyEffects"));
             assert!(!text.contains("CopyEffects"));
             let back = human::read(&text).unwrap();
-            for (a, b) in mapped.card.faces.iter().zip(back.faces.iter()) {
+            for (a, b) in saved.faces.iter().zip(back.faces.iter()) {
                 assert_eq!(
                     serde_json::to_value(canonical::card(a).unwrap()).unwrap(),
                     serde_json::to_value(canonical::card(b).unwrap()).unwrap()
@@ -110,42 +101,6 @@ fn all_captured_copy_payloads_upgrade_to_fresh_lowering_without_moving_ids() {
             }
         }
     });
-}
-
-#[test]
-fn copy_migration_rejects_mixed_epochs_unknown_fields_and_wrong_families() {
-    let original: Value = serde_json::from_str(
-        include_str!("fixtures/copy_payloads_v180.jsonl")
-            .lines()
-            .next()
-            .unwrap(),
-    )
-    .unwrap();
-    let mut mixed = original.clone();
-    mixed["faces"][0]["schema_version"] = json!(181);
-    assert!(migrate::read_json(&mixed.to_string()).is_err());
-    let mut extra = original.clone();
-    extra["surprise"] = json!(true);
-    assert!(migrate::read_json(&extra.to_string()).is_err());
-    fn forge(v: &mut Value) -> bool {
-        match v {
-            Value::Object(fields)
-                if fields
-                    .get("family")
-                    .and_then(Value::as_str)
-                    .is_some_and(|s| matches!(s, "CopyEffects" | "TokenCopyEffects")) =>
-            {
-                fields.insert("family".into(), json!("InventedCopyEffects"));
-                true
-            }
-            Value::Object(fields) => fields.values_mut().any(forge),
-            Value::Array(values) => values.iter_mut().any(forge),
-            _ => false,
-        }
-    }
-    let mut wrong = original;
-    assert!(forge(&mut wrong));
-    assert!(migrate::read_json(&wrong.to_string()).is_err());
 }
 
 #[test]
@@ -197,9 +152,9 @@ fn shared_ptx_values_are_expanded_into_both_expressions() {
 }
 
 #[test]
-fn named_schema_180_documents_retain_every_binding_through_the_payload_moves() {
+fn named_copy_documents_retain_every_binding() {
     mtgish_ast::corpus::on_large_stack(|| {
-        for source in include_str!("fixtures/copy_documents_v180.jsonl").lines() {
+        for source in include_str!("fixtures/copy_documents_expected.jsonl").lines() {
             let old: Value = serde_json::from_str(source).unwrap();
             let document = human::document::Document::from_json(source)
                 .unwrap_or_else(|e| panic!("{}: {e}", old["card"]["faces"][0]["name"]));
@@ -208,7 +163,7 @@ fn named_schema_180_documents_retain_every_binding_through_the_payload_moves() {
                 serde_json::to_value(document.bindings()).unwrap(),
                 old["bindings"]
             );
-            let expected = migrate::read_json(&old["card"].to_string()).unwrap();
+            let expected = read_ir(&old["card"].to_string()).unwrap();
             assert_eq!(
                 serde_json::to_value(document.card()).unwrap(),
                 serde_json::to_value(expected).unwrap()
@@ -226,89 +181,5 @@ fn named_schema_180_documents_retain_every_binding_through_the_payload_moves() {
                 output
             );
         }
-    });
-}
-
-#[test]
-fn copy_migration_clones_shared_reads_without_aliasing_reused_labels_in_a_quote() {
-    let source = include_str!("fixtures/copy_documents_v180.jsonl")
-        .lines()
-        .find(|line| line.contains("Nested PTX"))
-        .unwrap();
-    let before: Value = serde_json::from_str(source).unwrap();
-    let mapped = migrate::mapped_read_json(&before["card"].to_string()).unwrap();
-    assert_eq!(
-        mapped
-            .map
-            .sites
-            .values()
-            .filter(|paths| paths.len() == 2)
-            .count(),
-        2
-    );
-    let document = human::document::Document::from_json(source).unwrap();
-    let code = document.write().unwrap();
-    assert_eq!(code.matches("BoundValue(outer_size)").count(), 2);
-    assert_eq!(code.matches("BoundValue(inner_size)").count(), 2);
-    let outer = before["bindings"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .position(|b| b["name"] == "outer_size")
-        .unwrap();
-    let inner = before["bindings"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .position(|b| b["name"] == "inner_size")
-        .unwrap();
-    let mut forged = before;
-    let use_ = forged["uses"]
-        .as_array_mut()
-        .unwrap()
-        .iter_mut()
-        .find(|u| u["binding"] == inner && u["path"].as_str().unwrap().ends_with("/args"))
-        .unwrap();
-    use_["binding"] = json!(outer);
-    assert!(human::document::Document::from_json(&forged.to_string()).is_err());
-}
-
-#[test]
-#[ignore = "explicit full before/current normalized corpora"]
-fn full_copy_upgrade_matches_every_source_record_and_preserves_origins() {
-    use std::io::BufRead;
-    mtgish_ast::corpus::on_large_stack(|| {
-        let before = std::fs::File::open(std::env::var("COPY_BEFORE_CORPUS").unwrap()).unwrap();
-        let after = std::fs::File::open(std::env::var("COPY_CURRENT_CORPUS").unwrap()).unwrap();
-        let mut old = std::io::BufReader::new(before).lines();
-        let mut new = std::io::BufReader::new(after).lines();
-        let mut count = 0;
-        loop {
-            match (old.next(), new.next()) {
-                (None, None) => break,
-                (Some(a), Some(b)) => {
-                    let original = a.unwrap();
-                    let before: Value = serde_json::from_str(&original).unwrap();
-                    let mapped = migrate::mapped_read_json(&original)
-                        .unwrap_or_else(|e| panic!("{}: {e}", before["faces"][0]["name"]));
-                    let actual = serde_json::to_value(&mapped.card).unwrap();
-                    let expected: Value = serde_json::from_str(&b.unwrap()).unwrap();
-                    assert_eq!(actual, expected, "{}", before["faces"][0]["name"]);
-                    for (path, targets) in &mapped.map.sites {
-                        for target in targets {
-                            assert_eq!(
-                                before.pointer(path),
-                                actual.pointer(target),
-                                "{path} -> {target}"
-                            );
-                        }
-                    }
-                    count += 1;
-                }
-                _ => panic!("corpus record counts differ"),
-            }
-        }
-        assert_eq!(count, 33529);
-        println!("Upgraded all {count} records with exact fresh-source output and complete typed origins");
     });
 }

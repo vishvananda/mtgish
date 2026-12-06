@@ -54,7 +54,7 @@ fn reduce_card_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
                     EventZone::Battlefield,
                     None,
                     None,
-                    crate::movement::entry_from_source(entry),
+                    bind_arrival_flags(entry),
                 )
                 .ok()?,
             ),

@@ -22,7 +22,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -77,20 +77,20 @@
                           },
                           "destination": {
                             "Battlefield": {
-                              "kind": "AbilityController"
+                              "controller": {
+                                "Player": {
+                                  "kind": "AbilityController"
+                                }
+                              },
+                              "arrival": {
+                                "controller": null,
+                                "tapped": false,
+                                "counters": [],
+                                "states": []
+                              }
                             }
                           },
-                          "entry": {
-                            "tapped": false,
-                            "counters": [],
-                            "states": []
-                          },
-                          "face_down": false,
-                          "terms": {
-                            "order": "DestinationDefault",
-                            "placement": "DestinationDefault",
-                            "qualifiers": []
-                          }
+                          "qualifiers": []
                         }
                       }
                     }
@@ -123,7 +123,7 @@
                                   }
                                 },
                                 "filter": {
-                                  "kind": "All",
+                                  "kind": "AllOf",
                                   "args": [
                                     {
                                       "kind": "CardType",
@@ -163,24 +163,25 @@
                                           "kind": "AbilityController"
                                         }
                                       },
-                                      "action": "Fight",
-                                      "object": {
-                                        "kind": "Result",
-                                        "args": {
-                                          "result": 0,
-                                          "phase": "After",
-                                          "index": 0
+                                      "action": {
+                                        "Fight": {
+                                          "first": {
+                                            "kind": "Result",
+                                            "args": {
+                                              "result": 0,
+                                              "phase": "After",
+                                              "index": 0
+                                            }
+                                          },
+                                          "second": {
+                                            "kind": "Target",
+                                            "args": {
+                                              "slot": 1,
+                                              "index": 0
+                                            }
+                                          }
                                         }
-                                      },
-                                      "other": {
-                                        "kind": "Target",
-                                        "args": {
-                                          "slot": 1,
-                                          "index": 0
-                                        }
-                                      },
-                                      "amount": null,
-                                      "subtype": null
+                                      }
                                     }
                                   }
                                 }
@@ -239,7 +240,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -272,41 +273,67 @@
                 "condition": {
                   "kind": "Not",
                   "args": {
-                    "kind": "Controls",
+                    "kind": "Compare",
                     "args": {
-                      "player": {
-                        "kind": "ControllerOf",
+                      "left": {
+                        "kind": "CountObjects",
                         "args": {
-                          "kind": "Target",
+                          "kind": "Zone",
                           "args": {
-                            "slot": 0,
-                            "index": 0
+                            "scope": {
+                              "Players": {
+                                "zone": "Battlefield",
+                                "players": {
+                                  "kind": "One",
+                                  "args": {
+                                    "kind": "ControllerOf",
+                                    "args": {
+                                      "kind": "Target",
+                                      "args": {
+                                        "slot": 0,
+                                        "index": 0
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "kind": "Permanent",
+                            "filter": {
+                              "kind": "AllOf",
+                              "args": [
+                                {
+                                  "kind": "Not",
+                                  "args": {
+                                    "kind": "SameObject",
+                                    "args": {
+                                      "kind": "Target",
+                                      "args": {
+                                        "slot": 0,
+                                        "index": 0
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "CardType",
+                                  "args": "Creature"
+                                }
+                              ]
+                            }
                           }
                         }
                       },
-                      "filter": {
-                        "kind": "All",
-                        "args": [
-                          {
-                            "kind": "Not",
-                            "args": {
-                              "kind": "SameObject",
-                              "args": {
-                                "kind": "Target",
-                                "args": {
-                                  "slot": 0,
-                                  "index": 0
-                                }
-                              }
-                            }
-                          },
-                          {
-                            "kind": "CardType",
-                            "args": "Creature"
+                      "test": {
+                        "kind": "Compare",
+                        "args": {
+                          "comparison": "GreaterOrEqual",
+                          "value": {
+                            "kind": "Constant",
+                            "args": 1
                           }
-                        ]
-                      },
-                      "minimum": 1
+                        }
+                      }
                     }
                   }
                 },
@@ -390,7 +417,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -429,7 +456,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -528,23 +555,24 @@
                         "kind": "AbilityController"
                       }
                     },
-                    "action": "Fight",
-                    "object": {
-                      "kind": "Target",
-                      "args": {
-                        "slot": 1,
-                        "index": 0
+                    "action": {
+                      "Fight": {
+                        "first": {
+                          "kind": "Target",
+                          "args": {
+                            "slot": 1,
+                            "index": 0
+                          }
+                        },
+                        "second": {
+                          "kind": "Target",
+                          "args": {
+                            "slot": 0,
+                            "index": 0
+                          }
+                        }
                       }
-                    },
-                    "other": {
-                      "kind": "Target",
-                      "args": {
-                        "slot": 0,
-                        "index": 0
-                      }
-                    },
-                    "amount": null,
-                    "subtype": null
+                    }
                   }
                 }
               }
@@ -559,7 +587,7 @@
       "kind": "Triggered",
       "args": {
         "event": {
-          "Either": [
+          "AnyOf": [
             {
               "Object": {
                 "event": "TurnsFaceUp",
@@ -575,7 +603,7 @@
               "Object": {
                 "event": "TurnsFaceUp",
                 "objects": {
-                  "kind": "All",
+                  "kind": "AllOf",
                   "args": [
                     {
                       "kind": "Not",

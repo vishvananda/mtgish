@@ -1,4 +1,4 @@
-use mtgish_ast::{human, ir::*, migrate, validate};
+use mtgish_ast::{human, ir::*, read_ir, validate};
 use serde_json::{json, Value};
 fn card(operation: Value) -> Value {
     let mut c=serde_json::to_value(human::read("Card{name:\"Arrival test\",properties:{card_types:[Instant]},abilities:[Spell{do:[]}]}").unwrap()).unwrap();
@@ -10,7 +10,7 @@ fn moving(destination: Value) -> Value {
     json!({"kind":"Move","args":{"objects":{"kind":"One","args":{"kind":"Source"}},"destination":destination,"qualifiers":[]}})
 }
 fn checked(operation: Value) -> Result<UnifiedCard, String> {
-    migrate::read_json(&card(operation).to_string())
+    read_ir(&card(operation).to_string())
 }
 fn bf(state: BattlefieldState) -> Value {
     serde_json::to_value(MovementDestination::Battlefield {
@@ -104,11 +104,11 @@ fn specialized_hidden_exile_and_delay_remain_valid() {
     human::read(base).unwrap();
     assert!(human::read(&base.replace("zone:Exile", "zone:Hand")).is_err());
     assert!(human::read(&base.replace("entry:{states:[FaceDown]}", "spot:Some(Top)")).is_err());
-    let delay = include_str!("fixtures/entry_payloads_v179.jsonl")
+    let delay = include_str!("fixtures/entry_payloads_expected.jsonl")
         .lines()
         .find(|line| line.contains("\"Delay\""))
         .unwrap();
-    migrate::read_json(delay).unwrap();
+    read_ir(delay).unwrap();
 }
 
 #[test]

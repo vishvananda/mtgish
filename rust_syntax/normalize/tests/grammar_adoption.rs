@@ -2,8 +2,7 @@
 use mtgish_ast::{
     canonical, corpus,
     ir::{Card, UnifiedCard},
-    migrate,
-    mtg_types::OracleCard,
+    read_ir, mtg_types::OracleCard,
     unified, validate,
 };
 use serde_json::{json, Value};
@@ -12,14 +11,14 @@ use std::collections::BTreeMap;
 #[path = "support/fresh_producer.rs"]
 mod fresh_producer;
 
-fn migrate_reference_face(face: Value) -> Card {
+fn read_reference_face(face: Value) -> Card {
     let record = json!({
         "schema_version": face["schema_version"],
         "layout": "Card",
         "faces": [face],
         "data": [],
     });
-    migrate::read_json(&record.to_string())
+    read_ir(&record.to_string())
         .unwrap()
         .faces
         .remove(0)
@@ -76,7 +75,7 @@ fn grammar_050_adapter_amendments_agree_with_the_reference() {
         *exile_guard = json!({"kind":"InZone","args":{"Shared":"Exile"}});
         for request in &mut requests {
             let expected = request.expected.take().unwrap();
-            let expected = serde_json::to_value(migrate_reference_face(expected)).unwrap();
+            let expected = serde_json::to_value(read_reference_face(expected)).unwrap();
             let expected = fresh_producer::reviewed(
                 "grammar_050_lowering_reference.jsonl",
                 &request.name,
@@ -100,7 +99,7 @@ fn amendments_align_with_only_explicitly_reported_remaining_differences() {
         let expected = include_str!("fixtures/grammar_adoption_expected.jsonl")
             .lines()
             .map(|l| {
-                let c = mtgish_ast::migrate::read_json(l).unwrap();
+                let c = read_ir(l).unwrap();
                 (key(&c), c)
             })
             .collect::<BTreeMap<_, _>>();
@@ -275,7 +274,7 @@ fn schema_193_corrections_agree_with_prepared_reference() {
         let mut gold = include_str!("fixtures/grammar_050_expected.jsonl")
             .lines()
             .map(|line| {
-                let card = migrate_reference_face(serde_json::from_str(line).unwrap());
+                let card = read_reference_face(serde_json::from_str(line).unwrap());
                 (card.name.clone(), card)
             })
             .collect::<BTreeMap<_, _>>();

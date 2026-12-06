@@ -36,7 +36,7 @@
       }
     ]
   },
-  "coin_policies_v185.jsonl": {
+  "coin_policies_expected.jsonl": {
     "Molten Sentry": [
       {
         "path": "/faces/0/abilities/0/args/body/instructions",
@@ -422,7 +422,7 @@
       }
     ]
   },
-  "keyword_payloads_v182.jsonl": {
+  "keyword_payloads_expected.jsonl": {
     "Aerialephant": [
       {
         "path": "/faces/0/abilities/1/args/body/instructions/1/args/body/instructions/0/args/operation/args/objects/args/filter/args",
@@ -596,7 +596,7 @@
       }
     ]
   },
-  "mode_policies_v183.jsonl": {
+  "mode_policies_expected.jsonl": {
     "Boros Charm": [
       {
         "path": "/faces/0/abilities/0/args/announcement/modes/options/1/body/instructions/0/args/operation/args/affected/Objects/args/filter",
@@ -648,7 +648,7 @@
       }
     ]
   },
-  "movement_destinations_v185.jsonl": {
+  "movement_destinations_expected.jsonl": {
     "Abstract Performance": [
       {
         "path": "/faces/0/abilities/0/args/body/instructions/3/args/operation/args/objects",

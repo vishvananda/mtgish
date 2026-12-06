@@ -1,6 +1,6 @@
 //! A trigger-time capture retains an identity, not a live attachment query.
-use mtgish_ast::{corpus, ir::*, migrate, mtg_types::OracleCard, semantics, unified, validate};
-use serde_json::{json, Value};
+use mtgish_ast::{corpus, ir::*, mtg_types::OracleCard, semantics, unified, validate};
+use serde_json::json;
 
 fn vampire() -> UnifiedCard {
     let source: OracleCard =
@@ -109,31 +109,6 @@ fn capture_expression_uses_inner_bindings_but_cannot_read_or_overwrite_itself() 
             others: ObjectFilter::Any,
         });
         assert!(validate::unified(&card).unwrap_err().contains("overwrite"));
-    });
-}
-
-#[test]
-fn historical_189_programs_keep_their_meaning_and_cannot_claim_new_capture_syntax() {
-    corpus::on_large_stack(|| {
-        let old = include_str!("fixtures/vampiric_embrace_schema189.json");
-        let mut expected: Value = serde_json::from_str(old).unwrap();
-        expected["schema_version"] = json!(SCHEMA_VERSION);
-        expected["faces"][0]["schema_version"] = json!(SCHEMA_VERSION);
-        let migrated = migrate::mapped_read_json(old).unwrap();
-        assert_eq!(migrated.source_version, 189);
-        assert!(migrated.map.introduced.is_empty());
-        assert!(migrated
-            .map
-            .sites
-            .iter()
-            .all(|(from, to)| to == &[from.clone()]));
-        assert_eq!(serde_json::to_value(migrated.card).unwrap(), expected);
-        let mut wrong = serde_json::to_value(vampire()).unwrap();
-        wrong["schema_version"] = json!(189);
-        wrong["faces"][0]["schema_version"] = json!(189);
-        assert!(migrate::read_json(&wrong.to_string())
-            .unwrap_err()
-            .contains("WithOtherObject"));
     });
 }
 

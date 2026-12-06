@@ -728,7 +728,7 @@
       }
     ]
   },
-  "nyla_reviewed_proposal_v180.json": {
+  "nyla_reviewed_proposal_expected.json": {
     "Nyla, Shirshu Sleuth": [
       {
         "path": "/0/args/body/instructions/1/args/condition",
@@ -959,11 +959,10 @@
             }
           },
           {
-            "kind": "CreatureTypes",
+            "kind": "Subtypes",
             "args": {
-              "mode": "Set",
-              "types": {
-                "Listed": [
+              "Replace": {
+                "Creature": [
                   "Spirit"
                 ]
               }
@@ -1013,11 +1012,10 @@
             }
           },
           {
-            "kind": "CreatureTypes",
+            "kind": "Subtypes",
             "args": {
-              "mode": "Set",
-              "types": {
-                "Listed": [
+              "Replace": {
+                "Creature": [
                   "Spirit"
                 ]
               }

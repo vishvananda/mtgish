@@ -551,10 +551,12 @@
                                                 }
                                               },
                                               {
-                                                "kind": "AddCreatureTypes",
-                                                "args": [
-                                                  "Thopter"
-                                                ]
+                                                "kind": "Subtypes",
+                                                "args": {
+                                                  "Add": [
+                                                    "Thopter"
+                                                  ]
+                                                }
                                               },
                                               {
                                                 "kind": "AddCardTypes",

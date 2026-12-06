@@ -6,7 +6,7 @@
         "kind": "Triggered",
         "args": {
           "event": {
-            "Either": [
+            "AnyOf": [
               {
                 "Player": {
                   "event": "Sacrifices",
@@ -17,7 +17,7 @@
                     }
                   },
                   "objects": {
-                    "kind": "All",
+                    "kind": "AllOf",
                     "args": [
                       {
                         "kind": "CardType",
@@ -130,13 +130,15 @@
                                               "choose": null
                                             }
                                           ],
-                                          "destination": "Exile",
-                                          "entry": {
-                                            "tapped": false,
-                                            "counters": [],
-                                            "states": []
-                                          },
-                                          "face_down": false
+                                          "destination": {
+                                            "Exile": {
+                                              "visibility": "FaceUp",
+                                              "arrival": {
+                                                "counters": [],
+                                                "states": []
+                                              }
+                                            }
+                                          }
                                         }
                                       }
                                     ]
@@ -250,7 +252,8 @@
                                               "entry": {
                                                 "tapped": false,
                                                 "counters": [],
-                                                "states": []
+                                                "states": [],
+                                                "controller": null
                                               }
                                             }
                                           }
@@ -303,7 +306,7 @@
         "kind": "Triggered",
         "args": {
           "event": {
-            "Either": [
+            "AnyOf": [
               {
                 "Player": {
                   "event": "Sacrifices",
@@ -314,7 +317,7 @@
                     }
                   },
                   "objects": {
-                    "kind": "All",
+                    "kind": "AllOf",
                     "args": [
                       {
                         "kind": "CardType",
@@ -412,13 +415,15 @@
                                               "choose": null
                                             }
                                           ],
-                                          "destination": "Exile",
-                                          "entry": {
-                                            "tapped": false,
-                                            "counters": [],
-                                            "states": []
-                                          },
-                                          "face_down": false
+                                          "destination": {
+                                            "Exile": {
+                                              "visibility": "FaceUp",
+                                              "arrival": {
+                                                "counters": [],
+                                                "states": []
+                                              }
+                                            }
+                                          }
                                         }
                                       }
                                     ]
@@ -532,7 +537,8 @@
                                               "entry": {
                                                 "tapped": false,
                                                 "counters": [],
-                                                "states": []
+                                                "states": [],
+                                                "controller": null
                                               }
                                             }
                                           }
@@ -597,7 +603,7 @@
                 }
               },
               "objects": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -640,18 +646,16 @@
                           "kind": "EventSubject"
                         }
                       },
-                      "destination": "Exile",
-                      "entry": {
-                        "tapped": false,
-                        "counters": [],
-                        "states": []
+                      "destination": {
+                        "Exile": {
+                          "visibility": "FaceUp",
+                          "arrival": {
+                            "counters": [],
+                            "states": []
+                          }
+                        }
                       },
-                      "face_down": false,
-                      "terms": {
-                        "order": "DestinationDefault",
-                        "placement": "DestinationDefault",
-                        "qualifiers": []
-                      }
+                      "qualifiers": []
                     }
                   }
                 }
@@ -773,20 +777,20 @@
                       },
                       "destination": {
                         "Battlefield": {
-                          "kind": "AbilityController"
+                          "controller": {
+                            "Player": {
+                              "kind": "AbilityController"
+                            }
+                          },
+                          "arrival": {
+                            "controller": null,
+                            "tapped": false,
+                            "counters": [],
+                            "states": []
+                          }
                         }
                       },
-                      "entry": {
-                        "tapped": false,
-                        "counters": [],
-                        "states": []
-                      },
-                      "face_down": false,
-                      "terms": {
-                        "order": "DestinationDefault",
-                        "placement": "DestinationDefault",
-                        "qualifiers": []
-                      }
+                      "qualifiers": []
                     }
                   }
                 }
@@ -810,7 +814,7 @@
                 }
               },
               "objects": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -853,18 +857,16 @@
                           "kind": "EventDestination"
                         }
                       },
-                      "destination": "Exile",
-                      "entry": {
-                        "tapped": false,
-                        "counters": [],
-                        "states": []
+                      "destination": {
+                        "Exile": {
+                          "visibility": "FaceUp",
+                          "arrival": {
+                            "counters": [],
+                            "states": []
+                          }
+                        }
                       },
-                      "face_down": false,
-                      "terms": {
-                        "order": "DestinationDefault",
-                        "placement": "DestinationDefault",
-                        "qualifiers": []
-                      }
+                      "qualifiers": []
                     }
                   }
                 }
@@ -986,20 +988,20 @@
                       },
                       "destination": {
                         "Battlefield": {
-                          "kind": "AbilityController"
+                          "controller": {
+                            "Player": {
+                              "kind": "AbilityController"
+                            }
+                          },
+                          "arrival": {
+                            "controller": null,
+                            "tapped": false,
+                            "counters": [],
+                            "states": []
+                          }
                         }
                       },
-                      "entry": {
-                        "tapped": false,
-                        "counters": [],
-                        "states": []
-                      },
-                      "face_down": false,
-                      "terms": {
-                        "order": "DestinationDefault",
-                        "placement": "DestinationDefault",
-                        "qualifiers": []
-                      }
+                      "qualifiers": []
                     }
                   }
                 }
@@ -1040,16 +1042,17 @@
               "announcement": {
                 "targets": [],
                 "modes": {
-                  "minimum": {
-                    "kind": "Constant",
-                    "args": 0
+                  "count": {
+                    "minimum": {
+                      "kind": "Constant",
+                      "args": 0
+                    },
+                    "maximum": {
+                      "kind": "Constant",
+                      "args": 3
+                    }
                   },
-                  "maximum": {
-                    "kind": "Constant",
-                    "args": 3
-                  },
-                  "repeat": false,
-                  "modes": [
+                  "options": [
                     {
                       "announcement": {
                         "targets": [
@@ -1094,18 +1097,13 @@
                                     "kind": "Targets",
                                     "args": 0
                                   },
-                                  "destination": "OwnersHand",
-                                  "entry": {
-                                    "tapped": false,
-                                    "counters": [],
-                                    "states": []
+                                  "destination": {
+                                    "OwnersHand": {
+                                      "counters": [],
+                                      "states": []
+                                    }
                                   },
-                                  "face_down": false,
-                                  "terms": {
-                                    "order": "DestinationDefault",
-                                    "placement": "DestinationDefault",
-                                    "qualifiers": []
-                                  }
+                                  "qualifiers": []
                                 }
                               }
                             }
@@ -1294,6 +1292,7 @@
                                     }
                                   ],
                                   "entry": {
+                                    "controller": null,
                                     "tapped": false,
                                     "counters": [],
                                     "states": []
@@ -1308,14 +1307,20 @@
                       "requires": null
                     }
                   ],
-                  "implied": false,
-                  "unchosen": null,
-                  "surcharge": null,
-                  "distinct_targets": false,
-                  "chooser": null,
-                  "random": false,
-                  "budget": null,
-                  "may_decline": false
+                  "rules": {
+                    "repetition": "OnceEach",
+                    "availability": "Any",
+                    "surcharge": null,
+                    "targets": "MayShare",
+                    "acceptance": "Required"
+                  },
+                  "mechanism": {
+                    "Announced": {
+                      "chooser": "Controller",
+                      "method": "PlayerChoice"
+                    }
+                  },
+                  "budget": null
                 }
               },
               "body": {
@@ -1329,16 +1334,17 @@
               "announcement": {
                 "targets": [],
                 "modes": {
-                  "minimum": {
-                    "kind": "Constant",
-                    "args": 1
+                  "count": {
+                    "minimum": {
+                      "kind": "Constant",
+                      "args": 1
+                    },
+                    "maximum": {
+                      "kind": "Constant",
+                      "args": 1
+                    }
                   },
-                  "maximum": {
-                    "kind": "Constant",
-                    "args": 1
-                  },
-                  "repeat": false,
-                  "modes": [
+                  "options": [
                     {
                       "announcement": {
                         "targets": [
@@ -1383,18 +1389,13 @@
                                     "kind": "Targets",
                                     "args": 0
                                   },
-                                  "destination": "OwnersHand",
-                                  "entry": {
-                                    "tapped": false,
-                                    "counters": [],
-                                    "states": []
+                                  "destination": {
+                                    "OwnersHand": {
+                                      "counters": [],
+                                      "states": []
+                                    }
                                   },
-                                  "face_down": false,
-                                  "terms": {
-                                    "order": "DestinationDefault",
-                                    "placement": "DestinationDefault",
-                                    "qualifiers": []
-                                  }
+                                  "qualifiers": []
                                 }
                               }
                             }
@@ -1583,6 +1584,7 @@
                                     }
                                   ],
                                   "entry": {
+                                    "controller": null,
                                     "tapped": false,
                                     "counters": [],
                                     "states": []
@@ -1597,14 +1599,20 @@
                       "requires": null
                     }
                   ],
-                  "implied": false,
-                  "unchosen": null,
-                  "surcharge": null,
-                  "distinct_targets": false,
-                  "chooser": null,
-                  "random": false,
-                  "budget": null,
-                  "may_decline": false
+                  "rules": {
+                    "repetition": "OnceEach",
+                    "availability": "Any",
+                    "surcharge": null,
+                    "targets": "MayShare",
+                    "acceptance": "Required"
+                  },
+                  "mechanism": {
+                    "Announced": {
+                      "chooser": "Controller",
+                      "method": "PlayerChoice"
+                    }
+                  },
+                  "budget": null
                 }
               },
               "body": {
@@ -1643,16 +1651,17 @@
               "announcement": {
                 "targets": [],
                 "modes": {
-                  "minimum": {
-                    "kind": "Constant",
-                    "args": 0
+                  "count": {
+                    "minimum": {
+                      "kind": "Constant",
+                      "args": 0
+                    },
+                    "maximum": {
+                      "kind": "Constant",
+                      "args": 3
+                    }
                   },
-                  "maximum": {
-                    "kind": "Constant",
-                    "args": 3
-                  },
-                  "repeat": false,
-                  "modes": [
+                  "options": [
                     {
                       "announcement": {
                         "targets": [
@@ -1697,18 +1706,13 @@
                                     "kind": "Targets",
                                     "args": 0
                                   },
-                                  "destination": "OwnersHand",
-                                  "entry": {
-                                    "tapped": false,
-                                    "counters": [],
-                                    "states": []
+                                  "destination": {
+                                    "OwnersHand": {
+                                      "counters": [],
+                                      "states": []
+                                    }
                                   },
-                                  "face_down": false,
-                                  "terms": {
-                                    "order": "DestinationDefault",
-                                    "placement": "DestinationDefault",
-                                    "qualifiers": []
-                                  }
+                                  "qualifiers": []
                                 }
                               }
                             }
@@ -1901,6 +1905,7 @@
                                     }
                                   ],
                                   "entry": {
+                                    "controller": null,
                                     "tapped": false,
                                     "counters": [],
                                     "states": []
@@ -1915,14 +1920,20 @@
                       "requires": null
                     }
                   ],
-                  "implied": false,
-                  "unchosen": null,
-                  "surcharge": null,
-                  "distinct_targets": false,
-                  "chooser": null,
-                  "random": false,
-                  "budget": null,
-                  "may_decline": false
+                  "rules": {
+                    "repetition": "OnceEach",
+                    "availability": "Any",
+                    "surcharge": null,
+                    "targets": "MayShare",
+                    "acceptance": "Required"
+                  },
+                  "mechanism": {
+                    "Announced": {
+                      "chooser": "Controller",
+                      "method": "PlayerChoice"
+                    }
+                  },
+                  "budget": null
                 }
               },
               "body": {
@@ -1936,16 +1947,17 @@
               "announcement": {
                 "targets": [],
                 "modes": {
-                  "minimum": {
-                    "kind": "Constant",
-                    "args": 1
+                  "count": {
+                    "minimum": {
+                      "kind": "Constant",
+                      "args": 1
+                    },
+                    "maximum": {
+                      "kind": "Constant",
+                      "args": 1
+                    }
                   },
-                  "maximum": {
-                    "kind": "Constant",
-                    "args": 1
-                  },
-                  "repeat": false,
-                  "modes": [
+                  "options": [
                     {
                       "announcement": {
                         "targets": [
@@ -1990,18 +2002,13 @@
                                     "kind": "Targets",
                                     "args": 0
                                   },
-                                  "destination": "OwnersHand",
-                                  "entry": {
-                                    "tapped": false,
-                                    "counters": [],
-                                    "states": []
+                                  "destination": {
+                                    "OwnersHand": {
+                                      "counters": [],
+                                      "states": []
+                                    }
                                   },
-                                  "face_down": false,
-                                  "terms": {
-                                    "order": "DestinationDefault",
-                                    "placement": "DestinationDefault",
-                                    "qualifiers": []
-                                  }
+                                  "qualifiers": []
                                 }
                               }
                             }
@@ -2194,6 +2201,7 @@
                                     }
                                   ],
                                   "entry": {
+                                    "controller": null,
                                     "tapped": false,
                                     "counters": [],
                                     "states": []
@@ -2208,14 +2216,20 @@
                       "requires": null
                     }
                   ],
-                  "implied": false,
-                  "unchosen": null,
-                  "surcharge": null,
-                  "distinct_targets": false,
-                  "chooser": null,
-                  "random": false,
-                  "budget": null,
-                  "may_decline": false
+                  "rules": {
+                    "repetition": "OnceEach",
+                    "availability": "Any",
+                    "surcharge": null,
+                    "targets": "MayShare",
+                    "acceptance": "Required"
+                  },
+                  "mechanism": {
+                    "Announced": {
+                      "chooser": "Controller",
+                      "method": "PlayerChoice"
+                    }
+                  },
+                  "budget": null
                 }
               },
               "body": {
@@ -2288,7 +2302,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "Not",
@@ -2324,7 +2338,7 @@
                                   },
                                   "kind": "Permanent",
                                   "filter": {
-                                    "kind": "All",
+                                    "kind": "AllOf",
                                     "args": [
                                       {
                                         "kind": "Not",
@@ -2524,7 +2538,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "Not",
@@ -2560,7 +2574,7 @@
                                   },
                                   "kind": "Permanent",
                                   "filter": {
-                                    "kind": "All",
+                                    "kind": "AllOf",
                                     "args": [
                                       {
                                         "kind": "Not",
@@ -2653,7 +2667,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "Not",
@@ -2689,7 +2703,7 @@
                                   },
                                   "kind": "Permanent",
                                   "filter": {
-                                    "kind": "All",
+                                    "kind": "AllOf",
                                     "args": [
                                       {
                                         "kind": "Not",
@@ -2788,7 +2802,7 @@
                           },
                           "kind": "Permanent",
                           "filter": {
-                            "kind": "All",
+                            "kind": "AllOf",
                             "args": [
                               {
                                 "kind": "Not",
@@ -2824,7 +2838,7 @@
                                   },
                                   "kind": "Permanent",
                                   "filter": {
-                                    "kind": "All",
+                                    "kind": "AllOf",
                                     "args": [
                                       {
                                         "kind": "Not",
@@ -2939,7 +2953,7 @@
                                   },
                                   "kind": "Permanent",
                                   "filter": {
-                                    "kind": "All",
+                                    "kind": "AllOf",
                                     "args": [
                                       {
                                         "kind": "Not",

@@ -1,7 +1,7 @@
 //! Count every semantic family, rather than presenting operation count alone
 //! as the size of the normalized language. Vocabulary values are counted too.
 use crate::ir::*;
-use crate::movement::legacy::{EntrySpec, EntryState};
+use crate::movement::{EntrySpec, EntryState};
 use serde::Serialize;
 use std::collections::BTreeMap;
 pub type Forms = BTreeMap<String, BTreeMap<String, usize>>;

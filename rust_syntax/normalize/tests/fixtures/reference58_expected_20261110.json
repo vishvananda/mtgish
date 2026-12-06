@@ -489,7 +489,9 @@
                               "kind": "Constant",
                               "args": 4
                             },
-                            "preventable": true
+                            "preventable": true,
+                            "rider": null,
+                            "additional": []
                           }
                         }
                       }
@@ -1196,7 +1198,9 @@
                                                         "kind": "Constant",
                                                         "args": 1
                                                       },
-                                                      "preventable": true
+                                                      "preventable": true,
+                                                      "rider": null,
+                                                      "additional": []
                                                     }
                                                   }
                                                 }
@@ -1456,11 +1460,10 @@
                                                     }
                                                   },
                                                   {
-                                                    "kind": "CreatureTypes",
+                                                    "kind": "Subtypes",
                                                     "args": {
-                                                      "mode": "Set",
-                                                      "types": {
-                                                        "Listed": [
+                                                      "Replace": {
+                                                        "Creature": [
                                                           "Human"
                                                         ]
                                                       }
@@ -1878,7 +1881,9 @@
                                 }
                               }
                             },
-                            "preventable": true
+                            "preventable": true,
+                            "rider": null,
+                            "additional": []
                           }
                         }
                       }
@@ -2250,11 +2255,10 @@
                                 }
                               },
                               {
-                                "kind": "CreatureTypes",
+                                "kind": "Subtypes",
                                 "args": {
-                                  "mode": "Set",
-                                  "types": {
-                                    "Listed": [
+                                  "Replace": {
+                                    "Creature": [
                                       "Angel"
                                     ]
                                   }
@@ -2438,11 +2442,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Dragon"
                             ]
                           }
@@ -2619,11 +2622,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Bird"
                             ]
                           }
@@ -2800,11 +2802,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Soldier"
                             ]
                           }
@@ -2899,11 +2900,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Construct"
                             ]
                           }
@@ -3082,11 +3082,10 @@
                                 }
                               },
                               {
-                                "kind": "CreatureTypes",
+                                "kind": "Subtypes",
                                 "args": {
-                                  "mode": "Set",
-                                  "types": {
-                                    "Listed": [
+                                  "Replace": {
+                                    "Creature": [
                                       "Construct"
                                     ]
                                   }
@@ -3124,8 +3123,12 @@
                                 }
                               },
                               {
-                                "kind": "RemoveSubtype",
-                                "args": "Equipment"
+                                "kind": "Subtypes",
+                                "args": {
+                                  "Remove": [
+                                    "Equipment"
+                                  ]
+                                }
                               }
                             ],
                             "duration": "Indefinite",
@@ -3386,11 +3389,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Horror"
                             ]
                           }
@@ -3600,11 +3602,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Dragon"
                             ]
                           }
@@ -3781,11 +3782,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Insect"
                             ]
                           }
@@ -3962,11 +3962,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Beast"
                             ]
                           }
@@ -4053,16 +4052,42 @@
           "condition": {
             "kind": "Not",
             "args": {
-              "kind": "Controls",
+              "kind": "Compare",
               "args": {
-                "player": {
-                  "kind": "AbilityController"
+                "left": {
+                  "kind": "CountObjects",
+                  "args": {
+                    "kind": "Zone",
+                    "args": {
+                      "scope": {
+                        "Players": {
+                          "zone": "Battlefield",
+                          "players": {
+                            "kind": "One",
+                            "args": {
+                              "kind": "AbilityController"
+                            }
+                          }
+                        }
+                      },
+                      "kind": "Permanent",
+                      "filter": {
+                        "kind": "CardType",
+                        "args": "Creature"
+                      }
+                    }
+                  }
                 },
-                "filter": {
-                  "kind": "CardType",
-                  "args": "Creature"
-                },
-                "minimum": 1
+                "test": {
+                  "kind": "Compare",
+                  "args": {
+                    "comparison": "GreaterOrEqual",
+                    "value": {
+                      "kind": "Constant",
+                      "args": 1
+                    }
+                  }
+                }
               }
             }
           },
@@ -4109,11 +4134,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Spirit"
                             ]
                           }
@@ -4128,8 +4152,12 @@
                         "args": "Creature"
                       },
                       {
-                        "kind": "RemoveSubtype",
-                        "args": "Equipment"
+                        "kind": "Subtypes",
+                        "args": {
+                          "Remove": [
+                            "Equipment"
+                          ]
+                        }
                       }
                     ],
                     "duration": "EndOfTurn",
@@ -4519,11 +4547,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Elemental"
                             ]
                           }
@@ -4718,11 +4745,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Golem"
                             ]
                           }
@@ -4896,11 +4922,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Dragon"
                             ]
                           }
@@ -5093,11 +5118,10 @@
                                 }
                               },
                               {
-                                "kind": "CreatureTypes",
+                                "kind": "Subtypes",
                                 "args": {
-                                  "mode": "Set",
-                                  "types": {
-                                    "Listed": [
+                                  "Replace": {
+                                    "Creature": [
                                       "Construct"
                                     ]
                                   }
@@ -6723,11 +6747,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Dragon"
                             ]
                           }
@@ -6904,11 +6927,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Thrull"
                             ]
                           }
@@ -7071,11 +7093,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Phyrexian",
                               "Horror"
                             ]
@@ -7450,11 +7471,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Devil"
                             ]
                           }
@@ -7631,11 +7651,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Wolf"
                             ]
                           }
@@ -7809,11 +7828,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Dragon"
                             ]
                           }
@@ -7990,11 +8008,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Crab"
                             ]
                           }
@@ -8622,11 +8639,10 @@
                                                   }
                                                 },
                                                 {
-                                                  "kind": "CreatureTypes",
+                                                  "kind": "Subtypes",
                                                   "args": {
-                                                    "mode": "Set",
-                                                    "types": {
-                                                      "Listed": [
+                                                    "Replace": {
+                                                      "Creature": [
                                                         "Robot"
                                                       ]
                                                     }
@@ -9142,11 +9158,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Construct"
                             ]
                           }
@@ -9314,11 +9329,10 @@
                               }
                             },
                             {
-                              "kind": "CreatureTypes",
+                              "kind": "Subtypes",
                               "args": {
-                                "mode": "Set",
-                                "types": {
-                                  "Listed": [
+                                "Replace": {
+                                  "Creature": [
                                     "Wall"
                                   ]
                                 }
@@ -10761,7 +10775,9 @@
                       "kind": "Constant",
                       "args": 3
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }

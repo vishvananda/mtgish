@@ -1839,7 +1839,7 @@ fn schema_46_costs_roundtrip_and_reject_previous_versions_at_validation() {
         assert_eq!(serde_json::to_value(loaded).unwrap(), json);
     }
     let mut previous = card;
-    previous.schema_version = 23;
+    previous.schema_version = SCHEMA_VERSION - 1;
     assert!(validate::card(&previous).is_err());
 }
 

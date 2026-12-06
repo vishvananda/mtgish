@@ -711,9 +711,7 @@ and normalized `UnifiedCard`. Shared defaults and vocabulary live in
 with their applicable filters. Complete IR uses schema 183 and keeps the
 compiler's typed numeric IDs. Persist `human::document::Document` to retain
 scoped author names, including explicitly named unused results.
-Authoring document version 2 separates declarations in alternative branches;
-version-1 imports validate their old metadata before upgrading it. Engine IR
-uses schema 183. Alternative receipts with a shared numeric label form a
+Authoring documents separate declarations in alternative branches. Alternative receipts with a shared numeric label form a
 group expression, while their declaration names remain independently editable.
 `ReceiptFrom("option_1", picked)` disambiguates repeated names with the shortest
 unique lexical path suffix. Ordinary references still obey native result
@@ -743,46 +741,8 @@ cargo run --manifest-path rust_syntax/Cargo.toml -p mtgish-ast --bin ast -- tran
 cargo run --manifest-path rust_syntax/Cargo.toml -p mtgish-ast --bin ast -- format-card-document normalized-document.json
 ```
 
-The semantic card in `card.ir.json` must match the document. Each schema
-migration must supply its own site map before composing with canonicalization;
-an unrecorded upgrade cannot be treated as an identity map.
-
-Schema 181 replaces descriptive copy-effect operands with typed `CopyException`
-values. Source-family decoding lives in `copying::from_source`; the Cantrip
-backend consumes typed exceptions. Creator expressions, fresh granted abilities,
-ability patterns, color lists and produced-mana provenance are validated before
-generation. Backend capability gaps remain explicit.
-
-`migrate::mapped_read_json` and `ast migrate-ir-mapped old.ir.json` upgrade an
-exact schema-180, schema-181 or schema-182 input and return a complete typed origin map. Named
-documents upgrade before current card deserialization, carrying names and use
-sites through the same map. Nested copies and shared expressions retain their
-scoped identities. Historical schema-179 inputs still upgrade through
-`migrate::read_json` / `ast migrate-ir`, but their older entry migration does not
-claim a mapped origin report. Current-schema inputs get an identity map; unknown
-fields, invented copy forms, mismatched source families and mixed face epochs
-are rejected. Immutable old fixture data stays unchanged.
-
-Schema 182 types face-down power/toughness, creature and land types, granted
-abilities, optional arrival state and return-trigger programs. Source-family
-decoding for characteristic values is shared by entry and copy migrations in
-`source_values`; timed entry rules use the ordinary typed rule vocabulary.
-Optional arrival state has an explicit decider independent of its controller
-override. Unknown entry forms become invalid drafts rather than complete generic
-payloads. Return predicates and programs have their own exile-to-battlefield
-event, while preserving creator captures and private result identities.
-Archived-schema upgrades walk exact input descriptors before rewriting and map
-each affected typed ID subtree explicitly. Schema-181 documents and workspaces
-retain names inside granted abilities and private return programs.
-
-
-Schema 183 replaces `Operation::Keyword`'s optional object/other/amount/subtype
-bag with typed `KeywordAction` variants. `KeywordEach` retains its own batch and
-uses `ObjectKeywordAction`. Adapt and monstrosity retain an optional explicit
-subject, including the existing gap for another object. The explicit legacy/source `keyword_actions`
-converters refuse irrelevant/missing fields; they do not widen numbers or add
-backend features. Mapped schema-182 upgrades relocate each parameter subtree
-and retain author names. The 179/180/181 paths compose this conversion after the
-appropriate earlier entry/copy migrations. Known keyword rows cannot escape
-through a complete generic primitive. Rust naming metadata supplies specific
-keyword starters and shared topic categories to the editor.
+The semantic card in `card.ir.json` must match the document. The adapter reads
+only the AST schema pinned by its current Oracle Grammar dependency. When
+updating that pin, update the recorded IR expectations and compare them with
+fresh lowering from the existing Source fixtures. Oracle Grammar owns
+migration of saved IR from earlier schemas.

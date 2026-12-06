@@ -259,7 +259,7 @@
             "args": {
               "Prohibit": {
                 "BeBlocked": {
-                  "kind": "All",
+                  "kind": "AllOf",
                   "args": [
                     {
                       "kind": "CardType",
@@ -434,7 +434,8 @@
                                         "entry": {
                                           "tapped": false,
                                           "counters": [],
-                                          "states": []
+                                          "states": [],
+                                          "controller": null
                                         }
                                       }
                                     }
@@ -497,7 +498,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -553,13 +554,15 @@
                                 "choose": null
                               }
                             ],
-                            "destination": "Exile",
-                            "entry": {
-                              "tapped": false,
-                              "counters": [],
-                              "states": []
-                            },
-                            "face_down": false
+                            "destination": {
+                              "Exile": {
+                                "visibility": "FaceUp",
+                                "arrival": {
+                                  "counters": [],
+                                  "states": []
+                                }
+                              }
+                            }
                           }
                         }
                       ]
@@ -606,20 +609,20 @@
                             },
                             "destination": {
                               "Battlefield": {
-                                "kind": "AbilityController"
+                                "controller": {
+                                  "Player": {
+                                    "kind": "AbilityController"
+                                  }
+                                },
+                                "arrival": {
+                                  "controller": null,
+                                  "tapped": false,
+                                  "counters": [],
+                                  "states": []
+                                }
                               }
                             },
-                            "entry": {
-                              "tapped": false,
-                              "counters": [],
-                              "states": []
-                            },
-                            "face_down": false,
-                            "terms": {
-                              "order": "DestinationDefault",
-                              "placement": "DestinationDefault",
-                              "qualifiers": []
-                            }
+                            "qualifiers": []
                           }
                         }
                       }
@@ -688,7 +691,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -751,13 +754,15 @@
                                 "choose": null
                               }
                             ],
-                            "destination": "Exile",
-                            "entry": {
-                              "tapped": false,
-                              "counters": [],
-                              "states": []
-                            },
-                            "face_down": false
+                            "destination": {
+                              "Exile": {
+                                "visibility": "FaceUp",
+                                "arrival": {
+                                  "counters": [],
+                                  "states": []
+                                }
+                              }
+                            }
                           }
                         }
                       ]
@@ -804,20 +809,20 @@
                             },
                             "destination": {
                               "Battlefield": {
-                                "kind": "AbilityController"
+                                "controller": {
+                                  "Player": {
+                                    "kind": "AbilityController"
+                                  }
+                                },
+                                "arrival": {
+                                  "controller": null,
+                                  "tapped": false,
+                                  "counters": [],
+                                  "states": []
+                                }
                               }
                             },
-                            "entry": {
-                              "tapped": false,
-                              "counters": [],
-                              "states": []
-                            },
-                            "face_down": false,
-                            "terms": {
-                              "order": "DestinationDefault",
-                              "placement": "DestinationDefault",
-                              "qualifiers": []
-                            }
+                            "qualifiers": []
                           }
                         }
                       }
@@ -857,7 +862,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -901,18 +906,16 @@
                         }
                       }
                     },
-                    "destination": "Exile",
-                    "entry": {
-                      "tapped": false,
-                      "counters": [],
-                      "states": []
+                    "destination": {
+                      "Exile": {
+                        "visibility": "FaceUp",
+                        "arrival": {
+                          "counters": [],
+                          "states": []
+                        }
+                      }
                     },
-                    "face_down": false,
-                    "terms": {
-                      "order": "DestinationDefault",
-                      "placement": "DestinationDefault",
-                      "qualifiers": []
-                    }
+                    "qualifiers": []
                   }
                 }
               }
@@ -939,20 +942,20 @@
                     },
                     "destination": {
                       "Battlefield": {
-                        "kind": "AbilityController"
+                        "controller": {
+                          "Player": {
+                            "kind": "AbilityController"
+                          }
+                        },
+                        "arrival": {
+                          "controller": null,
+                          "tapped": false,
+                          "counters": [],
+                          "states": []
+                        }
                       }
                     },
-                    "entry": {
-                      "tapped": false,
-                      "counters": [],
-                      "states": []
-                    },
-                    "face_down": false,
-                    "terms": {
-                      "order": "DestinationDefault",
-                      "placement": "DestinationDefault",
-                      "qualifiers": []
-                    }
+                    "qualifiers": []
                   }
                 }
               }

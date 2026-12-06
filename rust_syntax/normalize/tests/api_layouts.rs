@@ -4,18 +4,18 @@ use mtgish_ast::{
     canonical, corpus,
     human::{self, document::Document},
     ir::*,
-    migrate, mtg_types, unified, validate,
+    read_ir, mtg_types, unified, validate,
 };
 use serde_json::{json, Value};
 
 #[test]
-fn authentic_api_and_all_layout_examples_migrate_to_exact_source_with_complete_origins() {
+fn source_lowering_matches_all_captured_card_layouts() {
     corpus::on_large_stack(|| {
         let sources: Vec<mtg_types::OracleCard> = include_str!("fixtures/api_layouts.ronl")
             .lines()
             .map(|l| ron::from_str(l).unwrap())
             .collect();
-        let old: Vec<_> = include_str!("fixtures/api_layouts_v184.jsonl")
+        let old: Vec<_> = include_str!("fixtures/api_layouts_expected.jsonl")
             .lines()
             .collect();
         assert_eq!(old.len(), 29);
@@ -23,20 +23,18 @@ fn authentic_api_and_all_layout_examples_migrate_to_exact_source_with_complete_o
         let mut layouts = std::collections::BTreeSet::new();
         for (line, source) in old.into_iter().zip(sources) {
             let before: Value = serde_json::from_str(line).unwrap();
-            let mapped = migrate::mapped_read_json(line)
+            let saved = read_ir(line)
                 .unwrap_or_else(|e| panic!("{}: {e}", before["faces"]));
-            assert_eq!(mapped.source_version, 184);
-            assert!(mapped.map.introduced.is_empty());
             let fresh = unified::lower(&source);
             assert!(fresh.diagnostics.is_empty(), "{:?}", fresh.diagnostics);
-            let after = serde_json::to_value(&mapped.card).unwrap();
+            let after = serde_json::to_value(&saved).unwrap();
             let mut expected = after.clone();
-            if mapped.card.faces.first().is_some_and(|face| face.name == "Aragorn, Company Leader") {
+            if saved.faces.first().is_some_and(|face| face.name == "Aragorn, Company Leader") {
                 let condition=&mut expected["faces"][0]["abilities"][0]["args"]["intervening_if"];
                 assert_eq!(condition["args"]["object"]["kind"], "RingBearer");
                 *condition=json!({"kind":"RingBearerChosen","args":condition["args"]["filter"].clone()});
             }
-            if mapped.card.faces.first().is_some_and(|face| face.name == "Alora, Cheerful Scout") {
+            if saved.faces.first().is_some_and(|face| face.name == "Alora, Cheerful Scout") {
                 // Saved184 retains its old unreduced term. Fresh Source now
                 // publishes the exact post-cost receipt and typed perpetual.
                 // Only this declared semantic fix differs; migration/origins
@@ -47,17 +45,12 @@ fn authentic_api_and_all_layout_examples_migrate_to_exact_source_with_complete_o
                     "objects":{"kind":"CostObjects","args":{"payment":{"Resolution":1},"component":[0],"view":"Performed","phase":"After"}},
                     "changes":[{"kind":"Pump","args":{"power":{"kind":"Constant","args":1},"toughness":{"kind":"Constant","args":1}}}]}});
             }
-            fresh_producer::assert_matches("api_layouts_v184.jsonl", &expected, &serde_json::to_value(fresh.card).unwrap());
-            for (from, to) in mapped.map.sites {
-                for to in to {
-                    assert_eq!(before.pointer(&from), after.pointer(&to), "{from} -> {to}");
-                }
-            }
-            layouts.insert(mapped.card.layout.to_string());
-            let text = human::write(&mapped.card).unwrap();
+            fresh_producer::assert_matches("api_layouts_expected.jsonl", &expected, &serde_json::to_value(fresh.card).unwrap());
+            layouts.insert(saved.layout.to_string());
+            let text = human::write(&saved).unwrap();
             let back = human::read(&text).unwrap();
             assert_eq!(
-                serde_json::to_value(canonical::unified(&mapped.card).unwrap()).unwrap(),
+                serde_json::to_value(canonical::unified(&saved).unwrap()).unwrap(),
                 serde_json::to_value(canonical::unified(&back).unwrap()).unwrap()
             );
         }
@@ -65,10 +58,10 @@ fn authentic_api_and_all_layout_examples_migrate_to_exact_source_with_complete_o
     });
 }
 #[test]
-fn original_names_and_scope_identities_survive_role_and_counter_source_moves() {
+fn named_layout_documents_preserve_names_and_scopes() {
     corpus::on_large_stack(|| {
         let mut count = 0;
-        for line in include_str!("fixtures/api_layout_documents_v184.jsonl").lines() {
+        for line in include_str!("fixtures/api_layout_documents_expected.jsonl").lines() {
             let old: Value = serde_json::from_str(line).unwrap();
             let doc = Document::from_json(line)
                 .unwrap_or_else(|e| panic!("{}: {e}", old["card"]["faces"]));
@@ -104,20 +97,11 @@ fn known_layouts_require_their_faces_and_metadata_without_becoming_extensions() 
         assert_eq!(serde_json::to_value(&layout).unwrap(), json!(name));
     }
     assert!(Layout::from_name("Transformng").is_err());
-    let mut forged: Value = serde_json::from_str(
-        include_str!("fixtures/api_layouts_v184.jsonl")
-            .lines()
-            .next()
-            .unwrap(),
-    )
-    .unwrap();
-    forged["layout"] = json!({"Extension":{"namespace":"org.example","name":"Card"}});
-    assert!(migrate::read_json(&forged.to_string())
-        .unwrap_err()
-        .contains("legacy layout requires a string"));
     let mut v = serde_json::to_value(&c).unwrap();
+    v["layout"] = json!("Transforming");
+    assert!(read_ir(&v.to_string()).unwrap_err().contains("requires 2..=2 faces"));
     v["layout"] = json!("Transformng");
-    assert!(migrate::read_json(&v.to_string()).is_err());
+    assert!(read_ir(&v.to_string()).is_err());
     for (layout, faces, data) in [
         (Layout::Transforming, vec![c.faces[0].clone()], vec![]),
         (Layout::Card, vec![c.faces[0].clone(); 2], vec![]),

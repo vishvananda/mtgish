@@ -1,9 +1,5 @@
-#[path = "support/epoch189.rs"]
-mod epoch189;
 #[path = "support/fresh_producer.rs"]
 mod fresh_producer;
-#[path = "support/query_aliases.rs"]
-mod query_aliases;
 use mtgish_ast::{
     ir::*,
     mtg_types::OracleCard,
@@ -82,11 +78,7 @@ fn full_producer_records_keep_every_operand_except_declared_choice_schema() {
     for (line, before) in source.into_iter().zip(before) {
         let source: OracleCard = ron::from_str(line).unwrap();
         let mut expected: Value = serde_json::from_str(before).unwrap();
-        epoch189::tree(&mut expected);
-        query_aliases::value_choices(&mut expected);
-        expected["schema_version"] = json!(SCHEMA_VERSION);
         let actual = pipeline::finalize(&source).unwrap();
-        query_aliases::movement_defaults(&mut expected);
         // Preserve the old snapshot while accounting for this exact, separately
         // reviewed single-input exile followup; choices stay fully compared.
         if actual.name == "Stenn, Paranoid Partisan" {

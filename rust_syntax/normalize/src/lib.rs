@@ -14,7 +14,6 @@ pub use oracle_ir_contract::json_input;
 pub use oracle_ir_contract::keyword_actions;
 #[cfg(feature = "legacy")]
 pub mod lower;
-pub use oracle_ir_contract::migrate;
 pub use oracle_ir_contract::mode_policies;
 pub use oracle_ir_contract::movement;
 pub use oracle_ir_contract::presentation;
@@ -67,3 +66,20 @@ pub use oracle_ir_contract::human;
 mod target_populations;
 
 pub mod counter;
+
+
+/// Decode a saved record in the schema pinned by this build.
+pub fn read_ir(input: &str) -> Result<ir::UnifiedCard, String> {
+    use oracle_ir_contract::value;
+
+    let input = json_input::value(input)?;
+    if input["schema_version"].as_u64() != Some(u64::from(ir::SCHEMA_VERSION)) {
+        return Err(format!("expected AST schema {}", ir::SCHEMA_VERSION));
+    }
+    let card = value::from_value(&input).map_err(|error| error.to_string())?;
+    if value::to_value(&card).map_err(|error| error.to_string())? != input {
+        return Err("unknown or missing IR fields".into());
+    }
+    validate::unified(&card)?;
+    Ok(card)
+}

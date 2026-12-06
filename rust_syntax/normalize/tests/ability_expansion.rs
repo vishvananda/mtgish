@@ -1,37 +1,7 @@
 #[path = "support/fresh_producer.rs"]
 mod fresh_producer;
 use mtgish_ast::{change_lists, ir::*, mtg_types::OracleCard, semantics, unified, validate};
-use serde_json::{json, Value};
-#[path = "support/query_aliases.rs"]
-mod query_aliases;
-fn migration(value: &mut Value) {
-    match value {
-        Value::Object(fields) => {
-            if let Some(stamp) = fields.get_mut("schema_version") {
-                *stamp = json!(SCHEMA_VERSION);
-            }
-            fields.values_mut().for_each(migration);
-        }
-        Value::Array(values) => {
-            for mut value in std::mem::take(values) {
-                migration(&mut value);
-                if value["kind"] == "OnlyAbilities" {
-                    values.push(json!({"kind":"RemoveAllAbilities"}));
-                    for ability in value["args"].as_array().unwrap() {
-                        values.push(if ability["kind"] == "Keyword" {
-                            json!({"kind":"GrantKeyword","args":ability["args"]})
-                        } else {
-                            json!({"kind":"GrantAbility","args":ability})
-                        });
-                    }
-                } else {
-                    values.push(value);
-                }
-            }
-        }
-        _ => {}
-    }
-}
+use serde_json::Value;
 #[test]
 fn complete_old_producer_records_expand_only_inside_their_original_change_lists() {
     let sources: Vec<_> = include_str!("fixtures/ability_aliases.ronl")
@@ -45,9 +15,7 @@ fn complete_old_producer_records_expand_only_inside_their_original_change_lists(
         let source: OracleCard = ron::from_str(line).unwrap();
         let actual = unified::lower(&source);
         assert!(actual.diagnostics.is_empty(), "{:?}", actual.diagnostics);
-        let mut expected: Value = serde_json::from_str(before).unwrap();
-        migration(&mut expected);
-        query_aliases::movement_defaults(&mut expected);
+        let expected: Value = serde_json::from_str(before).unwrap();
         fresh_producer::assert_matches(
             "ability_expansion_before.jsonl",
             &expected,

@@ -1,10 +1,8 @@
 #[path = "../src/source_selections.rs"]
 mod source_selections;
-#[path = "support/legacy_entries.rs"]
-mod legacy_entries;
 use mtgish_ast::{
     ir::{self, *},
-    movement,
+    movement, semantics,
     mtg_types::OracleCard,
     validate,
     visit::{self, Visitor, Walk},
@@ -59,16 +57,12 @@ fn card(body: Program) -> Card {
 }
 
 #[test]
-fn historical_captures_migrate_and_unprepared_source_selectors_fail_validation() {
+fn unprepared_source_selectors_fail_validation() {
     for line in include_str!("fixtures/movement_transfer_before.ronl").lines() {
-        let mut old: UnifiedCard = legacy_entries::ron(line);
-        old.schema_version = SCHEMA_VERSION;
-        for face in &mut old.faces {
-            face.schema_version = SCHEMA_VERSION;
-        }
-        source_selections::prepare(&mut old);
-        movement::normalize_unified(&mut old);
-        for face in &old.faces {
+        let mut saved: UnifiedCard = ron::from_str(line).unwrap();
+        source_selections::prepare(&mut saved);
+        movement::normalize_unified(&mut saved);
+        for face in &saved.faces {
             validate::card(face).unwrap_or_else(|e| panic!("{}: {e}", face.name));
         }
     }

@@ -57,7 +57,7 @@
       }
     ]
   },
-  "movement_destinations_v185.jsonl": {
+  "movement_destinations_expected.jsonl": {
     "Agent of Raffine": [
       {
         "path": "/faces/0/abilities/0/args/body/instructions/0/args/operation/args/card/Duplicate",

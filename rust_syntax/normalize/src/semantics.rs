@@ -3,7 +3,7 @@
 use crate::ir::*;
 pub use oracle_ir_contract::semantics::{EventBindings,entry_return_event,event_bindings,makes_card,replacement_bindings,requires_typed_keyword,row_bindings,same_player,shuffle_closes,singular_operation,with_event,with_row,yields};
 use crate::keyword_actions::KeywordKind;
-use crate::movement::legacy::EntryState;
+use crate::movement::EntryState;
 use serde::Serialize;
 
 
@@ -691,8 +691,7 @@ fn reduce_manifest(actor: &PlayerSet, name: &str, operands: &[Operand]) -> Optio
         actor: actor.clone(),
         source: source,
         cloak: cloak,
-        entry: crate::movement::battlefield_from_parts(&(crate::movement::entry_from_source(&[])))
-            .ok()?,
+        entry: BattlefieldArrival::default(),
     })
 }
 
@@ -1019,7 +1018,7 @@ fn reduce_named_action(actor: &PlayerSet, name: &str, operands: &[Operand]) -> O
                 cards.clone(),
                 false,
                 Destination::OwnersBattlefield,
-                crate::movement::entry_from_source(flags),
+                bind_arrival_flags(flags),
             )
             .ok()?
         }
@@ -1029,7 +1028,7 @@ fn reduce_named_action(actor: &PlayerSet, name: &str, operands: &[Operand]) -> O
                 cards.clone(),
                 true,
                 Destination::OwnersHand,
-                crate::movement::entry_from_source(&[]),
+                crate::movement::EntrySpec::default(),
             )
             .ok()?
         }
@@ -1246,7 +1245,7 @@ fn reduce_conjure(actor: &PlayerSet, name: &str, operands: &[Operand]) -> Option
             zone,
             owner.cloned(),
             spot,
-            crate::movement::entry_from_source(entry),
+            bind_arrival_flags(entry),
         )
         .ok()?,
     )
@@ -1609,6 +1608,7 @@ include!("reduce_effects.rs");
 include!("reduce_filters.rs");
 include!("reduce_more.rs");
 include!("reduce_tail.rs");
+include!("source_arrivals.rs");
 include!("reduce_card_values.rs");
 include!("reduce_card_rules.rs");
 include!("reduce_search.rs");

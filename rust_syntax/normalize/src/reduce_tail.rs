@@ -74,7 +74,7 @@ fn reduce_tail_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
                     Z::Battlefield,
                     None,
                     None,
-                    crate::movement::entry_from_source(entry),
+                    bind_arrival_flags(entry),
                 )
                 .ok()?,
             ),
@@ -333,14 +333,14 @@ fn reduce_tail_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
             source: ManifestSource::Cards(cards.clone()),
             cloak: true,
             entry: crate::movement::battlefield_from_parts(
-                &(crate::movement::entry_from_source(entry)),
+                &(bind_arrival_flags(entry)),
             )
             .ok()?,
         },
         ("PopulateWithFlags", entry) => Operation::Populate {
             actor: actor.clone(),
             entry: crate::movement::battlefield_from_parts(
-                &(crate::movement::entry_from_source(entry)),
+                &(bind_arrival_flags(entry)),
             )
             .ok()?,
         },
@@ -358,26 +358,15 @@ fn reduce_tail_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
             object.clone(),
             Some(when.clone()),
             D::Battlefield(you()),
-            crate::movement::entry_from_source(entry),
+            bind_arrival_flags(entry),
         )
         .ok()?,
         (
             "CounterSpellIntoExileWithANumberOfCountersAndWithEffects",
-            [Object(object), amount @ Number(_), kind, effects @ List(_)],
+            [Object(object), Number(amount), kind, List(effects)],
         ) => {
-            let mut entry = crate::movement::entry_from_source(&[
-                amount.clone(), kind.clone(), effects.clone(),
-            ]);
-            // Preserve conditional grants the shared legacy entry decoder leaves unresolved.
-            for state in &mut entry.states {
-                if let EntryState::Draft { name, operands } = state {
-                    if let Some(change) = name.strip_prefix("ExiledCardEffect::")
-                        .and_then(|form| reduce_layer(form, operands))
-                    {
-                        *state = EntryState::Changes(vec![change]);
-                    }
-                }
-            }
+            let mut entry = bind_arrival_flags(effects);
+            entry.counters.insert(0, (counter_kind(kind)?, amount.clone()));
             crate::movement::counter_with(object.clone(), None, D::Exile, entry).ok()?
         },
         (
@@ -937,19 +926,13 @@ fn tail_inspection_step(
             actor: actor.clone(),
             source: ManifestSource::Cards(picked(Count::Exactly(Expr::Constant(1)))),
             cloak: false,
-            entry: crate::movement::battlefield_from_parts(
-                &(crate::movement::entry_from_source(&[])),
-            )
-            .ok()?,
+            entry: BattlefieldArrival::default(),
         },
         ("CloakNumberGenericCards", [Number(count)]) => Operation::Manifest {
             actor: actor.clone(),
             source: ManifestSource::Cards(picked(Count::Exactly(count.clone()))),
             cloak: true,
-            entry: crate::movement::battlefield_from_parts(
-                &(crate::movement::entry_from_source(&[])),
-            )
-            .ok()?,
+            entry: BattlefieldArrival::default(),
         },
         ("ConjureADuplicateOfCardOntoTheBattlefield", [Object(card), List(entry)]) => {
             crate::movement::conjure_to(
@@ -959,7 +942,7 @@ fn tail_inspection_step(
                 EventZone::Battlefield,
                 None,
                 None,
-                crate::movement::entry_from_source(entry),
+                bind_arrival_flags(entry),
             )
             .ok()?
         }
@@ -1086,7 +1069,7 @@ fn reduced_entry_flag(form: &str, operands: &[Operand]) -> Option<EntryState> {
         }
         ("MayActions", flags) if !flags.is_empty() => EntryState::Optional {
             decider: PlayerRef::AbilityController,
-            entry: Box::new(crate::movement::entry_from_source(flags)),
+            entry: Box::new(bind_arrival_flags(flags)),
         },
         ("Limited", [Lasting(until)]) => EntryState::ExiledFor(until.clone()),
         ("LimitedWithTriggerEnters", [Lasting(until), Objects(objects), body]) => {

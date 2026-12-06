@@ -1,9 +1,5 @@
 #[path = "support/fresh_producer.rs"]
 mod fresh_producer;
-#[path = "support/epoch189.rs"]
-mod epoch189;
-#[path = "support/query_aliases.rs"]
-mod query_aliases;
 use mtgish_ast::{
     ir::*,
     mtg_types::OracleCard,
@@ -266,23 +262,6 @@ fn surveil_can_report_graveyard_and_kept_cards_independently() {
 
 #[test]
 fn whole_membership_records_preserve_operands_with_the_reviewed_permanent_domain_fix() {
-    fn migrate(value: &mut serde_json::Value) {
-        if value.get("kind").and_then(serde_json::Value::as_str) == Some("InResult") {
-            let result = value["args"].clone();
-            *value = serde_json::json!({"kind":"InSet","args":{"kind":"Named","args":result}});
-            return;
-        }
-        match value {
-            serde_json::Value::Object(fields) => {
-                if let Some(schema) = fields.get_mut("schema_version") {
-                    *schema = serde_json::json!(SCHEMA_VERSION);
-                }
-                fields.values_mut().for_each(migrate);
-            }
-            serde_json::Value::Array(values) => values.iter_mut().for_each(migrate),
-            _ => {}
-        }
-    }
     let source: Vec<_> = include_str!("fixtures/result_membership.ronl")
         .lines()
         .collect();
@@ -293,11 +272,7 @@ fn whole_membership_records_preserve_operands_with_the_reviewed_permanent_domain
     for (line, before) in source.into_iter().zip(before) {
         let source: OracleCard = ron::from_str(line).unwrap();
         let mut expected: serde_json::Value = serde_json::from_str(before).unwrap();
-        migrate(&mut expected);
-        query_aliases::battlefield(&mut expected);
-        query_aliases::value_choices(&mut expected);
         let actual = serde_json::to_value(unified::lower(&source).card).unwrap();
-        query_aliases::movement_defaults(&mut expected);
         // This historical capture contains the old type-based expansion of
         // Permanents::IsPermanent. Correct only its documented filter path;
         // retain the capture and compare every other field unchanged.

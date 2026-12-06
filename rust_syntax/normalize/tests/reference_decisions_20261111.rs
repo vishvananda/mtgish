@@ -1,5 +1,3 @@
-#[path = "support/schema239.rs"]
-mod schema239;
 #[path = "support/fresh_producer.rs"]
 mod fresh_producer;
 use mtgish_ast::{canonical, corpus, ir::*, mtg_types::OracleCard, unified, validate};
@@ -25,9 +23,7 @@ fn reviewed_repairs_normal_forms_and_retained_contracts_match_complete_programs(
             let lowered = unified::lower(&source);
             for card in &lowered.card.faces {
                 validate::card(card).unwrap_or_else(|e| panic!("{}: {e}", card.name));
-                let mut wanted = expected[&card.name].clone();
-                fresh_producer::play_fields_tree(&mut wanted);
-                schema239::tree(&mut wanted);
+                let wanted = expected[&card.name].clone();
                 let wanted: Vec<Ability> = serde_json::from_value(wanted).unwrap();
                 fresh_producer::assert_abilities("reference_decisions_20261111_expected.json", &card.name,
                     &normalized(&wanted), &normalized(&card.abilities));

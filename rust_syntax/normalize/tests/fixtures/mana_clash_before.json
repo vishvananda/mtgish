@@ -1,9 +1,9 @@
 {
-  "schema_version": 184,
+  "schema_version": 240,
   "layout": "Card",
   "faces": [
     {
-      "schema_version": 184,
+      "schema_version": 240,
       "name": "Mana Clash",
       "characteristics": {
         "supertypes": [],
@@ -97,7 +97,8 @@
                                       "player": {
                                         "kind": "Bound",
                                         "args": 0
-                                      }
+                                      },
+                                      "protocol": "Called"
                                     }
                                   }
                                 }
@@ -139,6 +140,8 @@
                                 "kind": "Constant",
                                 "args": 1
                               },
+                              "rider": null,
+                              "additional": [],
                               "preventable": true
                             }
                           }
@@ -153,13 +156,21 @@
                               "kind": "Compare",
                               "args": {
                                 "left": {
-                                  "kind": "CoinFlipsWon",
-                                  "args": false
+                                  "kind": "CountCoinOutcomes",
+                                  "args": {
+                                    "source": "Latest",
+                                    "outcome": "Lost"
+                                  }
                                 },
-                                "comparison": "Equal",
-                                "right": {
-                                  "kind": "Constant",
-                                  "args": 0
+                                "test": {
+                                  "kind": "Compare",
+                                  "args": {
+                                    "comparison": "Equal",
+                                    "value": {
+                                      "kind": "Constant",
+                                      "args": 0
+                                    }
+                                  }
                                 }
                               }
                             }

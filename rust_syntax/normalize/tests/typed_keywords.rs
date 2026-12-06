@@ -1,6 +1,6 @@
 #[path = "support/fresh_producer.rs"]
 mod fresh_producer;
-use mtgish_ast::{canonical, corpus, human, ir::*, migrate, mtg_types, unified, validate};
+use mtgish_ast::{canonical, corpus, human, ir::*, read_ir, mtg_types, unified, validate};
 use serde_json::Value;
 
 fn card(action: &str) -> String {
@@ -53,14 +53,14 @@ fn actions_expose_only_their_parameters_and_keep_counted_forms_distinct() {
 }
 
 #[test]
-fn every_captured_parameter_shape_upgrades_to_exact_fresh_source() {
+fn source_keyword_parameters_match_captured_expectations() {
     corpus::on_large_stack(|| {
         let sources: Vec<mtg_types::OracleCard> = include_str!("fixtures/keyword_payloads.ronl")
             .lines()
             .map(|l| ron::from_str(l).unwrap())
             .collect();
         let mut count = 0;
-        for line in include_str!("fixtures/keyword_payloads_v182.jsonl").lines() {
+        for line in include_str!("fixtures/keyword_payloads_expected.jsonl").lines() {
             let old: Value = serde_json::from_str(line).unwrap();
             let name = old["faces"][0]["name"].as_str().unwrap();
             let source = sources
@@ -73,25 +73,14 @@ fn every_captured_parameter_shape_upgrades_to_exact_fresh_source() {
                         .any(|n| n == name)
                 })
                 .unwrap();
-            let mapped = migrate::mapped_read_json(line).unwrap_or_else(|e| panic!("{name}: {e}"));
-            assert_eq!(mapped.source_version, 182);
-            assert!(mapped.map.introduced.is_empty());
-            let current = serde_json::to_value(&mapped.card).unwrap();
-            fresh_producer::assert_matches("keyword_payloads_v182.jsonl", &current, &serde_json::to_value(unified::lower(source).card).unwrap());
-            for (origin, targets) in &mapped.map.sites {
-                for target in targets {
-                    assert_eq!(
-                        old.pointer(origin),
-                        current.pointer(target),
-                        "{name}: {origin} -> {target}"
-                    );
-                }
-            }
-            let text = human::write(&mapped.card).unwrap();
+            let saved = read_ir(line).unwrap_or_else(|e| panic!("{name}: {e}"));
+            let current = serde_json::to_value(&saved).unwrap();
+            fresh_producer::assert_matches("keyword_payloads_expected.jsonl", &current, &serde_json::to_value(unified::lower(source).card).unwrap());
+            let text = human::write(&saved).unwrap();
             let back = human::read(&text).unwrap_or_else(|e| panic!("{name}: {e}\n{text}"));
             assert_eq!(
                 serde_json::to_value(canonical::mapped_unified(&back).unwrap().card).unwrap(),
-                serde_json::to_value(canonical::mapped_unified(&mapped.card).unwrap().card)
+                serde_json::to_value(canonical::mapped_unified(&saved).unwrap().card)
                     .unwrap(),
                 "{name}"
             );
@@ -105,7 +94,7 @@ fn every_captured_parameter_shape_upgrades_to_exact_fresh_source() {
 fn captured_names_and_scopes_survive_parameter_relocation() {
     corpus::on_large_stack(|| {
         let mut count = 0;
-        for old in include_str!("fixtures/keyword_documents_v182.jsonl").lines() {
+        for old in include_str!("fixtures/keyword_documents_expected.jsonl").lines() {
             let value: Value = serde_json::from_str(old).unwrap();
             let name = &value["card"]["faces"][0]["name"];
             let document =
@@ -138,29 +127,7 @@ fn captured_names_and_scopes_survive_parameter_relocation() {
 }
 
 #[test]
-fn invalid_legacy_shapes_and_primitive_escapes_are_refused() {
-    let mut old: Value = serde_json::from_str(
-        include_str!("fixtures/keyword_payloads_v182.jsonl")
-            .lines()
-            .find(|l| l.contains("\"Fight\""))
-            .unwrap(),
-    )
-    .unwrap();
-    fn corrupt(value: &mut Value) -> bool {
-        if value["kind"] == "Keyword" && value["args"]["action"] == "Fight" {
-            value["args"]["other"] = Value::Null;
-            return true;
-        }
-        match value {
-            Value::Array(items) => items.iter_mut().any(corrupt),
-            Value::Object(fields) => fields.values_mut().any(corrupt),
-            _ => false,
-        }
-    }
-    assert!(corrupt(&mut old));
-    assert!(migrate::read_json(&old.to_string())
-        .unwrap_err()
-        .contains("invalid parameters"));
+fn untyped_keyword_actions_are_refused() {
     let mut card = human::read(&card("Keyword{actor:You,action:Investigate{times:None}}")).unwrap();
     let Ability::Spell { body, .. } = &mut card.faces[0].abilities[0] else {
         panic!()
@@ -208,22 +175,13 @@ fn a_source_subtype_must_use_the_declared_creature_type_family() {
 }
 
 #[test]
-fn optional_adapt_and_monstrosity_subjects_retain_explicit_legacy_intent() {
-    for old in include_str!("fixtures/keyword_subject_documents_v182.jsonl").lines() {
+fn optional_adapt_and_monstrosity_subject_names_roundtrip() {
+    for old in include_str!("fixtures/keyword_subject_documents_expected.jsonl").lines() {
         let before: Value = serde_json::from_str(old).unwrap();
         let document = human::document::Document::from_json(old).unwrap();
         assert_eq!(
             serde_json::to_value(document.bindings()).unwrap(),
             before["bindings"]
-        );
-        let old_operation = &before["card"]["faces"][0]["abilities"][0]["args"]["body"]
-            ["instructions"][0]["args"]["operation"]["args"];
-        let action = old_operation["action"].as_str().unwrap();
-        let after = serde_json::to_value(document.card()).unwrap();
-        assert_eq!(
-            after["faces"][0]["abilities"][0]["args"]["body"]["instructions"][0]["args"]
-                ["operation"]["args"]["action"][action]["subject"],
-            old_operation["object"]
         );
         let text = document.write().unwrap();
         assert!(text.contains("other_creature"));

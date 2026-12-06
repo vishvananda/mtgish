@@ -1,31 +1,29 @@
 //! A schema change must preserve whole programs and binding origins, while making
 //! invalid scalar alternatives unrepresentable. Keep size budgets on hot nodes.
-use mtgish_ast::{canonical, corpus, ir::*, migrate, mtg_types::OracleCard, unified, validate};
+use mtgish_ast::{canonical, corpus, ir::*, read_ir, mtg_types::OracleCard, unified, validate};
 use serde_json::{json, Value};
 fn stable(card: &UnifiedCard) -> Value {
     validate::unified(card).unwrap();
     serde_json::to_value(canonical::unified(card).unwrap()).unwrap()
 }
 #[test]
-fn previous_epoch_controls_preserve_native_programs_and_all_binding_origins() {
+fn captured_controls_match_source_programs() {
     corpus::on_large_stack(|| {
-        let expected: Vec<_> = include_str!("fixtures/schema188-human-ast-controls.jsonl")
+        let expected: Vec<_> = include_str!("fixtures/human-ast-controls_expected.jsonl")
             .lines()
-            .map(|line| migrate::mapped_read_json(line).unwrap())
+            .map(|line| read_ir(line).unwrap())
             .collect();
         let mut seen = 0;
-        for line in include_str!("fixtures/schema189-human-ast-controls.ronl").lines() {
+        for line in include_str!("fixtures/human-ast-controls.ronl").lines() {
             let source: OracleCard = ron::from_str(line).unwrap();
             let actual = unified::lower(&source);
             assert!(actual.diagnostics.is_empty(), "{:?}", actual.diagnostics);
             let name = &actual.card.faces[0].name;
-            let migrated = expected
+            let saved = expected
                 .iter()
-                .find(|m| m.card.faces[0].name == *name)
+                .find(|m| m.faces[0].name == *name)
                 .unwrap();
-            assert_eq!(migrated.source_version, 188);
-            assert!(migrated.map.introduced.is_empty(), "{name}");
-            assert_eq!(stable(&actual.card), stable(&migrated.card), "{name}");
+            assert_eq!(stable(&actual.card), stable(saved), "{name}");
             seen += 1;
         }
         assert_eq!(seen, expected.len());

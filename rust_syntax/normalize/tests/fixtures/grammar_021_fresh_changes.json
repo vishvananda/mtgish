@@ -20,7 +20,7 @@
       }
     ]
   },
-  "mode_policies_v183.jsonl": {
+  "mode_policies_expected.jsonl": {
     "Collective Brutality": [
       {
         "path": "/faces/0/abilities/0/args/announcement/modes/options/0/body/instructions/0/args/instructions/1/args/operation/args/objects",
@@ -108,7 +108,7 @@
       }
     ]
   },
-  "movement_destinations_v185.jsonl": {
+  "movement_destinations_expected.jsonl": {
     "Bison Whistle": [
       {
         "path": "/faces/0/abilities/0/args/body",

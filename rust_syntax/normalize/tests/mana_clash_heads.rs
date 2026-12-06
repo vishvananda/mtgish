@@ -41,18 +41,9 @@ fn mana_clash_changes_only_its_collective_head_check_and_keeps_private_flip_rece
         validate::unified(&card).unwrap();
         validate::card(&card.faces[0]).unwrap();
         let mut expected: Value =
-            serde_json::from_str(include_str!("fixtures/mana_clash_v184_before.json")).unwrap();
+            serde_json::from_str(include_str!("fixtures/mana_clash_before.json")).unwrap();
         let ptr =
             "/faces/0/abilities/0/args/body/instructions/0/args/instructions/2/args/condition";
-        assert_eq!(
-            expected.pointer(ptr).unwrap(),
-            &json!({"kind":"Not","args":{"kind":"Compare","args":{"left":{"kind":"CoinFlipsWon","args":false},"comparison":"Equal","right":{"kind":"Constant","args":0}}}})
-        );
-        // Upgrade the authentic capture structurally; retain its original,
-        // separately corrected heads/wins condition until the assertion below.
-        expected =
-            serde_json::to_value(mtgish_ast::migrate::read_json(&expected.to_string()).unwrap())
-                .unwrap();
         *expected.pointer_mut(ptr).unwrap() =
             serde_json::to_value(Condition::Not(Box::new(all_heads()))).unwrap();
         // The corrected collective face predicate also establishes an

@@ -1,5 +1,3 @@
-#[path = "support/schema239.rs"]
-mod schema239;
 use mtgish_ast::{canonical, corpus, ir::Ability, mtg_types::OracleCard, unified, validate};
 use serde_json::Value;
 fn normalized(abilities: &[Ability]) -> Value {
@@ -37,7 +35,7 @@ fn three_repairs_and_five_controls_keep_one_batch_and_complete_program_operands(
             let card = &result.card.faces[0];
             validate::card(card).unwrap();
             let wanted: Vec<Ability> =
-                serde_json::from_value(schema239::upgrade(expected[&card.name].clone())).unwrap();
+                serde_json::from_value(expected[&card.name].clone()).unwrap();
             let actual = normalized(&card.abilities);
             assert_eq!(actual, normalized(&wanted), "{}", card.name);
             assert_eq!(batches(&actual), 1, "{}", card.name);

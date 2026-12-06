@@ -249,39 +249,42 @@
         },
         "changes": [
           {
-            "kind": "SetPower",
+            "kind": "SetBasePowerToughness",
             "args": {
-              "kind": "CountObjects",
-              "args": {
-                "kind": "Zone",
+              "power": {
+                "kind": "CountObjects",
                 "args": {
-                  "scope": {
-                    "Shared": "Battlefield"
-                  },
-                  "kind": "Permanent",
-                  "filter": {
-                    "kind": "AllOf",
-                    "args": [
-                      {
-                        "kind": "CardType",
-                        "args": "Land"
-                      },
-                      {
-                        "kind": "ControlledBy",
-                        "args": {
-                          "kind": "One",
+                  "kind": "Zone",
+                  "args": {
+                    "scope": {
+                      "Shared": "Battlefield"
+                    },
+                    "kind": "Permanent",
+                    "filter": {
+                      "kind": "AllOf",
+                      "args": [
+                        {
+                          "kind": "CardType",
+                          "args": "Land"
+                        },
+                        {
+                          "kind": "ControlledBy",
                           "args": {
-                            "kind": "Chosen"
+                            "kind": "One",
+                            "args": {
+                              "kind": "Chosen"
+                            }
                           }
+                        },
+                        {
+                          "kind": "Tapped"
                         }
-                      },
-                      {
-                        "kind": "Tapped"
-                      }
-                    ]
+                      ]
+                    }
                   }
                 }
-              }
+              },
+              "toughness": null
             }
           }
         ]
@@ -860,59 +863,62 @@
         },
         "changes": [
           {
-            "kind": "SetPower",
+            "kind": "SetBasePowerToughness",
             "args": {
-              "kind": "Add",
-              "args": [
-                {
-                  "kind": "Constant",
-                  "args": 1
-                },
-                {
-                  "kind": "CountObjects",
-                  "args": {
-                    "kind": "Zone",
+              "power": {
+                "kind": "Add",
+                "args": [
+                  {
+                    "kind": "Constant",
+                    "args": 1
+                  },
+                  {
+                    "kind": "CountObjects",
                     "args": {
-                      "scope": {
-                        "Players": {
-                          "zone": "Graveyard",
-                          "players": {
-                            "kind": "All"
+                      "kind": "Zone",
+                      "args": {
+                        "scope": {
+                          "Players": {
+                            "zone": "Graveyard",
+                            "players": {
+                              "kind": "All"
+                            }
                           }
-                        }
-                      },
-                      "kind": "Card",
-                      "filter": {
-                        "kind": "AllOf",
-                        "args": [
-                          {
-                            "kind": "Color",
-                            "args": "Green"
-                          },
-                          {
-                            "kind": "CardType",
-                            "args": "Creature"
-                          },
-                          {
-                            "kind": "InZone",
-                            "args": {
-                              "Players": {
-                                "zone": "Graveyard",
-                                "players": {
-                                  "kind": "One",
-                                  "args": {
-                                    "kind": "Chosen"
+                        },
+                        "kind": "Card",
+                        "filter": {
+                          "kind": "AllOf",
+                          "args": [
+                            {
+                              "kind": "Color",
+                              "args": "Green"
+                            },
+                            {
+                              "kind": "CardType",
+                              "args": "Creature"
+                            },
+                            {
+                              "kind": "InZone",
+                              "args": {
+                                "Players": {
+                                  "zone": "Graveyard",
+                                  "players": {
+                                    "kind": "One",
+                                    "args": {
+                                      "kind": "Chosen"
+                                    }
                                   }
                                 }
                               }
                             }
-                          }
-                        ]
+                          ]
+                        }
                       }
                     }
                   }
-                }
-              ]
+                ]
+              },
+              "toughness": null
             }
           }
         ]

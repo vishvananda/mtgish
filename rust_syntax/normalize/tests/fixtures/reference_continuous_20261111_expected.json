@@ -21,25 +21,51 @@
         "intervening_if": {
           "kind": "Not",
           "args": {
-            "kind": "Controls",
+            "kind": "Compare",
             "args": {
-              "player": {
-                "kind": "AbilityController"
-              },
-              "filter": {
-                "kind": "AllOf",
-                "args": [
-                  {
-                    "kind": "CardType",
-                    "args": "Creature"
-                  },
-                  {
-                    "kind": "Name",
-                    "args": "Keimi"
+              "left": {
+                "kind": "CountObjects",
+                "args": {
+                  "kind": "Zone",
+                  "args": {
+                    "scope": {
+                      "Players": {
+                        "zone": "Battlefield",
+                        "players": {
+                          "kind": "One",
+                          "args": {
+                            "kind": "AbilityController"
+                          }
+                        }
+                      }
+                    },
+                    "kind": "Permanent",
+                    "filter": {
+                      "kind": "AllOf",
+                      "args": [
+                        {
+                          "kind": "CardType",
+                          "args": "Creature"
+                        },
+                        {
+                          "kind": "Name",
+                          "args": "Keimi"
+                        }
+                      ]
+                    }
                   }
-                ]
+                }
               },
-              "minimum": 1
+              "test": {
+                "kind": "Compare",
+                "args": {
+                  "comparison": "GreaterOrEqual",
+                  "value": {
+                    "kind": "Constant",
+                    "args": 1
+                  }
+                }
+              }
             }
           }
         },
@@ -518,14 +544,11 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Add",
-                          "types": {
-                            "Listed": [
-                              "Fractal"
-                            ]
-                          }
+                          "Add": [
+                            "Fractal"
+                          ]
                         }
                       },
                       {
@@ -1049,11 +1072,10 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "Dragon"
                             ]
                           }
@@ -1176,7 +1198,9 @@
                       "kind": "Constant",
                       "args": 4
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -1508,15 +1532,12 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Add",
-                          "types": {
-                            "Listed": [
-                              "Nightmare",
-                              "God"
-                            ]
-                          }
+                          "Add": [
+                            "Nightmare",
+                            "God"
+                          ]
                         }
                       },
                       {
@@ -1635,15 +1656,12 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Add",
-                          "types": {
-                            "Listed": [
-                              "Nightmare",
-                              "God"
-                            ]
-                          }
+                          "Add": [
+                            "Nightmare",
+                            "God"
+                          ]
                         }
                       },
                       {
@@ -1897,14 +1915,11 @@
                         }
                       },
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Add",
-                          "types": {
-                            "Listed": [
-                              "AssemblyWorker"
-                            ]
-                          }
+                          "Add": [
+                            "AssemblyWorker"
+                          ]
                         }
                       },
                       {

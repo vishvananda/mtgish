@@ -1,9 +1,3 @@
-#[path = "support/schema239.rs"]
-mod schema239;
-#[path = "support/epoch189.rs"]
-mod epoch189;
-#[path = "support/query_aliases.rs"]
-mod query_aliases;
 use mtgish_ast::{mtg_types::OracleCard, unified, validate};
 use serde_json::{json, Value};
 
@@ -174,21 +168,13 @@ fn replace_announced_x(value: &mut Value, result: &Value) -> usize {
 fn all_three_reflexive_x_cards_only_change_the_amount_binding() {
     for before in include_str!("fixtures/reflexive_x_before.jsonl").lines() {
         let mut expected: Value = serde_json::from_str(before).unwrap();
-        epoch189::tree(&mut expected);
         // This is the pre-fix producer snapshot. A later schema migration does
         // not change the exact amount-only semantic comparison.
-        query_aliases::battlefield(&mut expected);
-        query_aliases::value_choices(&mut expected);
-        expected["schema_version"] = json!(mtgish_ast::ir::SCHEMA_VERSION);
-        for face in expected["faces"].as_array_mut().unwrap() {
-            face["schema_version"] = json!(mtgish_ast::ir::SCHEMA_VERSION);
-        }
         let name = expected["faces"][0]["name"].as_str().unwrap().to_owned();
         let line = include_str!("fixtures/reference_costs.ronl")
             .lines()
             .find(|line| line.contains(&format!("Name: {name:?}")))
             .unwrap();
-        query_aliases::movement_defaults(&mut expected);
         // The unrelated Saga face also receives the reviewed meld-followup fix.
         // Keep the historical snapshot, adapting this exact operand only.
         if name == "Remnant of the Rising Star" {
@@ -200,7 +186,7 @@ fn all_three_reflexive_x_cards_only_change_the_amount_binding() {
             *objects = json!({"kind":"Transition","args":{"result":0,"phase":"After"}});
         }
         assert_eq!(replace_announced_x(&mut expected, &json!(0)), 1);
-        assert_eq!(lowered(line), schema239::upgrade(expected), "{name}");
+        assert_eq!(lowered(line), expected, "{name}");
     }
 }
 

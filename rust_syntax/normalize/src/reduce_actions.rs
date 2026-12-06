@@ -1237,28 +1237,19 @@ fn reduce_set_action(actor: &PlayerSet, form: &str, operands: &[Operand]) -> Opt
             actor: actor.clone(),
             source: ManifestSource::Cards(pick(&hand(actor.clone()), Count::Exactly(n.clone()))),
             cloak: false,
-            entry: crate::movement::battlefield_from_parts(
-                &(crate::movement::entry_from_source(&[])),
-            )
-            .ok()?,
+            entry: BattlefieldArrival::default(),
         },
         ("ManifestACardFromHand" | "CloakACardFromHand", []) => Operation::Manifest {
             actor: actor.clone(),
             source: ManifestSource::Cards(pick(&hand(actor.clone()), one())),
             cloak: form.starts_with("Cloak"),
-            entry: crate::movement::battlefield_from_parts(
-                &(crate::movement::entry_from_source(&[])),
-            )
-            .ok()?,
+            entry: BattlefieldArrival::default(),
         },
         ("ManifestEachCardOfTypeFromHand", [Filter(cards)]) => Operation::Manifest {
             actor: actor.clone(),
             source: ManifestSource::Cards(matching(&hand(actor.clone()), cards)),
             cloak: false,
-            entry: crate::movement::battlefield_from_parts(
-                &(crate::movement::entry_from_source(&[])),
-            )
-            .ok()?,
+            entry: BattlefieldArrival::default(),
         },
         ("TurnPermanentFaceDownAsArtifactCreature", [Object(object), pt, kind]) => {
             Operation::TurnFaceDownAs {

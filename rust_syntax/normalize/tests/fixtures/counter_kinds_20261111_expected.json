@@ -396,11 +396,10 @@
                     },
                     "changes": [
                       {
-                        "kind": "CreatureTypes",
+                        "kind": "Subtypes",
                         "args": {
-                          "mode": "Set",
-                          "types": {
-                            "Listed": [
+                          "Replace": {
+                            "Creature": [
                               "God",
                               "Warrior",
                               "Hero"
@@ -721,14 +720,11 @@
                                               },
                                               "changes": [
                                                 {
-                                                  "kind": "CreatureTypes",
+                                                  "kind": "Subtypes",
                                                   "args": {
-                                                    "mode": "Add",
-                                                    "types": {
-                                                      "Listed": [
-                                                        "Angel"
-                                                      ]
-                                                    }
+                                                    "Add": [
+                                                      "Angel"
+                                                    ]
                                                   }
                                                 }
                                               ],

@@ -103,11 +103,11 @@
       "kind": "Triggered",
       "args": {
         "event": {
-          "Either": [
+          "AnyOf": [
             {
               "ZoneChange": {
                 "objects": {
-                  "kind": "All",
+                  "kind": "AllOf",
                   "args": [
                     {
                       "kind": "SameObject",
@@ -130,10 +130,10 @@
             {
               "ZoneChange": {
                 "objects": {
-                  "kind": "All",
+                  "kind": "AllOf",
                   "args": [
                     {
-                      "kind": "All",
+                      "kind": "AllOf",
                       "args": [
                         {
                           "kind": "Not",
@@ -209,7 +209,7 @@
               "kind": "All"
             },
             "spells": {
-              "kind": "All",
+              "kind": "AllOf",
               "args": [
                 {
                   "kind": "Any"
@@ -312,10 +312,8 @@
                 "operation": {
                   "kind": "Search",
                   "args": {
-                    "player": {
-                      "kind": "AbilityController"
-                    },
-                    "library": {
+                    "outside": false,
+                    "searcher": {
                       "kind": "AbilityController"
                     },
                     "top": null,
@@ -336,7 +334,9 @@
                     ],
                     "also": [],
                     "either": false,
-                    "outside": false
+                    "library_owner": {
+                      "kind": "AbilityController"
+                    }
                   }
                 }
               }
@@ -354,20 +354,20 @@
                     },
                     "destination": {
                       "Battlefield": {
-                        "kind": "AbilityController"
+                        "controller": {
+                          "Player": {
+                            "kind": "AbilityController"
+                          }
+                        },
+                        "arrival": {
+                          "controller": null,
+                          "tapped": true,
+                          "counters": [],
+                          "states": []
+                        }
                       }
                     },
-                    "entry": {
-                      "tapped": true,
-                      "counters": [],
-                      "states": []
-                    },
-                    "face_down": false,
-                    "terms": {
-                      "order": "DestinationDefault",
-                      "placement": "DestinationDefault",
-                      "qualifiers": []
-                    }
+                    "qualifiers": []
                   }
                 }
               }
@@ -404,7 +404,7 @@
               "kind": "All"
             },
             "objects": {
-              "kind": "All",
+              "kind": "AllOf",
               "args": [
                 {
                   "kind": "CardType",
@@ -447,7 +447,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -560,7 +560,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "Not",
@@ -611,18 +611,16 @@
                         }
                       }
                     },
-                    "destination": "Exile",
-                    "entry": {
-                      "tapped": false,
-                      "counters": [],
-                      "states": []
+                    "destination": {
+                      "Exile": {
+                        "visibility": "FaceUp",
+                        "arrival": {
+                          "counters": [],
+                          "states": []
+                        }
+                      }
                     },
-                    "face_down": false,
-                    "terms": {
-                      "order": "DestinationDefault",
-                      "placement": "DestinationDefault",
-                      "qualifiers": []
-                    }
+                    "qualifiers": []
                   }
                 }
               }
@@ -718,18 +716,18 @@
                         "zone": "Exile"
                       }
                     },
-                    "destination": "OwnersBattlefield",
-                    "entry": {
-                      "tapped": false,
-                      "counters": [],
-                      "states": []
+                    "destination": {
+                      "Battlefield": {
+                        "controller": "Owner",
+                        "arrival": {
+                          "controller": null,
+                          "tapped": false,
+                          "counters": [],
+                          "states": []
+                        }
+                      }
                     },
-                    "face_down": false,
-                    "terms": {
-                      "order": "DestinationDefault",
-                      "placement": "DestinationDefault",
-                      "qualifiers": []
-                    }
+                    "qualifiers": []
                   }
                 }
               }
@@ -810,7 +808,7 @@
                       "args": {
                         "result": 4294967295,
                         "operation": {
-                          "kind": "Tap",
+                          "kind": "SetTapped",
                           "args": {
                             "objects": {
                               "kind": "One",
@@ -873,7 +871,7 @@
                       "args": {
                         "result": 4294967295,
                         "operation": {
-                          "kind": "Tap",
+                          "kind": "SetTapped",
                           "args": {
                             "objects": {
                               "kind": "One",
@@ -899,13 +897,13 @@
                                 "kind": "AbilityController"
                               }
                             },
-                            "action": "RemoveFromCombat",
-                            "object": {
-                              "kind": "Source"
-                            },
-                            "other": null,
-                            "amount": null,
-                            "subtype": null
+                            "action": {
+                              "RemoveFromCombat": {
+                                "object": {
+                                  "kind": "Source"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -958,7 +956,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "ControlledBy",
@@ -993,7 +991,7 @@
               "args": {
                 "result": 4294967295,
                 "operation": {
-                  "kind": "Tap",
+                  "kind": "SetTapped",
                   "args": {
                     "objects": {
                       "kind": "One",
@@ -1174,20 +1172,20 @@
                             },
                             "destination": {
                               "Battlefield": {
-                                "kind": "AbilityController"
+                                "controller": {
+                                  "Player": {
+                                    "kind": "AbilityController"
+                                  }
+                                },
+                                "arrival": {
+                                  "controller": null,
+                                  "tapped": true,
+                                  "counters": [],
+                                  "states": []
+                                }
                               }
                             },
-                            "entry": {
-                              "tapped": true,
-                              "counters": [],
-                              "states": []
-                            },
-                            "face_down": false,
-                            "terms": {
-                              "order": "DestinationDefault",
-                              "placement": "DestinationDefault",
-                              "qualifiers": []
-                            }
+                            "qualifiers": []
                           }
                         }
                       }
@@ -1363,7 +1361,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -1530,25 +1528,28 @@
                                 }
                               }
                             },
-                            "destination": "OwnersLibraryTopOrBottom",
-                            "entry": {
-                              "tapped": false,
-                              "counters": [],
-                              "states": []
-                            },
-                            "face_down": false,
-                            "terms": {
-                              "order": "DestinationDefault",
-                              "placement": {
-                                "By": {
-                                  "kind": "One",
-                                  "args": {
-                                    "kind": "AbilityController"
+                            "destination": {
+                              "Library": {
+                                "position": {
+                                  "TopOrBottom": {
+                                    "chooser": {
+                                      "Players": {
+                                        "kind": "One",
+                                        "args": {
+                                          "kind": "AbilityController"
+                                        }
+                                      }
+                                    }
                                   }
+                                },
+                                "order": "DestinationDefault",
+                                "arrival": {
+                                  "counters": [],
+                                  "states": []
                                 }
-                              },
-                              "qualifiers": []
-                            }
+                              }
+                            },
+                            "qualifiers": []
                           }
                         }
                       }
@@ -1631,18 +1632,17 @@
                                 }
                               }
                             },
-                            "destination": "OwnersLibraryTop",
-                            "entry": {
-                              "tapped": false,
-                              "counters": [],
-                              "states": []
+                            "destination": {
+                              "Library": {
+                                "position": "Top",
+                                "order": "DestinationDefault",
+                                "arrival": {
+                                  "counters": [],
+                                  "states": []
+                                }
+                              }
                             },
-                            "face_down": false,
-                            "terms": {
-                              "order": "DestinationDefault",
-                              "placement": "DestinationDefault",
-                              "qualifiers": []
-                            }
+                            "qualifiers": []
                           }
                         }
                       }
@@ -1805,7 +1805,7 @@
                                     }
                                   },
                                   "filter": {
-                                    "kind": "All",
+                                    "kind": "AllOf",
                                     "args": [
                                       {
                                         "kind": "ControlledBy",
@@ -1817,7 +1817,7 @@
                                         }
                                       },
                                       {
-                                        "kind": "Either",
+                                        "kind": "AnyOf",
                                         "args": [
                                           {
                                             "kind": "CardType",
@@ -1901,7 +1901,7 @@
       "kind": "Triggered",
       "args": {
         "event": {
-          "Either": [
+          "AnyOf": [
             {
               "Object": {
                 "event": "Attacks",
@@ -1967,10 +1967,15 @@
                         }
                       }
                     },
-                    "comparison": "GreaterOrEqual",
-                    "right": {
-                      "kind": "Constant",
-                      "args": 5
+                    "test": {
+                      "kind": "Compare",
+                      "args": {
+                        "comparison": "GreaterOrEqual",
+                        "value": {
+                          "kind": "Constant",
+                          "args": 5
+                        }
+                      }
                     }
                   }
                 },
@@ -2036,18 +2041,16 @@
                                       "kind": "Selected",
                                       "args": 0
                                     },
-                                    "destination": "Exile",
-                                    "entry": {
-                                      "tapped": false,
-                                      "counters": [],
-                                      "states": []
+                                    "destination": {
+                                      "Exile": {
+                                        "visibility": "FaceUp",
+                                        "arrival": {
+                                          "counters": [],
+                                          "states": []
+                                        }
+                                      }
                                     },
-                                    "face_down": false,
-                                    "terms": {
-                                      "order": "DestinationDefault",
-                                      "placement": "DestinationDefault",
-                                      "qualifiers": []
-                                    }
+                                    "qualifiers": []
                                   }
                                 }
                               }
@@ -2080,7 +2083,7 @@
                                             }
                                           },
                                           "filter": {
-                                            "kind": "All",
+                                            "kind": "AllOf",
                                             "args": [
                                               {
                                                 "kind": "CardType",
@@ -2131,20 +2134,20 @@
                                                 },
                                                 "destination": {
                                                   "Battlefield": {
-                                                    "kind": "AbilityController"
+                                                    "controller": {
+                                                      "Player": {
+                                                        "kind": "AbilityController"
+                                                      }
+                                                    },
+                                                    "arrival": {
+                                                      "controller": null,
+                                                      "tapped": false,
+                                                      "counters": [],
+                                                      "states": []
+                                                    }
                                                   }
                                                 },
-                                                "entry": {
-                                                  "tapped": false,
-                                                  "counters": [],
-                                                  "states": []
-                                                },
-                                                "face_down": false,
-                                                "terms": {
-                                                  "order": "DestinationDefault",
-                                                  "placement": "DestinationDefault",
-                                                  "qualifiers": []
-                                                }
+                                                "qualifiers": []
                                               }
                                             }
                                           }
@@ -2205,17 +2208,15 @@
                 "operation": {
                   "kind": "Search",
                   "args": {
-                    "player": {
-                      "kind": "AbilityController"
-                    },
-                    "library": {
+                    "outside": false,
+                    "searcher": {
                       "kind": "AbilityController"
                     },
                     "top": null,
                     "choices": [
                       {
                         "filter": {
-                          "kind": "All",
+                          "kind": "AllOf",
                           "args": [
                             {
                               "kind": "CardType",
@@ -2238,7 +2239,9 @@
                     ],
                     "also": [],
                     "either": false,
-                    "outside": false
+                    "library_owner": {
+                      "kind": "AbilityController"
+                    }
                   }
                 }
               }
@@ -2256,20 +2259,20 @@
                     },
                     "destination": {
                       "Battlefield": {
-                        "kind": "AbilityController"
+                        "controller": {
+                          "Player": {
+                            "kind": "AbilityController"
+                          }
+                        },
+                        "arrival": {
+                          "controller": null,
+                          "tapped": true,
+                          "counters": [],
+                          "states": []
+                        }
                       }
                     },
-                    "entry": {
-                      "tapped": true,
-                      "counters": [],
-                      "states": []
-                    },
-                    "face_down": false,
-                    "terms": {
-                      "order": "DestinationDefault",
-                      "placement": "DestinationDefault",
-                      "qualifiers": []
-                    }
+                    "qualifiers": []
                   }
                 }
               }
@@ -2347,7 +2350,7 @@
                                 },
                                 "kind": "Permanent",
                                 "filter": {
-                                  "kind": "All",
+                                  "kind": "AllOf",
                                   "args": [
                                     {
                                       "kind": "CardType",
@@ -2388,18 +2391,13 @@
                               "kind": "Selected",
                               "args": 0
                             },
-                            "destination": "OwnersHand",
-                            "entry": {
-                              "tapped": false,
-                              "counters": [],
-                              "states": []
+                            "destination": {
+                              "OwnersHand": {
+                                "counters": [],
+                                "states": []
+                              }
                             },
-                            "face_down": false,
-                            "terms": {
-                              "order": "DestinationDefault",
-                              "placement": "DestinationDefault",
-                              "qualifiers": []
-                            }
+                            "qualifiers": []
                           }
                         }
                       }
@@ -2555,10 +2553,15 @@
                         }
                       }
                     },
-                    "comparison": "GreaterOrEqual",
-                    "right": {
-                      "kind": "Constant",
-                      "args": 2
+                    "test": {
+                      "kind": "Compare",
+                      "args": {
+                        "comparison": "GreaterOrEqual",
+                        "value": {
+                          "kind": "Constant",
+                          "args": 2
+                        }
+                      }
                     }
                   }
                 },
@@ -2624,18 +2627,16 @@
                                       "kind": "Selected",
                                       "args": 0
                                     },
-                                    "destination": "Exile",
-                                    "entry": {
-                                      "tapped": false,
-                                      "counters": [],
-                                      "states": []
+                                    "destination": {
+                                      "Exile": {
+                                        "visibility": "FaceUp",
+                                        "arrival": {
+                                          "counters": [],
+                                          "states": []
+                                        }
+                                      }
                                     },
-                                    "face_down": false,
-                                    "terms": {
-                                      "order": "DestinationDefault",
-                                      "placement": "DestinationDefault",
-                                      "qualifiers": []
-                                    }
+                                    "qualifiers": []
                                   }
                                 }
                               }
@@ -2668,7 +2669,7 @@
                                             }
                                           },
                                           "filter": {
-                                            "kind": "All",
+                                            "kind": "AllOf",
                                             "args": [
                                               {
                                                 "kind": "CardType",
@@ -2719,20 +2720,20 @@
                                                 },
                                                 "destination": {
                                                   "Battlefield": {
-                                                    "kind": "AbilityController"
+                                                    "controller": {
+                                                      "Player": {
+                                                        "kind": "AbilityController"
+                                                      }
+                                                    },
+                                                    "arrival": {
+                                                      "controller": null,
+                                                      "tapped": false,
+                                                      "counters": [],
+                                                      "states": []
+                                                    }
                                                   }
                                                 },
-                                                "entry": {
-                                                  "tapped": false,
-                                                  "counters": [],
-                                                  "states": []
-                                                },
-                                                "face_down": false,
-                                                "terms": {
-                                                  "order": "DestinationDefault",
-                                                  "placement": "DestinationDefault",
-                                                  "qualifiers": []
-                                                }
+                                                "qualifiers": []
                                               }
                                             }
                                           }
@@ -2850,10 +2851,8 @@
                             "operation": {
                               "kind": "ReorderLibrary",
                               "args": {
-                                "player": {
-                                  "kind": "AbilityController"
-                                },
-                                "library": {
+                                "order": "Random",
+                                "chooser": {
                                   "kind": "AbilityController"
                                 },
                                 "objects": {
@@ -2867,7 +2866,9 @@
                                   }
                                 },
                                 "end": "Bottom",
-                                "order": "Random"
+                                "library_owner": {
+                                  "kind": "AbilityController"
+                                }
                               }
                             }
                           }
@@ -2905,10 +2906,15 @@
                                   }
                                 }
                               },
-                              "comparison": "GreaterOrEqual",
-                              "right": {
-                                "kind": "Constant",
-                                "args": 1
+                              "test": {
+                                "kind": "Compare",
+                                "args": {
+                                  "comparison": "GreaterOrEqual",
+                                  "value": {
+                                    "kind": "Constant",
+                                    "args": 1
+                                  }
+                                }
                               }
                             }
                           },
@@ -2954,7 +2960,9 @@
                                         "kind": "BoundValue",
                                         "args": 77
                                       },
-                                      "preventable": true
+                                      "preventable": true,
+                                      "rider": null,
+                                      "additional": []
                                     }
                                   }
                                 }
@@ -2998,7 +3006,7 @@
             }
           },
           "require": {
-            "kind": "Either",
+            "kind": "AnyOf",
             "args": [
               {
                 "kind": "CardType",
@@ -3130,18 +3138,13 @@
                                     }
                                   }
                                 },
-                                "destination": "OwnersHand",
-                                "entry": {
-                                  "tapped": false,
-                                  "counters": [],
-                                  "states": []
+                                "destination": {
+                                  "OwnersHand": {
+                                    "counters": [],
+                                    "states": []
+                                  }
                                 },
-                                "face_down": false,
-                                "terms": {
-                                  "order": "DestinationDefault",
-                                  "placement": "DestinationDefault",
-                                  "qualifiers": []
-                                }
+                                "qualifiers": []
                               }
                             }
                           }
@@ -3153,10 +3156,8 @@
                             "operation": {
                               "kind": "ReorderLibrary",
                               "args": {
-                                "player": {
-                                  "kind": "AbilityController"
-                                },
-                                "library": {
+                                "order": "Random",
+                                "chooser": {
                                   "kind": "AbilityController"
                                 },
                                 "objects": {
@@ -3187,7 +3188,9 @@
                                   }
                                 },
                                 "end": "Bottom",
-                                "order": "Random"
+                                "library_owner": {
+                                  "kind": "AbilityController"
+                                }
                               }
                             }
                           }
@@ -3222,10 +3225,15 @@
                                   }
                                 }
                               },
-                              "comparison": "GreaterOrEqual",
-                              "right": {
-                                "kind": "Constant",
-                                "args": 1
+                              "test": {
+                                "kind": "Compare",
+                                "args": {
+                                  "comparison": "GreaterOrEqual",
+                                  "value": {
+                                    "kind": "Constant",
+                                    "args": 1
+                                  }
+                                }
                               }
                             }
                           },
@@ -3248,7 +3256,7 @@
                                   }
                                 },
                                 "filter": {
-                                  "kind": "All",
+                                  "kind": "AllOf",
                                   "args": [
                                     {
                                       "kind": "CardType",
@@ -3378,10 +3386,10 @@
                       "Objects": {
                         "kind": "AnyZone",
                         "args": {
-                          "kind": "All",
+                          "kind": "AllOf",
                           "args": [
                             {
-                              "kind": "Either",
+                              "kind": "AnyOf",
                               "args": [
                                 {
                                   "kind": "CardType",

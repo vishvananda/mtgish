@@ -1,145 +1,14 @@
 {
-  "abilities": [
-    {
-      "args": {
-        "affected": {
-          "Objects": {
-            "args": {
-              "filter": {
-                "args": "Creature",
-                "kind": "CardType"
-              },
-              "kind": "Permanent",
-              "scope": {
-                "Shared": "Battlefield"
-              }
-            },
-            "kind": "Zone"
-          }
-        },
-        "changes": [
-          {
-            "args": {
-              "Prohibit": {
-                "Attack": {
-                  "Players": {
-                    "args": {
-                      "binding": 0,
-                      "condition": {
-                        "args": {
-                          "args": {
-                            "player": {
-                              "args": 0,
-                              "kind": "Bound"
-                            },
-                            "players": {
-                              "args": [
-                                {
-                                  "args": {
-                                    "binding": 1,
-                                    "condition": {
-                                      "args": {
-                                        "event": {
-                                          "CastSpell": {
-                                            "kind": "Any"
-                                          }
-                                        },
-                                        "player": {
-                                          "args": 1,
-                                          "kind": "Bound"
-                                        },
-                                        "window": {
-                                          "LastTurnOf": {
-                                            "args": 1,
-                                            "kind": "Bound"
-                                          }
-                                        }
-                                      },
-                                      "kind": "PlayerDid"
-                                    }
-                                  },
-                                  "kind": "Matching"
-                                },
-                                {
-                                  "args": {
-                                    "binding": 1,
-                                    "condition": {
-                                      "args": {
-                                        "left": {
-                                          "args": {
-                                            "event": {
-                                              "Player": {
-                                                "event": "PutsOntoBattlefield",
-                                                "objects": {
-                                                  "args": {
-                                                    "kind": "Token"
-                                                  },
-                                                  "kind": "Not"
-                                                },
-                                                "players": {
-                                                  "args": {
-                                                    "args": 1,
-                                                    "kind": "Bound"
-                                                  },
-                                                  "kind": "One"
-                                                }
-                                              }
-                                            },
-                                            "measure": "Occurrences",
-                                            "window": {
-                                              "LastTurnOf": {
-                                                "args": 1,
-                                                "kind": "Bound"
-                                              }
-                                            }
-                                          },
-                                          "kind": "EventHistory"
-                                        },
-                                        "test": {
-                                          "args": {
-                                            "comparison": "GreaterOrEqual",
-                                            "value": {
-                                              "args": 1,
-                                              "kind": "Constant"
-                                            }
-                                          },
-                                          "kind": "Compare"
-                                        }
-                                      },
-                                      "kind": "Compare"
-                                    }
-                                  },
-                                  "kind": "Matching"
-                                }
-                              ],
-                              "kind": "Union"
-                            }
-                          },
-                          "kind": "PlayerIn"
-                        },
-                        "kind": "Not"
-                      }
-                    },
-                    "kind": "Matching"
-                  }
-                }
-              }
-            },
-            "kind": "Rule"
-          }
-        ],
-        "kind": "Ordinary"
-      },
-      "kind": "Static"
-    }
-  ],
+  "schema_version": 240,
+  "name": "Arboria",
   "characteristics": {
+    "supertypes": [
+      "World"
+    ],
     "card_types": [
       "Enchantment"
     ],
-    "color_indicator": [],
-    "defense": null,
-    "loyalty": null,
+    "subtypes": [],
     "mana_cost": [
       {
         "Generic": 2
@@ -151,12 +20,143 @@
         "Color": "Green"
       }
     ],
+    "color_indicator": [],
     "power_toughness": null,
-    "subtypes": [],
-    "supertypes": [
-      "World"
-    ]
+    "loyalty": null,
+    "defense": null
   },
-  "name": "Arboria",
-  "schema_version": 191
+  "abilities": [
+    {
+      "kind": "Static",
+      "args": {
+        "kind": "Ordinary",
+        "affected": {
+          "Objects": {
+            "kind": "Zone",
+            "args": {
+              "scope": {
+                "Shared": "Battlefield"
+              },
+              "kind": "Permanent",
+              "filter": {
+                "kind": "CardType",
+                "args": "Creature"
+              }
+            }
+          }
+        },
+        "changes": [
+          {
+            "kind": "Rule",
+            "args": {
+              "Prohibit": {
+                "Attack": {
+                  "Players": {
+                    "kind": "Matching",
+                    "args": {
+                      "binding": 0,
+                      "condition": {
+                        "kind": "Not",
+                        "args": {
+                          "kind": "PlayerIn",
+                          "args": {
+                            "player": {
+                              "kind": "Bound",
+                              "args": 0
+                            },
+                            "players": {
+                              "kind": "Union",
+                              "args": [
+                                {
+                                  "kind": "Matching",
+                                  "args": {
+                                    "binding": 1,
+                                    "condition": {
+                                      "kind": "PlayerDid",
+                                      "args": {
+                                        "player": {
+                                          "kind": "Bound",
+                                          "args": 1
+                                        },
+                                        "event": {
+                                          "CastSpell": {
+                                            "kind": "Any"
+                                          }
+                                        },
+                                        "window": {
+                                          "LastTurnOf": {
+                                            "kind": "Bound",
+                                            "args": 1
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "Matching",
+                                  "args": {
+                                    "binding": 1,
+                                    "condition": {
+                                      "kind": "Compare",
+                                      "args": {
+                                        "left": {
+                                          "kind": "EventHistory",
+                                          "args": {
+                                            "event": {
+                                              "Player": {
+                                                "event": "PutsOntoBattlefield",
+                                                "players": {
+                                                  "kind": "One",
+                                                  "args": {
+                                                    "kind": "Bound",
+                                                    "args": 1
+                                                  }
+                                                },
+                                                "objects": {
+                                                  "kind": "Not",
+                                                  "args": {
+                                                    "kind": "Token"
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "window": {
+                                              "LastTurnOf": {
+                                                "kind": "Bound",
+                                                "args": 1
+                                              }
+                                            },
+                                            "measure": "Occurrences"
+                                          }
+                                        },
+                                        "test": {
+                                          "kind": "Compare",
+                                          "args": {
+                                            "comparison": "GreaterOrEqual",
+                                            "value": {
+                                              "kind": "Constant",
+                                              "args": 1
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
 }

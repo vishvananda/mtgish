@@ -4,11 +4,9 @@ mod source_selections;
 mod fresh_producer;
 #[path = "support/generated_locals.rs"]
 mod generated_locals;
-#[path = "support/legacy_entries.rs"]
-mod legacy_entries;
 use mtgish_ast::{
     ir::{self, *},
-    movement,
+    movement, semantics,
     mtg_types::OracleCard,
     validate,
     visit::{self, Visitor, Walk},
@@ -260,11 +258,7 @@ fn complete_captured_old_records_keep_all_operands_except_reviewed_domain_correc
     let old = include_str!("fixtures/movement_selections_before.ronl").lines();
     let source = include_str!("fixtures/movement_selections.ronl").lines();
     for (before, line) in old.zip(source) {
-        let mut expected: UnifiedCard = legacy_entries::ron(before);
-        expected.schema_version = SCHEMA_VERSION;
-        for f in &mut expected.faces {
-            f.schema_version = SCHEMA_VERSION;
-        }
+        let mut expected: UnifiedCard = ron::from_str(before).unwrap();
         source_selections::prepare(&mut expected);
         movement::normalize_unified(&mut expected);
         // Preserve the captured historical IR. These exact filters were emitted

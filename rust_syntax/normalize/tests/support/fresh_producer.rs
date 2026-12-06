@@ -2,11 +2,6 @@
 //! Source producer. This is test-only snapshot data, not canonicalization or a
 //! migration. Every old and new value is asserted; all other fields must match.
 use serde_json::Value;
-#[path = "epoch189.rs"]
-mod epoch189;
-pub use epoch189::play_fields_tree;
-#[path = "schema239.rs"]
-mod schema239;
 
 pub fn assert_matches(baseline: &str, saved: &Value, fresh: &Value) {
     let name = saved["faces"][0]["name"].as_str().unwrap_or("");
@@ -32,7 +27,6 @@ pub fn assert_abilities(baseline: &str, name: &str, saved: &Value, fresh: &Value
 
 pub fn reviewed(baseline: &str, name: &str, saved: &Value) -> Value {
     let mut expected = saved.clone();
-    play_fields_tree(&mut expected);
     for data in [include_str!("../fixtures/reference_remaining30_fresh_changes.json"),
         include_str!("../fixtures/target_populations_fresh_changes_20261112.json"),
         include_str!("../fixtures/random_damage_fresh_changes_20261112.json"),
@@ -51,16 +45,14 @@ pub fn reviewed(baseline: &str, name: &str, saved: &Value) -> Value {
         if let Some(changes) = reviewed[baseline][name].as_array() {
             for change in changes {
                 let path=change["path"].as_str().unwrap();
-                let mut before = change["before"].clone();
-                play_fields_tree(&mut before);
-                assert_eq!(expected.pointer(path).cloned().map(schema239::upgrade), Some(schema239::upgrade(before)), "{baseline}/{name}: original {path}");
+                let before = change["before"].clone();
+                assert_eq!(expected.pointer(path), Some(&before), "{baseline}/{name}: original {path}");
                 // A later reviewed correction can refine a field within this
                 // historical replacement. Check the complete final value below.
-                let mut after = change["after"].clone();
-                play_fields_tree(&mut after);
+                let after = change["after"].clone();
                 *expected.pointer_mut(path).unwrap()=after;
             }
         }
     }
-    schema239::upgrade(expected)
+    expected
 }

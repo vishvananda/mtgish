@@ -1,5 +1,5 @@
 {
-  "api_layouts_v184.jsonl": {
+  "api_layouts_expected.jsonl": {
     "Alora, Cheerful Scout": [
       {
         "path": "/faces/0/abilities/0/args/body/instructions/1/args/operation/args/body/instructions/0/args/operation/args/cost/parts/0/Move/selections/0/objects",
@@ -52,7 +52,7 @@
       }
     ]
   },
-  "keyword_payloads_v182.jsonl": {
+  "keyword_payloads_expected.jsonl": {
     "The Mind Stone": [
       {
         "path": "/faces/0/abilities/3/args/body/instructions/0/args/operation/args/objects",
@@ -74,7 +74,7 @@
       }
     ]
   },
-  "mode_policies_v183.jsonl": {
+  "mode_policies_expected.jsonl": {
     "By Elspeth's Command": [
       {
         "path": "/faces/0/abilities/0/args/announcement/modes/options/0/body/instructions/0/args/operation/args/objects",
@@ -275,7 +275,7 @@
       }
     ]
   },
-  "nyla_reviewed_proposal_v180.json": {
+  "nyla_reviewed_proposal_expected.json": {
     "Nyla, Shirshu Sleuth": [
       {
         "path": "/0/args/body/instructions/0/args/operation/args/objects",

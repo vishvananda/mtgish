@@ -1,5 +1,3 @@
-#[path = "support/legacy_entries.rs"]
-mod legacy_entries;
 use mtgish_ast::{
     canonical,
     human::{
@@ -66,9 +64,8 @@ fn branch_locals_do_not_become_ordinary_reads_outside_or_in_siblings() {
     }
 }
 fn reused_receipts() -> UnifiedCard {
-    let mut cases: Vec<Value> =
+    let cases: Vec<Value> =
         serde_json::from_str(include_str!("fixtures/canonical_join_results.json")).unwrap();
-    cases.iter_mut().for_each(legacy_entries::json);
     let mut abilities = cases[0]["a"].clone();
     abilities[0]["args"]["body"]["instructions"][0]["args"]["options"][1]["instructions"][0]
         ["args"]["result"] = json!(11);
@@ -207,45 +204,9 @@ fn reused_labels_cannot_forge_reference_identity_or_receipt_membership() {
 }
 
 #[test]
-fn saved_v1_branch_documents_upgrade_names_without_changing_the_card() {
-    for input in [
-        include_str!("fixtures/authoring-v1-if.json"),
-        include_str!("fixtures/authoring-v1-choice.json"),
-    ] {
-        let original: Value = serde_json::from_str(input).unwrap();
-        let mut doc = Document::from_json(input).unwrap();
-        assert_eq!(doc.version, 2);
-        assert_eq!(
-            serde_json::to_value(doc.card()).unwrap(),
-            serde_json::to_value(
-                mtgish_ast::migrate::read_json(&original["card"].to_string()).unwrap()
-            )
-            .unwrap()
-        );
-        let picked: Vec<_> = doc
-            .bindings()
-            .iter()
-            .enumerate()
-            .filter(|(_, b)| b.name == "picked")
-            .map(|(i, _)| i)
-            .collect();
-        assert_eq!(picked.len(), 2);
-        doc.rename(picked[0], "one_branch").unwrap();
-        let text = doc.write().unwrap();
-        assert_eq!(text.matches("Selected(one_branch)").count(), 1, "{text}");
-        assert_eq!(text.matches("Selected(picked)").count(), 1, "{text}");
-        Document::from_json(&serde_json::to_string(&doc).unwrap()).unwrap();
-        let mut forged = original;
-        forged["uses"][0]["path"] = json!("/faces/0/name");
-        assert!(Document::from_json(&forged.to_string()).is_err());
-    }
-}
-
-#[test]
 fn all_native_join_regressions_support_distinct_names_for_actual_definitions() {
-    let mut cases: Vec<Value> =
+    let cases: Vec<Value> =
         serde_json::from_str(include_str!("fixtures/canonical_join_results.json")).unwrap();
-    cases.iter_mut().for_each(legacy_entries::json);
     for case in cases {
         for side in ["a", "b"] {
             let mut c = human::read(&card("")).unwrap();

@@ -1,7 +1,7 @@
 //! Lower legacy Rust syntax into semantic operations. A record is complete only
 //! when every part lowers; unsupported forms are reported with an AST path.
 
-use crate::movement::legacy::{EntrySpec, EntryState};
+use crate::movement::{EntrySpec, EntryState};
 use crate::{ir::*, mtg_types as source};
 use serde::{Deserialize, Serialize};
 

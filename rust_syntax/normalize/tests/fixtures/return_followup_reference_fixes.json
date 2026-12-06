@@ -22,7 +22,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -66,18 +66,16 @@
                         }
                       }
                     },
-                    "destination": "Exile",
-                    "entry": {
-                      "tapped": false,
-                      "counters": [],
-                      "states": []
+                    "destination": {
+                      "Exile": {
+                        "visibility": "FaceUp",
+                        "arrival": {
+                          "counters": [],
+                          "states": []
+                        }
+                      }
                     },
-                    "face_down": false,
-                    "terms": {
-                      "order": "DestinationDefault",
-                      "placement": "DestinationDefault",
-                      "qualifiers": []
-                    }
+                    "qualifiers": []
                   }
                 }
               }
@@ -102,18 +100,18 @@
                         "zone": "Exile"
                       }
                     },
-                    "destination": "OwnersBattlefield",
-                    "entry": {
-                      "tapped": false,
-                      "counters": [],
-                      "states": []
+                    "destination": {
+                      "Battlefield": {
+                        "controller": "Owner",
+                        "arrival": {
+                          "controller": null,
+                          "tapped": false,
+                          "counters": [],
+                          "states": []
+                        }
+                      }
                     },
-                    "face_down": false,
-                    "terms": {
-                      "order": "DestinationDefault",
-                      "placement": "DestinationDefault",
-                      "qualifiers": []
-                    }
+                    "qualifiers": []
                   }
                 }
               }
@@ -213,7 +211,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "Not",
@@ -255,18 +253,16 @@
                         }
                       }
                     },
-                    "destination": "Exile",
-                    "entry": {
-                      "tapped": false,
-                      "counters": [],
-                      "states": []
+                    "destination": {
+                      "Exile": {
+                        "visibility": "FaceUp",
+                        "arrival": {
+                          "counters": [],
+                          "states": []
+                        }
+                      }
                     },
-                    "face_down": false,
-                    "terms": {
-                      "order": "DestinationDefault",
-                      "placement": "DestinationDefault",
-                      "qualifiers": []
-                    }
+                    "qualifiers": []
                   }
                 }
               }
@@ -291,18 +287,18 @@
                         "zone": "Exile"
                       }
                     },
-                    "destination": "OwnersBattlefield",
-                    "entry": {
-                      "tapped": false,
-                      "counters": [],
-                      "states": []
+                    "destination": {
+                      "Battlefield": {
+                        "controller": "Owner",
+                        "arrival": {
+                          "controller": null,
+                          "tapped": false,
+                          "counters": [],
+                          "states": []
+                        }
+                      }
                     },
-                    "face_down": false,
-                    "terms": {
-                      "order": "DestinationDefault",
-                      "placement": "DestinationDefault",
-                      "qualifiers": []
-                    }
+                    "qualifiers": []
                   }
                 }
               }
@@ -408,7 +404,7 @@
                     "args": {
                       "result": 5,
                       "operation": {
-                        "kind": "Tap",
+                        "kind": "SetTapped",
                         "args": {
                           "objects": {
                             "kind": "Selected",
@@ -452,7 +448,7 @@
             }
           },
           "require": {
-            "kind": "Either",
+            "kind": "AnyOf",
             "args": [
               {
                 "kind": "CardType",
@@ -509,7 +505,7 @@
                 }
               },
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "CardType",
@@ -553,18 +549,16 @@
                         }
                       }
                     },
-                    "destination": "Exile",
-                    "entry": {
-                      "tapped": false,
-                      "counters": [],
-                      "states": []
+                    "destination": {
+                      "Exile": {
+                        "visibility": "FaceUp",
+                        "arrival": {
+                          "counters": [],
+                          "states": []
+                        }
+                      }
                     },
-                    "face_down": false,
-                    "terms": {
-                      "order": "DestinationDefault",
-                      "placement": "DestinationDefault",
-                      "qualifiers": []
-                    }
+                    "qualifiers": []
                   }
                 }
               }
@@ -589,18 +583,18 @@
                         "zone": "Exile"
                       }
                     },
-                    "destination": "OwnersBattlefield",
-                    "entry": {
-                      "tapped": false,
-                      "counters": [],
-                      "states": []
+                    "destination": {
+                      "Battlefield": {
+                        "controller": "Owner",
+                        "arrival": {
+                          "controller": null,
+                          "tapped": false,
+                          "counters": [],
+                          "states": []
+                        }
+                      }
                     },
-                    "face_down": false,
-                    "terms": {
-                      "order": "DestinationDefault",
-                      "placement": "DestinationDefault",
-                      "qualifiers": []
-                    }
+                    "qualifiers": []
                   }
                 }
               }
@@ -793,13 +787,15 @@
                                 "choose": null
                               }
                             ],
-                            "destination": "Exile",
-                            "entry": {
-                              "tapped": false,
-                              "counters": [],
-                              "states": []
-                            },
-                            "face_down": false
+                            "destination": {
+                              "Exile": {
+                                "visibility": "FaceUp",
+                                "arrival": {
+                                  "counters": [],
+                                  "states": []
+                                }
+                              }
+                            }
                           }
                         }
                       ]
@@ -867,18 +863,18 @@
                                             "zone": "Exile"
                                           }
                                         },
-                                        "destination": "OwnersBattlefield",
-                                        "entry": {
-                                          "tapped": false,
-                                          "counters": [],
-                                          "states": []
+                                        "destination": {
+                                          "Battlefield": {
+                                            "controller": "Owner",
+                                            "arrival": {
+                                              "controller": null,
+                                              "tapped": false,
+                                              "counters": [],
+                                              "states": []
+                                            }
+                                          }
                                         },
-                                        "face_down": false,
-                                        "terms": {
-                                          "order": "DestinationDefault",
-                                          "placement": "DestinationDefault",
-                                          "qualifiers": []
-                                        }
+                                        "qualifiers": []
                                       }
                                     }
                                   }
@@ -1015,7 +1011,9 @@
                         "information": "CurrentOrLastKnown"
                       }
                     },
-                    "preventable": true
+                    "preventable": true,
+                    "rider": null,
+                    "additional": []
                   }
                 }
               }
@@ -1060,13 +1058,14 @@
                         "kind": "AbilityController"
                       }
                     },
-                    "action": "Intensify",
-                    "object": {
-                      "kind": "Source"
-                    },
-                    "other": null,
-                    "amount": null,
-                    "subtype": null
+                    "action": {
+                      "Intensify": {
+                        "object": {
+                          "kind": "Source"
+                        },
+                        "times": null
+                      }
+                    }
                   }
                 }
               }
@@ -1113,18 +1112,16 @@
                         "kind": "Source"
                       }
                     },
-                    "destination": "Exile",
-                    "entry": {
-                      "tapped": false,
-                      "counters": [],
-                      "states": []
+                    "destination": {
+                      "Exile": {
+                        "visibility": "FaceUp",
+                        "arrival": {
+                          "counters": [],
+                          "states": []
+                        }
+                      }
                     },
-                    "face_down": false,
-                    "terms": {
-                      "order": "DestinationDefault",
-                      "placement": "DestinationDefault",
-                      "qualifiers": []
-                    }
+                    "qualifiers": []
                   }
                 }
               }
@@ -1172,18 +1169,18 @@
                                     "zone": "Exile"
                                   }
                                 },
-                                "destination": "OwnersBattlefield",
-                                "entry": {
-                                  "tapped": false,
-                                  "counters": [],
-                                  "states": []
+                                "destination": {
+                                  "Battlefield": {
+                                    "controller": "Owner",
+                                    "arrival": {
+                                      "controller": null,
+                                      "tapped": false,
+                                      "counters": [],
+                                      "states": []
+                                    }
+                                  }
                                 },
-                                "face_down": false,
-                                "terms": {
-                                  "order": "DestinationDefault",
-                                  "placement": "DestinationDefault",
-                                  "qualifiers": []
-                                }
+                                "qualifiers": []
                               }
                             }
                           }
@@ -1321,7 +1318,8 @@
                     "entry": {
                       "tapped": false,
                       "counters": [],
-                      "states": []
+                      "states": [],
+                      "controller": null
                     }
                   }
                 }
@@ -1340,13 +1338,14 @@
                         "kind": "AbilityController"
                       }
                     },
-                    "action": "Intensify",
-                    "object": {
-                      "kind": "Source"
-                    },
-                    "other": null,
-                    "amount": null,
-                    "subtype": null
+                    "action": {
+                      "Intensify": {
+                        "object": {
+                          "kind": "Source"
+                        },
+                        "times": null
+                      }
+                    }
                   }
                 }
               }
@@ -1368,7 +1367,7 @@
               },
               "kind": "Permanent",
               "filter": {
-                "kind": "All",
+                "kind": "AllOf",
                 "args": [
                   {
                     "kind": "Subtype",
@@ -1461,13 +1460,15 @@
                                 "choose": null
                               }
                             ],
-                            "destination": "Exile",
-                            "entry": {
-                              "tapped": false,
-                              "counters": [],
-                              "states": []
-                            },
-                            "face_down": false
+                            "destination": {
+                              "Exile": {
+                                "visibility": "FaceUp",
+                                "arrival": {
+                                  "counters": [],
+                                  "states": []
+                                }
+                              }
+                            }
                           }
                         }
                       ]
@@ -1535,18 +1536,18 @@
                                             "zone": "Exile"
                                           }
                                         },
-                                        "destination": "OwnersBattlefield",
-                                        "entry": {
-                                          "tapped": false,
-                                          "counters": [],
-                                          "states": []
+                                        "destination": {
+                                          "Battlefield": {
+                                            "controller": "Owner",
+                                            "arrival": {
+                                              "controller": null,
+                                              "tapped": false,
+                                              "counters": [],
+                                              "states": []
+                                            }
+                                          }
                                         },
-                                        "face_down": false,
-                                        "terms": {
-                                          "order": "DestinationDefault",
-                                          "placement": "DestinationDefault",
-                                          "qualifiers": []
-                                        }
+                                        "qualifiers": []
                                       }
                                     }
                                   }
