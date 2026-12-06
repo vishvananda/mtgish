@@ -391,9 +391,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "oracle-ir"
-version = "0.17.0"
+version = "0.17.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bea78606309c4ef74478c61ad4c259f8d3e1f7a02ebfc65e4a8a8cee929c23e0"
+checksum = "b5dea41e6e8beca217499d1b0ff5207122d2742a4cff473264591446dcea4b86"
 dependencies = [
  "bincode",
  "proc-macro2",
@@ -407,9 +407,9 @@ dependencies = [
 
 [[package]]
 name = "oracle-ir-contract"
-version = "0.17.1"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f9f715d80120ab90ce691c61bb04dd85d9bffa79021b422cd960ae6df724fc8e"
+checksum = "63c01eb833ba17d0a8fa62830668ab5ede1cf69ae1c0fb2e4c94d0dd1c6e4357"
 dependencies = [
  "bincode",
  "itoa",

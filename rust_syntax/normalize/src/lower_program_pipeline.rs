@@ -281,7 +281,7 @@ impl Context {
                                 a,
                                 R::Conditional { .. }
                                     | R::Source(ProgramSource::Action(
-                                        source::Action::ChooseAnAction(..)
+                                        source::Action::ChooseAnAction(..) | source::Action::EachPlayerChoosesAnAction(..)
                                     ))
                             ) && format!("{:?}", &actions[i + 1..]).contains("ThisWay");
                         if let Some((_, next)) = actions_with_index.peek() {

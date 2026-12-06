@@ -361,3 +361,30 @@ fn schema_240_sequential_exile_retains_the_stopping_cards() {
         }
     });
 }
+
+#[test]
+fn schema_240_counts_only_card_arrivals_in_the_graveyard() {
+    use mtgish_ast::oracle_export::{self, Request};
+
+    corpus::on_large_stack(|| {
+        let sources: Vec<OracleCard> = include_str!("fixtures/grammar_020_lowering.ronl")
+            .lines()
+            .map(|line| ron::from_str(line).unwrap())
+            .collect();
+        let requests: Vec<Request> = include_str!("fixtures/grammar_020_lowering_reference.jsonl")
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        let report = oracle_export::compare(&sources, &requests).unwrap();
+        assert_eq!(report.input_faces, 2);
+        for row in report.findings {
+            assert!(
+                row["semantic_equal"] == true,
+                "{}: {} {}",
+                row["name"],
+                row["status"],
+                row.get("semantic_difference").or_else(|| row.get("message")).unwrap_or(&Value::Null),
+            );
+        }
+    });
+}

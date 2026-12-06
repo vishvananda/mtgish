@@ -2109,6 +2109,15 @@ impl Context {
                 };
                 return Ok(Expr::ConvokeCount(object));
             }
+            source::GameNumber::TheNumberOfCardsPutIntoAGraveyardThisWay(cards)
+                if self.did.contains_key(&Done::Graveyard) =>
+            {
+                let filter = match self.grave_filter(cards)? {
+                    ObjectFilter::Any => ObjectFilter::Any,
+                    filter => ObjectFilter::AllOf(vec![filter, ObjectFilter::IsCard]),
+                };
+                return self.count_graveyard_arrivals(ObjectPhase::After, filter);
+            }
             source::GameNumber::PowerOfDeadPermanent => return self.dead_property(Property::Power),
             source::GameNumber::ToughnessOfDeadPermanent => {
                 return self.dead_property(Property::Toughness)

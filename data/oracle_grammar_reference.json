@@ -2,23 +2,23 @@
   "format_version": 1,
   "release": {
     "repository": "vishvananda/oracle-grammar",
-    "tag": "faces-oracle-20261126100203-s240-g0.19.2-r4",
-    "url": "https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s240-g0.19.2-r4",
-    "manifest_url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261126100203-s240-g0.19.2-r4/manifest.json",
-    "manifest_sha256": "b447f4328e3b1bc0c04215bfd03e042acd8c287364e58d489abb1165633b2733",
-    "published_at": "2026-12-06T18:57:03Z"
+    "tag": "faces-oracle-20261126100203-s240-g0.20.0-r4",
+    "url": "https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s240-g0.20.0-r4",
+    "manifest_url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261126100203-s240-g0.20.0-r4/manifest.json",
+    "manifest_sha256": "482202048381196cf0e1112d2e357f2eb1dbf354bdbc6c81432300dd17a40060",
+    "published_at": "2026-12-06T20:23:09Z"
   },
   "grammar": {
-    "commit": "fed247cc98c2d1ef8f8c4253d704704a6bb1e067",
+    "commit": "d9f8605d39d6e1356ed450731c655c6eef1ba21e",
     "crate": "oracle-ir-grammar",
-    "inputs_sha256": "9aee5db0da0e5cf198e6c11c22b64a7f1eb13e9f6f6b5e68ce7648d53ab31362",
-    "version": "0.19.2"
+    "inputs_sha256": "84141d7128a87957fcb6eb94faf2354aa33050f6db1ae56c048d75a207e02cfd",
+    "version": "0.20.0"
   },
   "model": {
     "packages": {
-      "oracle-ir": "0.17.0",
-      "oracle-ir-contract": "0.17.1",
-      "oracle-ir-grammar": "0.19.2"
+      "oracle-ir": "0.17.1",
+      "oracle-ir-contract": "0.18.0",
+      "oracle-ir-grammar": "0.20.0"
     },
     "schema_version": 240
   },
@@ -38,7 +38,7 @@
     "omit_initiative_reminder": true
   },
   "exporter": {
-    "commit": "fed247cc98c2d1ef8f8c4253d704704a6bb1e067",
+    "commit": "d9f8605d39d6e1356ed450731c655c6eef1ba21e",
     "revision": 4
   },
   "counts": {
@@ -68,7 +68,7 @@
     "oracle_json_sha256": "563c16749ce246b99916dd30d5e3474546bbf4a2f77b5651ea7f1f8ff95c4184",
     "source_ron_sha256": "7dd58ca3874038ce37c1bf77e650ba6188b9f0cda85b8d23ef3bb70af23b314f",
     "adoption_records": 33673,
-    "previous_grammar_version": "0.19.1",
-    "changed_ast_records": 5
+    "previous_grammar_version": "0.19.2",
+    "changed_ast_records": 2
   }
 }
