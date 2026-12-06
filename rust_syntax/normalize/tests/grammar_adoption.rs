@@ -305,6 +305,8 @@ fn schema_240_lowers_payment_category_and_turn_part_reads() {
             ("Rest in Peace", &["IsCard", "Token"]),
             ("Squandered Resources", &["CostObjects", "\"view\":\"Inputs\"", "\"phase\":\"Before\""]),
             ("Perilous Forays", &["HasBasicLandType"]),
+            ("Pinnacle Starcage", &["TransitionWhere", "\"from\":\"Exile\"", "\"to\":\"Graveyard\""]),
+            ("The Tenth Doctor", &[r#""filter":{"kind":"Not","args":{"kind":"HasKeywordFamily","args":"Suspend"}}"#]),
         ];
         for (name, shapes) in samples {
             let prefix = format!("Card(Name: {name:?},");

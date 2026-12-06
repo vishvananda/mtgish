@@ -3586,6 +3586,32 @@ impl Context {
         }
         use source::Action as S;
         let operation = match value {
+            S::CreateExiledCardEffect(card, effects)
+                if matches!(effects.as_slice(), [source::ExiledCardEffect::AddAbilityIfItDoesntHaveIt(rules)]
+                    if matches!(rules.as_slice(), [source::Rule::BasicSuspend])) =>
+            {
+                let object = self.exiled_card(card)?;
+                let ability = self.fresh().ability(&source::Rule::BasicSuspend)?;
+                let grant = self.effect(Operation::EffectOn {
+                    subject: EffectSubject::Objects(ObjectSet::One(object.clone())),
+                    effects: vec![Operand::Term {
+                        family: "ExiledCardEffect".into(),
+                        form: "AddAbility".into(),
+                        operands: vec![Operand::Ability(Box::new(ability))],
+                    }],
+                    until: None,
+                });
+                return Ok(Instruction::If {
+                    condition: Condition::ObjectMatches {
+                        object,
+                        filter: ObjectFilter::Not(Box::new(ObjectFilter::HasKeywordFamily(
+                            KeywordFamily::Suspend,
+                        ))),
+                    },
+                    then: Program { instructions: vec![grant] },
+                    otherwise: Program::empty(),
+                });
+            }
             S::RevealTheCardPutInHandThisWay if self.to_hand.is_some() => Operation::Reveal {
                 objects: ObjectSet::Recorded(self.to_hand.clone().unwrap()),
             },

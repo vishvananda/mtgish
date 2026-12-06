@@ -160,6 +160,36 @@ impl Context {
         ))))
     }
 
+    /// Count committed graveyard arrivals, including when a move can be redirected.
+    fn count_graveyard_arrivals(&self, phase: ObjectPhase, filter: ObjectFilter) -> Result<Expr> {
+        let objects = if let Ok(result) = self.done(Done::Graveyard) {
+            let from = self.graveyard_move_origin.as_ref()
+                .filter(|(id, _)| id.0 == result.0)
+                .map(|(_, zone)| zone.clone());
+            ObjectSet::TransitionWhere {
+                result,
+                phase,
+                from,
+                to: Some(EventZone::Graveyard),
+            }
+        } else {
+            // The move can instead come from a payment or the triggering event.
+            self.this_way_set(
+                Done::Graveyard,
+                ObjectPhase::After,
+                Some(ObjectFilter::InZone(ZoneScope::Shared(EventZone::Graveyard))),
+            )?
+        };
+        let objects = match filter {
+            ObjectFilter::Any => objects,
+            filter => ObjectSet::Matching {
+                objects: Box::new(objects),
+                filter,
+            },
+        };
+        Ok(Expr::CountObjects(Box::new(objects)))
+    }
+
     fn players_damaged_this_way(&self, players: PlayerSet) -> Result<Expr> {
         Ok(Expr::CountPlayers(PlayerSet::Intersection(vec![
             PlayerSet::DamagedBy(self.done(Done::Damage)?),
@@ -206,28 +236,11 @@ impl Context {
                 self.this_way_count(Done::Returned, Before, None)
             }
             S::NumberOfCardsPutIntoGraveyardThisWay => {
-                let Ok(result) = self.done(Done::Graveyard) else {
-                    return self.this_way_count(
-                        Done::Graveyard,
-                        After,
-                        Some(ObjectFilter::InZone(ZoneScope::Shared(EventZone::Graveyard))),
-                    );
-                };
-                let from = self.graveyard_move_origin.as_ref()
-                    .filter(|(id, _)| id.0 == result.0)
-                    .map(|(_, zone)| zone.clone());
-                Ok(Expr::CountObjects(Box::new(ObjectSet::TransitionWhere {
-                    result,
-                    phase: Before,
-                    from,
-                    to: Some(EventZone::Graveyard),
-                })))
+                self.count_graveyard_arrivals(Before, ObjectFilter::Any)
             }
-            S::TheNumberOfCardsPutIntoAGraveyardThisWay(c) => self.this_way_count(
-                Done::Graveyard,
-                After,
-                Some(self.grave_filter(c)?),
-            ),
+            S::TheNumberOfCardsPutIntoAGraveyardThisWay(c) => {
+                self.count_graveyard_arrivals(After, self.grave_filter(c)?)
+            }
             S::TheNumberOfLibraryCardsOfTypeExiledThisWay(c) if self.repeated_exiles.len() > 1 => {
                 let objects = ObjectSet::Union(self.repeated_exiles.iter().map(|result| {
                     ObjectSet::Transition { result: result.clone(), phase: After }

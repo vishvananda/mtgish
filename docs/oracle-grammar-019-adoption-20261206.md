@@ -33,3 +33,18 @@ Guff Rewrites History and Wand of Wonder both split exile and cleanup into two `
 The lowerer emits a sequential exile operation that observes actual exile arrivals. It preserves the exact stopping cards for follow-up instructions and all arrivals for cleanup. It also lowers named turn-part insertion points, convoke payment counts, basic land subtypes, graveyard arrival counts, card-or-token replacements, and the sacrificed-land mana reference in Squandered Resources. Vow to Erebor's source already uses the untapped target for the pump.
 
 Venture Forth, The Day of the Doctor, and Breaching Dragonstorm still have a singleton-versus-set difference on the stopping card. Etali, Primal Conqueror uses the aggregated committed matches, while its reference filters all exile arrivals for nonlands. Plargg and Nassari uses an exile-zone selection with an explicit exclusion, where the reference subtracts the selected object from its transition receipt. These forms warrant a canonical comparison review before reporting a parser defect.
+
+## Oracle Grammar 0.19.1
+
+The adapter pins `oracle-ir-contract` 0.17.1 with schema 240. The published face bundle uses the same verified Oracle snapshot. It changes 20 of 34,896 faces, all present in the fork and upstream MTGish Source. The two Source exports produce identical results for those 20 faces.
+
+The adapter now emits an explicit suspend guard and uses destination-filtered move receipts for graveyard arrival counts. The new contract also recognizes a singleton cast read from an adjacent count-one exile stop. The revised comparisons confirm the fixes for [#50](https://github.com/vishvananda/oracle-grammar/issues/50), [#51](https://github.com/vishvananda/oracle-grammar/issues/51), [#52](https://github.com/vishvananda/oracle-grammar/issues/52), and [#53](https://github.com/vishvananda/oracle-grammar/issues/53).
+
+Eighteen changed faces agree. Two comparison differences remain.
+
+- **Bre of Clan Stoutarm.** The new reference and adapter both cast from the stopping-card receipt. They still differ when a player declines to cast an eligible card. The reference moves the card to hand only when the mana-value test fails. The adapter moves it to hand whenever it remains in exile after the optional cast. Wizards’ notes do not address declining the cast. Magic judge Nathan Long says the card goes to hand if a mandatory additional cost prevents the cast, and Forge applies the hand move after a declined cast. This supports the adapter’s reading. [Lorwyn Eclipsed release notes](https://magic.wizards.com/en/news/feature/lorwyn-eclipsed-release-notes) · [Nathan Long’s answer](https://www.reddit.com/r/mtg/comments/1qt4qqq/comment/o30a5k5/) · [Forge card script](https://github.com/Card-Forge/forge/blob/master/forge-gui/res/cardsfolder/b/bre_of_clan_stoutarm.txt#L6-L8)
+- **Glimpse the Impossible.** Both readings count actual exile-to-graveyard arrivals for Spawn generation. The reference uses `Matching(Zone(Exile, Card, Any), InSet(receipt))` in the delayed trigger’s condition. The adapter expresses the same condition with `Zone(Exile, Card, InSet(receipt))`.
+
+The full corpus has 33,458 semantic matches and 1,006 comparison differences, compared with 33,441 matches and 1,023 differences under 0.19.0. Sibylline Soothsayer and The Eleventh Doctor are newly flagged because their unchanged references still use shorthand for the suspend guard. Both forms preserve the guard. The 48 sticker-sheet decode errors and 384 faces absent from MTGish Source are unchanged.
+
+[0.19.1 face bundle](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s240-g0.19.1-r4)
