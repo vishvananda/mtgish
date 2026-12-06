@@ -2308,8 +2308,8 @@ fn a_top_card_moves_anywhere_and_any_number_of_cards_are_chosen() {
 #[test]
 fn exiling_until_a_card_reads_only_the_card_that_stopped_it() {
     let text = ability_json("SpellActions(ActionList([Exile([CardsFromTheTopOfLibraryUntilACardOfTypeIsExiled(IsNonCardtype(Land))],[]),MayAction(PutExiledCardIntoOwnersHand(TheSpecificCardExiledThisWay))]))");
-    assert!(text.contains("RevealUntil"), "{text}");
-    assert!(text.contains("Matching"), "{text}");
+    assert!(text.contains("ExileLibraryUntil"), "{text}");
+    assert!(text.contains("ExileUntilMatches"), "{text}");
 }
 
 #[test]
@@ -3350,7 +3350,8 @@ fn a_tap_change_and_goading_read_what_they_touched() {
 #[test]
 fn an_exile_until_splits_what_it_found_from_the_rest() {
     let text = ability_json("SpellActions(ActionList([Exile([CardsFromTheTopOfLibraryUntilACardOfTypeIsExiled(IsCardtype(Land))],[]),PutExiledCardOntoBattlefield(TheExiledCardFoundThisWay,[EntersNormally]),PutEachExiledCardOnTheBottomOfTheirOwnersLibraryInARandomOrder(TheNonSpecificCardsExiledThisWay)]))");
-    assert!(text.contains("Not"), "{text}");
+    assert!(text.contains("ExileUntilMatches"), "{text}");
+    assert!(text.contains("Difference"), "{text}");
 }
 
 #[test]

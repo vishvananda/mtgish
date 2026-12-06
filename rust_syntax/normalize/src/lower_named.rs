@@ -945,6 +945,7 @@ impl Context {
             return Some(self.effect(operation));
         }
         let (name, operands) = self.primitive("Action", value)?;
+        let single_match = self.single_exile_match();
         if !crate::primitive_spec::lookup(&name)?.keeps {
             self.forget_results();
         }
@@ -968,9 +969,10 @@ impl Context {
                 operands.push(Operand::Objects(ObjectSet::Copies(copies.clone())));
             }
         }
-        let operation = self
+        let mut operation = self
             .perpetual(value, operands.first())
             .unwrap_or_else(|| crate::semantics::reduce_action(actor.clone(), name, operands));
+        Self::use_exile_match_set(&mut operation, single_match);
         self.note_yield(&operation, &result);
         self.note_move(&operation, result.clone());
         if matches!(operation, Operation::DraftFromSpellbook { .. }) {
@@ -1443,6 +1445,9 @@ impl Context {
         self.payment = None;
         self.exiled = None;
         self.exiled_one_input = None;
+        self.exile_found = None;
+        self.exiled_spell = None;
+        self.exile_prefix = None;
         self.exiled_permanents = false;
         self.entered = None;
         self.entered_from_one = None;

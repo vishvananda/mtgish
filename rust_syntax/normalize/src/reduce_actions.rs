@@ -1814,21 +1814,24 @@ fn reduce_player_does(actor: &PlayerSet, form: &str, operands: &[Operand]) -> Op
             phases: AddedPhases::Combat,
             count: Expr::Constant(1),
             at_start: Some(Box::new(body.clone())),
+            anchor: Some(TurnPartAnchor::AfterCurrentPhase),
         },
         ("AfterTheSecondMainPhaseThisTurnThereIsAnAdditionalCombatPhaseAndAnAdditionalMainPhaseWithAtTheBeginningOfCombatTrigger", [body @ Actions(_)]) => {
             Operation::AddPhases {
-                actor: you(),
+                actor: PlayerSet::One(PlayerRef::Active),
                 phases: AddedPhases::CombatAndMain,
                 count: Expr::Constant(1),
                 at_start: Some(Box::new(body.clone())),
+                anchor: Some(TurnPartAnchor::AfterSecondMainPhase),
             }
         }
         ("AfterThisMainPhaseThereAreAnAdditionalNumberCombatPhases", [Number(n)]) => {
             Operation::AddPhases {
-                actor: you(),
+                actor: PlayerSet::One(PlayerRef::Active),
                 phases: AddedPhases::Combat,
                 count: n.clone(),
                 at_start: None,
+                anchor: Some(TurnPartAnchor::AfterCurrentMainPhase),
             }
         }
         ("ThereIsAnAdditionalUpkeepStep", []) => Operation::AddPhases {
@@ -1836,18 +1839,21 @@ fn reduce_player_does(actor: &PlayerSet, form: &str, operands: &[Operand]) -> Op
             phases: AddedPhases::Upkeep,
             count: Expr::Constant(1),
             at_start: None,
+            anchor: Some(TurnPartAnchor::AfterCurrentStep),
         },
         ("ThereAreNumberAdditionalUpkeepSteps", [Number(n)]) => Operation::AddPhases {
             actor: you(),
             phases: AddedPhases::Upkeep,
             count: n.clone(),
             at_start: None,
+            anchor: Some(TurnPartAnchor::AfterCurrentPhase),
         },
         ("ThereIsAnAdditionalEndStep", []) => Operation::AddPhases {
-            actor: you(),
+            actor: PlayerSet::One(PlayerRef::Active),
             phases: AddedPhases::End,
             count: Expr::Constant(1),
             at_start: None,
+            anchor: Some(TurnPartAnchor::AfterCurrentStep),
         },
         ("ChooseAnyNumberPermanentsAndPayManaForEach", [Operand::Objects(objects), List(mana)]) => {
             Operation::ChooseAndPay {

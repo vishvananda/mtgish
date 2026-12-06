@@ -251,7 +251,11 @@ struct Context {
     open_searches: Vec<PlayerRef>,
     inspection_hand: Option<Vec<ResultId>>,
     /// What stopped the last "exile until": only the final card matches it.
-    exile_found: Option<ObjectFilter>,
+    exile_found: Option<ResultId>,
+    exile_found_single: bool,
+    /// A spell exiled just before a sequential exile compares card types with it.
+    exiled_spell: Option<(ResultId, ObjectRef)>,
+    exile_prefix: Option<ResultId>,
     /// The recipient a "that player" in a damage amount refers to.
     damage_player: Option<PlayerRef>,
     /// "defending player" in an activation limit is no attacker's.
@@ -274,6 +278,8 @@ struct Context {
     iterated_object: Option<LoopBinding>,
     /// The cards a row just put into a hand, including an ordinary return.
     to_hand: Option<ResultId>,
+    /// Explicit origin of the last move intended for a graveyard.
+    graveyard_move_origin: Option<(ResultId, EventZone)>,
     /// The latest snapshot of a set, for "those creatures".
     noted: Option<ResultId>,
 }
@@ -320,6 +326,7 @@ impl Done {
                 ..
             } => Self::Cast,
             Operation::Draw { .. } => Self::Drew,
+            Operation::ExileLibraryUntil { .. } => Self::Exiled,
             Operation::Surveil { .. } => Self::Surveilled,
             Operation::SetTapped { tapped: false, .. } => Self::Untapped,
             Operation::PutCounters { .. } => Self::Counters,
@@ -458,6 +465,27 @@ impl Context {
 
     /// What a move leaves for a later "this way" to name.
     fn note_move(&mut self, operation: &Operation, result: ResultId) {
+        if let Operation::ExileLibraryUntil { stop, .. } = operation.action() {
+            self.repeated_exiles.clear();
+            self.exiled_one_input = None;
+            self.exiled_permanents = false;
+            self.exile_found =
+                matches!(stop, ExileLibraryStop::Matching { .. }).then(|| result.clone());
+            self.exile_found_single = matches!(stop,
+                ExileLibraryStop::Matching { count: Expr::Constant(1), .. });
+            self.exile_prefix = match (stop, self.exiled_spell.take()) {
+                (ExileLibraryStop::Matching {
+                    filter: ObjectFilter::Shares { property: DistinctProperty::CardTypes, with }, ..
+                }, Some((prior, spell)))
+                    if serde_json::to_value(with).ok() == serde_json::to_value(&spell).ok() =>
+                {
+                    Some(prior)
+                }
+                _ => None,
+            };
+            self.exiled = Some(result);
+            return;
+        }
         let (destination, objects) = match operation.action() {
             Operation::Move {
                 destination,
@@ -471,6 +499,9 @@ impl Context {
             Destination::OwnersHand | Destination::Hand(_) => self.to_hand = Some(result),
             Destination::Exile => {
                 self.repeated_exiles.clear();
+                self.exile_found = None;
+                self.exiled_spell = None;
+                self.exile_prefix = None;
                 self.exiled_one_input =
                     matches!(objects, ObjectSet::One(_)).then(|| result.clone());
                 self.exiled = Some(result);
@@ -555,6 +586,19 @@ impl Context {
         }
         if let Some(done) = Done::of(operation) {
             self.did.insert(done, result.clone());
+            if done == Done::Graveyard {
+                self.graveyard_move_origin = match operation.action() {
+                    Operation::Move {
+                        objects: ObjectSet::InZone { zone, .. }
+                            | ObjectSet::Zone {
+                                scope: ZoneScope::Shared(zone) | ZoneScope::Players { zone, .. },
+                                ..
+                            },
+                        ..
+                    } => Some((result.clone(), zone.clone())),
+                    _ => None,
+                };
+            }
             // Each of these ends in a graveyard unless something replaces it.
             if matches!(
                 done,
@@ -612,7 +656,28 @@ impl Context {
         }
     }
 
-    fn effect(&mut self, operation: Operation) -> Instruction {
+    fn single_exile_match(&self) -> Option<ResultId> {
+        if self.exile_found_single {
+            self.exile_found.clone()
+        } else {
+            None
+        }
+    }
+
+    fn use_exile_match_set(operation: &mut Operation, single_match: Option<ResultId>) {
+        if let (Some(expected), Operation::PlayCards { cards, .. }) = (single_match, operation) {
+            if let ObjectSet::One(ObjectRef::Query { objects, index: 0 }) = cards {
+                if matches!(objects.as_ref(), ObjectSet::ExileUntilMatches(result)
+                    if expected.0 == result.0)
+                {
+                    *cards = objects.as_ref().clone();
+                }
+            }
+        }
+    }
+
+    fn effect(&mut self, mut operation: Operation) -> Instruction {
+        Self::use_exile_match_set(&mut operation, self.single_exile_match());
         self.revealed_top = match &operation {
             Operation::Reveal {
                 objects: ObjectSet::Take {
@@ -828,6 +893,8 @@ impl Context {
             self.exiled = None;
             self.exiled_one_input = None;
             self.exile_found = None;
+            self.exiled_spell = None;
+            self.exile_prefix = None;
             self.exiled_permanents = false;
         }
         if self.hand_choice.as_ref().map(|r| r.0) != child.hand_choice.as_ref().map(|r| r.0) {
@@ -2031,6 +2098,17 @@ impl Context {
 
     fn reduced_number(&self, value: &source::GameNumber) -> Result<Expr> {
         match value {
+            source::GameNumber::TheNumberOfCreaturesThatConvokedPermanent(permanent) => {
+                let object = self.object(permanent)?;
+                let object = if matches!(object, ObjectRef::EventSubject)
+                    && matches!(self.cast_x, Some(ObjectRef::EventSubject))
+                {
+                    ObjectRef::Source
+                } else {
+                    object
+                };
+                return Ok(Expr::ConvokeCount(object));
+            }
             source::GameNumber::PowerOfDeadPermanent => return self.dead_property(Property::Power),
             source::GameNumber::ToughnessOfDeadPermanent => {
                 return self.dead_property(Property::Toughness)
@@ -3610,6 +3688,7 @@ impl Context {
                 phases: AddedPhases::Upkeep,
                 count: Expr::Constant(1),
                 at_start: None,
+                anchor: Some(TurnPartAnchor::AfterCurrentStep),
             },
             S::CreateFutureTrigger(future, actions) if next_event(future).is_some() => {
                 let event = match next_event(future).unwrap() {

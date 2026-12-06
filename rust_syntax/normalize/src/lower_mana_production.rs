@@ -57,6 +57,10 @@ impl Context {
             });
         }
         Ok(match value {
+            S::AnyManaTypeTheSacrificedPermanentCouldProduce => ManaProduction::CouldProduce {
+                objects: ObjectSet::One(self.paid_object(crate::number_spec::PaymentAction::Sacrifice)?),
+                colors_only: false,
+            },
             S::And(parts) => ManaProduction::All(
                 parts
                     .iter()

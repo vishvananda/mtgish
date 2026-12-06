@@ -206,12 +206,12 @@ impl Context {
         let owned = |objects: ObjectFilter, owners: PlayerSet| {
             ObjectFilter::AllOf(vec![objects, ObjectFilter::OwnedBy(owners)])
         };
-        // A token is not a card, so "a card" leaves it to reach the graveyard.
+        // "A card" excludes tokens and cardless spell copies.
         let card = |objects: ObjectFilter, owners: PlayerSet| {
             ObjectFilter::AllOf(vec![
                 objects,
                 ObjectFilter::OwnedBy(owners),
-                ObjectFilter::Not(Box::new(ObjectFilter::Token)),
+                ObjectFilter::IsCard,
             ])
         };
         let (objects, from) = match value {
@@ -242,7 +242,12 @@ impl Context {
                 Some(EventZone::Battlefield),
             ),
             S::WouldPutACardOrTokenInAPlayersGraveyardFromAnywhere(cards, owners) => {
-                (owned(self.card_filter(cards)?, self.players(owners)?), None)
+                let category = ObjectFilter::AnyOf(vec![ObjectFilter::IsCard, ObjectFilter::Token]);
+                let filter = match self.card_filter(cards)? {
+                    ObjectFilter::Any => category,
+                    filter => ObjectFilter::AllOf(vec![filter, category]),
+                };
+                (owned(filter, self.players(owners)?), None)
             }
             S::WouldPutACardInAPlayersGraveyardFromAnywhere(cards, owners) => {
                 (card(self.card_filter(cards)?, self.players(owners)?), None)

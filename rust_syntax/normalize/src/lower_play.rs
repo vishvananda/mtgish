@@ -145,10 +145,9 @@ impl Context {
                 "CardInExile" => {
                     from = EventZone::Exile;
                     let card: source::CardInExile = decode_step(arg)?;
-                    cards = Some(match (&card, &self.exile_found) {
-                        (source::CardInExile::TheCardExiledThisWay, Some(filter)) => self
-                            .this_way_set(Done::Exiled, ObjectPhase::After, Some(filter.clone()))?,
-                        _ => ObjectSet::One(self.exiled_card(&card)?),
+                    cards = Some(match self.exile_until_matches(&card) {
+                        Some(matches) => matches,
+                        None => ObjectSet::One(self.exiled_card(&card)?),
                     });
                 }
                 "CardsInGraveyards" => grave_filter = self.grave_filter(&decode_step(arg)?)?,

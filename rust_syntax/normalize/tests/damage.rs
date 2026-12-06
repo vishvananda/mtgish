@@ -500,19 +500,23 @@ fn would_be_damage_changes_the_pending_event() {
 }
 
 #[test]
-fn a_graveyard_replacement_changes_the_destination_and_a_card_is_not_a_token() {
+fn graveyard_replacements_distinguish_cards_from_tokens_and_cardless_copies() {
     let (event, body) = replacement("ReplaceWouldPutIntoGraveyard(WouldPutACardInAPlayersGraveyardFromAnywhere(AnyCard,Opponent),[ExileItInstead])");
     let ReplacementEvent::ZoneChange { objects, from, .. } = event else {
         panic!()
     };
     assert!(from.is_none());
-    assert!(serde_json::to_string(&objects).unwrap().contains("Token"));
+    assert!(matches!(objects, ObjectFilter::AllOf(filters)
+        if filters.iter().any(|filter| matches!(filter, ObjectFilter::IsCard))));
     assert!(matches!(
         changes(&body)[..],
         [EventChange::SetDestination(Destination::Exile)]
     ));
     let (event, _) = replacement("ReplaceWouldPutIntoGraveyard(WouldPutACardOrTokenInAPlayersGraveyardFromAnywhere(AnyCard,AnyPlayer),[ExileItInstead])");
-    assert!(!serde_json::to_string(&event).unwrap().contains("Token"));
+    assert!(matches!(event, ReplacementEvent::ZoneChange {
+        objects: ObjectFilter::AllOf(filters), ..
+    } if filters.iter().any(|filter| matches!(filter, ObjectFilter::AnyOf(categories)
+        if matches!(categories.as_slice(), [ObjectFilter::IsCard, ObjectFilter::Token])))));
 }
 
 #[test]

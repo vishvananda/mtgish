@@ -89,6 +89,7 @@ impl Context {
         if child.exiled.is_some() {
             self.exiled = child.exiled.clone();
             self.exile_found = child.exile_found.clone();
+            self.exile_found_single = false;
             self.exiled_permanents = child.exiled_permanents;
         }
     }

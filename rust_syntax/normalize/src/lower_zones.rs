@@ -213,6 +213,11 @@ impl Context {
     /// the one original object (CR 712.21c). Explicit first/second/choice reads
     /// stay scalar. Callers retain the current-zone guard on this group.
     fn exiled_followup_group(&self, value: &source::CardInExile) -> Option<ObjectSet> {
+        if !self.exile_found_single {
+            if let Some(found) = self.exile_until_matches(value) {
+                return Some(found);
+            }
+        }
         if !matches!(
             value,
             source::CardInExile::TheCardExiledThisWay | source::CardInExile::TheExiledCard
@@ -238,7 +243,37 @@ impl Context {
             _ => None,
         }
     }
+    /// A reference to the stopping card uses the committed matches from the
+    /// exile instruction, even when other cards were exiled before the match.
+    fn exile_until_matches(&self, value: &source::CardInExile) -> Option<ObjectSet> {
+        use source::CardInExile as S;
+        match value {
+            S::TheSpecificCardExiledThisWay
+            | S::TheExiledCardFoundThisWay
+            | S::TheCardExiledThisWay
+            | S::TheSingleCardExiledThisWay => self.exile_found.as_ref().map(|result| {
+                self.exile_result_for_player(result, ObjectSet::ExileUntilMatches(result.clone()))
+            }),
+            _ => None,
+        }
+    }
+    /// A later player loop reads only that player's share of the first loop's receipt.
+    fn exile_result_for_player(&self, result: &ResultId, objects: ObjectSet) -> ObjectSet {
+        if let Some(player @ PlayerRef::Bound(_)) = &self.iterated {
+            if self.looped.contains(&result.0) {
+                return ObjectSet::Matching {
+                    objects: Box::new(objects),
+                    filter: ObjectFilter::OwnedBy(PlayerSet::One(player.clone())),
+                };
+            }
+        }
+        objects
+    }
+
     fn exiled_card(&self, value: &source::CardInExile) -> Result<ObjectRef> {
+        if let Some(objects) = self.exile_until_matches(value) {
+            return Ok(ObjectRef::Query { objects: Box::new(objects), index: 0 });
+        }
         use source::CardInExile as S;
         match value {
             S::TheCardConjuredIntoExileThisWay => self.conjured_object(),
@@ -298,32 +333,6 @@ impl Context {
                 self.object_target(ObjectDomain::card(EventZone::Exile), 0)
             }
             S::Ref_TargetExiledCard2 => self.object_target(ObjectDomain::card(EventZone::Exile), 1),
-            S::TheSpecificCardExiledThisWay | S::TheExiledCardFoundThisWay
-                if self.exile_found.is_some() =>
-            {
-                let found = self.exile_found.clone().unwrap();
-                // A later run of a player loop reads its own player's card.
-                let filter = match &self.iterated {
-                    Some(player @ PlayerRef::Bound(_)) => ObjectFilter::AllOf(vec![
-                        found,
-                        ObjectFilter::OwnedBy(PlayerSet::One(player.clone())),
-                    ]),
-                    _ => found,
-                };
-                Ok(ObjectRef::Query {
-                    objects: Box::new(ObjectSet::Matching {
-                        objects: Box::new(ObjectSet::Transition {
-                            result: self
-                                .exiled
-                                .clone()
-                                .ok_or_else(|| invalid("exiled cards have no movement"))?,
-                            phase: ObjectPhase::After,
-                        }),
-                        filter,
-                    }),
-                    index: 0,
-                })
-            }
             S::TheCardExiledThisWay
             | S::TheSingleCardExiledThisWay
             | S::TheSinglePermanentExiledThisWay
@@ -555,14 +564,27 @@ impl Context {
             | source::CardsInExile::TheNonSpecificCardsExiledThisWay
                 if self.exile_found.is_some() =>
             {
-                let found = self.exile_found.clone().unwrap();
-                ObjectSet::Matching {
-                    objects: Box::new(self.this_way_set(Done::Exiled, ObjectPhase::After, None)?),
-                    filter: match value {
-                        source::CardsInExile::TheSpecificCardsExiledThisWay => found,
-                        _ => ObjectFilter::Not(Box::new(found)),
+                let result = self.exile_found.as_ref().unwrap();
+                let found = ObjectSet::ExileUntilMatches(result.clone());
+                let objects = match value {
+                    source::CardsInExile::TheSpecificCardsExiledThisWay => found,
+                    _ => ObjectSet::Difference {
+                        objects: Box::new(self.this_way_set(Done::Exiled, ObjectPhase::After, None)?),
+                        excluding: Box::new(found),
                     },
-                }
+                };
+                self.exile_result_for_player(result, objects)
+            }
+            source::CardsInExile::TheCardsExiledThisWay if self.exile_prefix.is_some() => {
+                ObjectSet::Union(vec![
+                    ObjectSet::TransitionWhere {
+                        result: self.exile_prefix.clone().unwrap(),
+                        phase: ObjectPhase::After,
+                        from: Some(EventZone::Stack),
+                        to: Some(EventZone::Exile),
+                    },
+                    self.this_way_set(Done::Exiled, ObjectPhase::After, None)?,
+                ])
             }
             source::CardsInExile::TheCardsExiledThisWay | source::CardsInExile::TheExiledCards => {
                 match (&self.exiled, self.paid_exile()) {
@@ -935,57 +957,48 @@ impl Context {
         let mut instructions = Vec::new();
         let mut sets = Vec::new();
         self.exile_found = None;
+        if let [item] = items {
+            use source::Exilable as X;
+            let stop = match item {
+                X::CardsFromTheTopOfLibraryUntilGroupCardsAreExiled(group) => {
+                    let constraints = self.group_constraints(group)?;
+                    let [SelectionConstraint::TotalProperty { property, comparison: Comparison::GreaterOrEqual, amount }] =
+                        constraints.as_slice()
+                    else {
+                        return Err(invalid("exile until a group needs a cumulative threshold"));
+                    };
+                    Some(ExileLibraryStop::CumulativeAtLeast {
+                        property: property.clone(),
+                        threshold: amount.clone(),
+                    })
+                }
+                X::CardsFromTheTopOfLibraryUntilACardOfTypeIsExiled(cards) =>
+                    Some(ExileLibraryStop::Matching {
+                        filter: self.library_filter(cards)?,
+                        count: Expr::Constant(1),
+                    }),
+                X::CardsFromTheTopOfLibraryUntilANumberOfCardsOfTypeAreExiled(n, cards) =>
+                    Some(ExileLibraryStop::Matching {
+                        filter: self.library_filter(cards)?,
+                        count: self.number(n)?,
+                    }),
+                _ => None,
+            };
+            if let Some(stop) = stop {
+                let PlayerSet::One(player) = actor else {
+                    return Err(invalid("exiling from a library needs one player"));
+                };
+                if period.is_some() || !flags.is_empty() {
+                    return Err(invalid("sequential library exile requires ordinary exile"));
+                }
+                return Ok(self.effect(Operation::ExileLibraryUntil {
+                    actor: player.clone(),
+                    library: player.clone(),
+                    stop,
+                }));
+            }
+        }
         for (i, item) in items.iter().enumerate() {
-            if let source::Exilable::CardsFromTheTopOfLibraryUntilGroupCardsAreExiled(group) = item
-            {
-                let PlayerSet::One(player) = actor else {
-                    return Err(invalid("exiling from a library needs one player"));
-                };
-                let constraints = self.group_constraints(group)?;
-                let seen = self.effect(Operation::RevealUntilGroup {
-                    library: player.clone(),
-                    constraints,
-                });
-                let Instruction::Effect { result, .. } = &seen else {
-                    unreachable!()
-                };
-                sets.push(ObjectSet::Observed(result.clone()));
-                instructions.push(seen);
-                continue;
-            }
-            if let source::Exilable::CardsFromTheTopOfLibraryUntilACardOfTypeIsExiled(_)
-            | source::Exilable::CardsFromTheTopOfLibraryUntilANumberOfCardsOfTypeAreExiled(
-                ..,
-            ) = item
-            {
-                let PlayerSet::One(player) = actor else {
-                    return Err(invalid("exiling from a library needs one player"));
-                };
-                let (cards, count) = match item {
-                    source::Exilable::CardsFromTheTopOfLibraryUntilANumberOfCardsOfTypeAreExiled(
-                        n,
-                        cards,
-                    ) => (cards, self.number(n)?),
-                    source::Exilable::CardsFromTheTopOfLibraryUntilACardOfTypeIsExiled(cards) => {
-                        (cards, Expr::Constant(1))
-                    }
-                    _ => unreachable!(),
-                };
-                let filter = self.library_filter(cards)?;
-                let seen = self.effect(Operation::RevealUntil {
-                    library: player.clone(),
-                    filter: filter.clone(),
-                    count,
-                    at_most: None,
-                });
-                let Instruction::Effect { result, .. } = &seen else {
-                    unreachable!()
-                };
-                sets.push(ObjectSet::Observed(result.clone()));
-                instructions.push(seen);
-                self.exile_found = Some(filter);
-                continue;
-            }
             let (mut objects, choose) = self
                 .exilable(item, actor)
                 .map_err(|e| e.at(format!("objects[{i}]")))?;
@@ -1056,6 +1069,9 @@ impl Context {
             Instruction::Effect { result, .. } => result.clone(),
             _ => unreachable!(),
         };
+        if let [source::Exilable::Spell(spell)] = items {
+            self.exiled_spell = Some((moved.clone(), self.spell(spell)?));
+        }
         instructions.push(movement);
         if let Some(duration) = period {
             instructions.push(self.effect(Operation::ReturnAfter {

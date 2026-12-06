@@ -1681,10 +1681,7 @@ fn reduce_more_numbers(form: &str, operands: &[Operand]) -> Option<Expr> {
             Expr::Performed(result.clone())
         }
         ("TheNumberOfCreaturesThatConvokedPermanent", [Object(object)]) => {
-            count_of(ObjectSet::battlefield(history(
-                ObjectHistory::Convoked(object.clone()),
-                ObjectWindow::ThisGame,
-            )))
+            Expr::ConvokeCount(object.clone())
         }
         ("TheNumberOfPlayersAttackedByPlayerThisCombat", [Players(players), Player(player)]) => {
             Expr::CountPlayers(PlayerSet::Intersection(vec![

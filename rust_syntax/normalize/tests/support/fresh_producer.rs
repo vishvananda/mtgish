@@ -45,7 +45,8 @@ pub fn reviewed(baseline: &str, name: &str, saved: &Value) -> Value {
         include_str!("../fixtures/grammar_050_fresh_changes.json"),
         include_str!("../fixtures/grammar_090_fresh_changes.json"),
         include_str!("../fixtures/grammar_014_fresh_changes.json"),
-        include_str!("../fixtures/grammar_0144_fresh_changes.json")] {
+        include_str!("../fixtures/grammar_0144_fresh_changes.json"),
+        include_str!("../fixtures/grammar_019_fresh_changes.json")] {
         let reviewed: Value=serde_json::from_str(data).unwrap();
         if let Some(changes) = reviewed[baseline][name].as_array() {
             for change in changes {

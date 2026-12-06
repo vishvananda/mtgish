@@ -518,6 +518,7 @@ fn reduce_tail_replacement(name: &str, operands: &[Operand]) -> Option<Replaceme
                 ObjectHistory::Cycled,
                 ObjectWindow::ThisGame,
             ))),
+            ObjectFilter::IsCard,
         ])
     };
     Some(match (form, operands) {

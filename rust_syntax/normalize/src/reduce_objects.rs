@@ -174,15 +174,7 @@ fn fieldless_state(form: &str) -> Option<ObjectFilter> {
         }
         "IsNotAllColors" => property(Property::ColorCount, (Comparison::Less, Expr::Constant(5))),
         "HasExiledCards" => property(Property::ExiledCount, at_least_one()),
-        "HasBasicLandType" => {
-            use crate::mtg_types::LandType as L;
-            ObjectFilter::AnyOf(
-                [L::Plains, L::Island, L::Swamp, L::Mountain, L::Forest]
-                    .iter()
-                    .map(|ty| ObjectFilter::Subtype(ty.subtype()))
-                    .collect(),
-            )
-        }
+        "HasBasicLandType" => ObjectFilter::HasBasicLandType,
         "WasCast" => ObjectFilter::Cast {
             by: None,
             from: None,

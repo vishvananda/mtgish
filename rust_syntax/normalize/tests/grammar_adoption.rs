@@ -295,3 +295,67 @@ fn schema_193_corrections_agree_with_prepared_reference() {
         assert!(gold.is_empty(), "Missing faces: {:?}", gold.keys());
     });
 }
+
+#[test]
+fn schema_240_lowers_payment_category_and_turn_part_reads() {
+    corpus::on_large_stack(|| {
+        let samples: &[(&str, &[&str])] = &[
+            ("Ancient Imperiosaur", &["ConvokeCount"]),
+            ("Full Throttle", &["AfterCurrentMainPhase", "\"kind\":\"Active\""]),
+            ("Rest in Peace", &["IsCard", "Token"]),
+            ("Squandered Resources", &["CostObjects", "\"view\":\"Inputs\"", "\"phase\":\"Before\""]),
+            ("Perilous Forays", &["HasBasicLandType"]),
+        ];
+        for (name, shapes) in samples {
+            let prefix = format!("Card(Name: {name:?},");
+            let entry = include_str!("fixtures/grammar_019_lowering.ronl")
+                .lines()
+                .find(|line| line.starts_with(&prefix))
+                .unwrap_or_else(|| panic!("missing Source fixture for {name}"));
+            let source: OracleCard = ron::from_str(entry).unwrap();
+            let lowered = unified::lower(&source);
+            assert!(lowered.diagnostics.is_empty(), "{name}: {:?}", lowered.diagnostics);
+            validate::unified(&lowered.card).unwrap();
+            let encoded = serde_json::to_string(&lowered.card).unwrap();
+            for shape in *shapes {
+                assert!(encoded.contains(shape), "{name}: missing {shape} in {encoded}");
+            }
+        }
+    });
+}
+
+#[test]
+fn schema_240_sequential_exile_retains_the_stopping_cards() {
+    corpus::on_large_stack(|| {
+        for (name, stop) in [
+            ("Auspicious Starrix", "Matching"),
+            ("Tasha's Hideous Laughter", "CumulativeAtLeast"),
+            ("Guff Rewrites History", "Matching"),
+        ] {
+            let prefix = format!("Card(Name: {name:?},");
+            let entry = include_str!("fixtures/grammar_019_lowering.ronl")
+                .lines()
+                .find(|line| line.starts_with(&prefix))
+                .unwrap_or_else(|| panic!("missing Source fixture for {name}"));
+            let source: OracleCard = ron::from_str(entry).unwrap();
+            let lowered = unified::lower(&source);
+            assert!(lowered.diagnostics.is_empty(), "{name}: {:?}", lowered.diagnostics);
+            validate::unified(&lowered.card).unwrap();
+            let encoded = serde_json::to_string(&lowered.card).unwrap();
+            assert!(encoded.contains("ExileLibraryUntil") && encoded.contains(stop), "{encoded}");
+            assert!(!encoded.contains("RevealUntil"), "{encoded}");
+            if stop == "Matching" {
+                assert!(encoded.contains("ExileUntilMatches"), "{encoded}");
+            }
+            if name == "Guff Rewrites History" {
+                let card = serde_json::to_value(&lowered.card).unwrap();
+                let instructions = &card["faces"][0]["abilities"][0]["args"]["body"]["instructions"];
+                let body = |index: usize| &instructions[index]["args"]["body"]["instructions"][0];
+                let cleanup = &body(2)["args"]["operation"]["args"]["objects"]["args"]["objects"];
+                let cast = &body(3)["args"]["body"]["instructions"][0]["args"]["operation"]["args"]["cards"];
+                assert_eq!(cleanup["args"]["filter"]["kind"], "OwnedBy");
+                assert_eq!(cast["args"]["args"]["objects"]["args"]["filter"]["kind"], "OwnedBy");
+            }
+        }
+    });
+}

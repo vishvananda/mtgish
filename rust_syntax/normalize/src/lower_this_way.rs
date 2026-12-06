@@ -206,7 +206,22 @@ impl Context {
                 self.this_way_count(Done::Returned, Before, None)
             }
             S::NumberOfCardsPutIntoGraveyardThisWay => {
-                self.this_way_count(Done::Graveyard, Before, None)
+                let Ok(result) = self.done(Done::Graveyard) else {
+                    return self.this_way_count(
+                        Done::Graveyard,
+                        After,
+                        Some(ObjectFilter::InZone(ZoneScope::Shared(EventZone::Graveyard))),
+                    );
+                };
+                let from = self.graveyard_move_origin.as_ref()
+                    .filter(|(id, _)| id.0 == result.0)
+                    .map(|(_, zone)| zone.clone());
+                Ok(Expr::CountObjects(Box::new(ObjectSet::TransitionWhere {
+                    result,
+                    phase: Before,
+                    from,
+                    to: Some(EventZone::Graveyard),
+                })))
             }
             S::TheNumberOfCardsPutIntoAGraveyardThisWay(c) => self.this_way_count(
                 Done::Graveyard,

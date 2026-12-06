@@ -66,15 +66,7 @@ impl Context {
             S::IsMonocolored => {
                 return Ok(ObjectFilter::Property { property: Property::ColorCount, test: NumberTest::Compare { comparison: Comparison::Equal, value: Expr::Constant(1) } })
             }
-            S::HasBasicLandType => {
-                return self.filter(&source::Permanents::Or(vec![
-                    source::Permanents::IsLandType(source::LandType::Plains),
-                    source::Permanents::IsLandType(source::LandType::Island),
-                    source::Permanents::IsLandType(source::LandType::Swamp),
-                    source::Permanents::IsLandType(source::LandType::Mountain),
-                    source::Permanents::IsLandType(source::LandType::Forest),
-                ]))
-            }
+            S::HasBasicLandType => return Ok(ObjectFilter::HasBasicLandType),
             _ => self
                 .as_card_filter(value, unsupported(value))
                 .or_else(|error| {

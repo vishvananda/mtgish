@@ -585,6 +585,7 @@ fn reduce_more_counters(form: &str, operands: &[Operand]) -> Option<Operation> {
             kind: counter_kind(kind)?,
             objects: objects.clone(),
             any_number: true,
+            required: None,
         }),
         (
             "DistributeNumberCountersOfTypeAmongPermanents",
@@ -594,6 +595,7 @@ fn reduce_more_counters(form: &str, operands: &[Operand]) -> Option<Operation> {
             kind: counter_kind(kind)?,
             objects: objects.clone(),
             any_number: false,
+            required: None,
         }),
         (
             "UptoSingleNumberCountersOfTypeOnEachPermanent",
@@ -847,6 +849,7 @@ fn reduce_more_replacement(row: &str, operands: &[Operand]) -> Option<Replacemen
                 cards.clone(),
                 ObjectFilter::OwnedBy(players.clone()),
                 not(ObjectFilter::InZone(ZoneScope::Shared(EventZone::Battlefield))),
+                ObjectFilter::IsCard,
             ]),
             EventZone::Graveyard,
         )),

@@ -743,9 +743,15 @@ impl Inventory<'_> {
             | Operation::DrawThenDiscard { players, .. }
             | Operation::RedistributeLife(players) => self.players(players),
             Operation::DistributeCounters {
-                amount, objects, ..
+                amount, objects, required, ..
+            } => {
+                self.expr(amount);
+                self.objects(objects);
+                if let Some(required) = required {
+                    self.objects(required);
+                }
             }
-            | Operation::PutCountersEach {
+            Operation::PutCountersEach {
                 amount, objects, ..
             } => {
                 self.expr(amount);
@@ -2919,7 +2925,7 @@ impl Inventory<'_> {
                     self.counter(k);
                 }
             }
-            Expr::EntryLifePaid(object) => self.object(object),
+            Expr::EntryLifePaid(object) | Expr::ConvokeCount(object) => self.object(object),
             Expr::Constant(_) | Expr::AnnouncedX | Expr::EventAmount | Expr::EventActivationX => {}
         }
     }
@@ -3165,7 +3171,8 @@ impl Inventory<'_> {
             | ObjectFilter::State(_)
             | ObjectFilter::Chosen(_)
             | ObjectFilter::Modified
-            | ObjectFilter::HasDefinedCharacteristics => {}
+            | ObjectFilter::HasDefinedCharacteristics
+            | ObjectFilter::HasBasicLandType => {}
         }
     }
     fn number_test(&mut self, test: &NumberTest) {
