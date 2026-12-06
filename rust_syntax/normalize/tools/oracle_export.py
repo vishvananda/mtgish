@@ -90,10 +90,16 @@ def original_records(path, source):
     return json.loads(Path(path).read_text())
 
 
-def requests_for(records, outcomes):
+def requests_for(records, outcomes, *, omit_initiative_reminder=False):
     expected = {}
     for i, record in enumerate(records):
         faces = record.get('card_faces', [record])
+        if omit_initiative_reminder and record['name'] == 'Undercity // The Initiative':
+            if (record['layout'] != 'double_faced_token' or len(faces) != 2
+                or (faces[0]['name'], faces[0]['type_line']) != ('Undercity', 'Dungeon — Undercity')
+                or (faces[1]['name'], faces[1]['type_line']) != ('The Initiative', 'Card')):
+                raise ValueError('unexpected source layout for Undercity // The Initiative')
+            faces = faces[:1]
         names = [face['name'] for face in faces]
         for j, face in enumerate(faces):
             source = dict(face); source.pop('card_faces', None)
@@ -234,7 +240,9 @@ def check(bundle, oracle, manifest_sha256, work):
         raise ValueError('export coverage counts disagree with outcomes')
     if any(r.get('format_version') != 1 or r.get('schema_version') != manifest['model']['schema_version'] for r in outcomes):
         raise ValueError('outcome container/schema differs from manifest')
-    requests = requests_for(records, outcomes)
+    requests = requests_for(
+        records, outcomes, omit_initiative_reminder=manifest['population'].get('omit_initiative_reminder', False),
+    )
     if not requests: raise ValueError('comparison population is empty')
     before = fingerprints()
     work.mkdir(parents=True, exist_ok=False)

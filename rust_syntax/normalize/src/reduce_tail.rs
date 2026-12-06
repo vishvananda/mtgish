@@ -364,13 +364,22 @@ fn reduce_tail_actions(actor: &PlayerSet, form: &str, operands: &[Operand]) -> O
         (
             "CounterSpellIntoExileWithANumberOfCountersAndWithEffects",
             [Object(object), amount @ Number(_), kind, effects @ List(_)],
-        ) => crate::movement::counter_with(
-            object.clone(),
-            None,
-            D::Exile,
-            crate::movement::entry_from_source(&[amount.clone(), kind.clone(), effects.clone()]),
-        )
-        .ok()?,
+        ) => {
+            let mut entry = crate::movement::entry_from_source(&[
+                amount.clone(), kind.clone(), effects.clone(),
+            ]);
+            // Preserve conditional grants the shared legacy entry decoder leaves unresolved.
+            for state in &mut entry.states {
+                if let EntryState::Draft { name, operands } = state {
+                    if let Some(change) = name.strip_prefix("ExiledCardEffect::")
+                        .and_then(|form| reduce_layer(form, operands))
+                    {
+                        *state = EntryState::Changes(vec![change]);
+                    }
+                }
+            }
+            crate::movement::counter_with(object.clone(), None, D::Exile, entry).ok()?
+        },
         (
             "PutCountersWithRestriction",
             [List(actions), Term {

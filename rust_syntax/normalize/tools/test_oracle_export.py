@@ -17,9 +17,9 @@ class ExportGateTests(unittest.TestCase):
                 {'oracle_id':'two','name':'Pair','layout':'split','card_faces':[
                     {'name':'Same','type_line':'Instant'}, {'name':'Other','type_line':'Instant'}]}]
 
-    def outcomes(self):
+    def outcomes(self, records=None):
         rows=[]
-        for i,record in enumerate(self.records()):
+        for i,record in enumerate(self.records() if records is None else records):
             for j,source in enumerate(record.get('card_faces',[record])):
                 rows.append({'format_version':1,'schema_version':190,
                              'identity':{'provider_id':record['oracle_id'],'record_index':i,'face_index':j,
@@ -60,6 +60,28 @@ class ExportGateTests(unittest.TestCase):
                            dict(excluded,excluded_oracle_ids=['missing'])):
             with self.assertRaises(ValueError): gate.selected_records(records,population)
 
+    def test_manifest_can_omit_only_the_initiative_reminder(self):
+        records = self.records() + [{
+            'oracle_id': 'undercity',
+            'name': 'Undercity // The Initiative',
+            'layout': 'double_faced_token',
+            'card_faces': [
+                {'name': 'Undercity', 'type_line': 'Dungeon — Undercity'},
+                {'name': 'The Initiative', 'type_line': 'Card'},
+            ],
+        }]
+        outcomes = self.outcomes(records)
+        front_only = outcomes[:-1]
+        with self.assertRaisesRegex(ValueError, 'omitted source'):
+            gate.requests_for(records, front_only)
+        requests = gate.requests_for(records, front_only, omit_initiative_reminder=True)
+        self.assertEqual(requests[-1]['record_names'], ['Undercity'])
+        self.assertEqual(requests[-1]['identity'], outcomes[-2]['identity'])
+        with self.assertRaisesRegex(ValueError, 'unknown exported source occurrence'):
+            gate.requests_for(records, outcomes, omit_initiative_reminder=True)
+        with self.assertRaisesRegex(ValueError, 'omitted source'):
+            gate.requests_for(records, front_only[1:], omit_initiative_reminder=True)
+
     def test_requests_are_independent_json_lines(self):
         rows=[{'name':'A\nB','expected':{'nested':[1,2]}},{'name':'Other','expected':None}]
         with tempfile.TemporaryDirectory() as directory:
@@ -75,9 +97,10 @@ class ExportGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             source=Path(directory)/'oracle.json'; gate.write(source,values)
             result=subprocess.run([sys.executable,str(gate.ROOT/'preprocess_scryfall'),str(source)],
-                                  capture_output=True,text=True,check=True)
+                                  capture_output=True,text=True)
+        self.assertEqual(result.returncode, 1)
         self.assertEqual([r['name'] for r in json.loads(result.stdout)],['Synthetic known'])
-        self.assertIn('future_layout Synthetic future layout',result.stderr)
+        self.assertIn("Unknown layout 'future_layout' on card 'Synthetic future layout'",result.stderr)
 
     def test_original_gzip_json_lines_and_legacy_arrays(self):
         with tempfile.TemporaryDirectory() as directory:

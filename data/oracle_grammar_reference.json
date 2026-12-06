@@ -2,25 +2,25 @@
   "format_version": 1,
   "release": {
     "repository": "vishvananda/oracle-grammar",
-    "tag": "faces-oracle-20261126100203-s239-g0.18.0-r4",
-    "url": "https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s239-g0.18.0-r4",
-    "manifest_url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261126100203-s239-g0.18.0-r4/manifest.json",
-    "manifest_sha256": "dafac422162e0a8c53f951bc0e6762fdb8b0050b169a1408737ddc50505cd5fc",
-    "published_at": "2026-12-04T17:22:31Z"
+    "tag": "faces-oracle-20261126100203-s240-g0.19.2-r4",
+    "url": "https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s240-g0.19.2-r4",
+    "manifest_url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261126100203-s240-g0.19.2-r4/manifest.json",
+    "manifest_sha256": "b447f4328e3b1bc0c04215bfd03e042acd8c287364e58d489abb1165633b2733",
+    "published_at": "2026-12-06T18:57:03Z"
   },
   "grammar": {
-    "commit": "b2bad48c9095c4fd8bf4003fc9b8f884885c946b",
+    "commit": "fed247cc98c2d1ef8f8c4253d704704a6bb1e067",
     "crate": "oracle-ir-grammar",
-    "inputs_sha256": "2629f3dfc77c0ed4a39a9d47b1727b2ee4184c6a08b7cc49797934bf26b522b2",
-    "version": "0.18.0"
+    "inputs_sha256": "9aee5db0da0e5cf198e6c11c22b64a7f1eb13e9f6f6b5e68ce7648d53ab31362",
+    "version": "0.19.2"
   },
   "model": {
     "packages": {
-      "oracle-ir": "0.16.0",
-      "oracle-ir-contract": "0.16.0",
-      "oracle-ir-grammar": "0.18.0"
+      "oracle-ir": "0.17.0",
+      "oracle-ir-contract": "0.17.1",
+      "oracle-ir-grammar": "0.19.2"
     },
-    "schema_version": 239
+    "schema_version": 240
   },
   "source_oracle": {
     "encoding": "jsonl-gzip",
@@ -34,10 +34,11 @@
     "policy": "Original Scryfall Oracle records after the reviewed MTGish exclusions at e8faef56112ef0c979f6174acadcfe3e21505dd6, with physical-action-only exclusions removed and the four standard Dungeon faces and both Hela, Mistress of Darkness // Dark Tutor faces included. The Initiative reminder reverse is omitted. Baldur's Gate Wilderness is an event-specific dungeon with no room paths in this snapshot.",
     "require_unique": true,
     "sha256": "fee04e856005a28c272a1e456e6b92a8de91d4c603b6f21cdc58540b2700b2e2",
-    "excluded_oracle_id_count": 5382
+    "excluded_oracle_id_count": 5382,
+    "omit_initiative_reminder": true
   },
   "exporter": {
-    "commit": "b2bad48c9095c4fd8bf4003fc9b8f884885c946b",
+    "commit": "fed247cc98c2d1ef8f8c4253d704704a6bb1e067",
     "revision": 4
   },
   "counts": {
@@ -63,11 +64,11 @@
     "source_ron_sha256": "7dd58ca3874038ce37c1bf77e650ba6188b9f0cda85b8d23ef3bb70af23b314f"
   },
   "last_validated_mtgish_source": {
-    "version": "20261001.1",
-    "oracle_json_sha256": "2281f3d715e8ee6127825154b31202918ef83a9d9a3641a0d23b0163ebea3065",
-    "source_ron_sha256": "bb349986f8867b857eae0e6b88615cf6be3f5f4a1fccc2258bab75c52104b50e",
-    "adoption_records": 33529,
-    "previous_grammar_version": "0.14.0",
-    "changed_ast_records": 109
+    "version": "20261203.2",
+    "oracle_json_sha256": "563c16749ce246b99916dd30d5e3474546bbf4a2f77b5651ea7f1f8ff95c4184",
+    "source_ron_sha256": "7dd58ca3874038ce37c1bf77e650ba6188b9f0cda85b8d23ef3bb70af23b314f",
+    "adoption_records": 33673,
+    "previous_grammar_version": "0.19.1",
+    "changed_ast_records": 5
   }
 }
